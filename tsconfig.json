@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "compilerOptions": {
+    "paths": {
+      "@/components/ui": ["./registry/default/ui"],
+      "@/components/ui/*": ["./registry/default/ui/*"],
+      "@/lib/*": ["./registry/default/lib/*"],
+      "@/hooks/*": ["./registry/default/hooks/*"],
+      "@/*": ["./registry/default/*"]
+    }
+  },
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}

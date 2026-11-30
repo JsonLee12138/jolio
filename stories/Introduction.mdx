@@ -1,0 +1,30 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Jolio
+
+**Jolio** (`@jolio`) is a self-contained, source-distributed UI component registry built on **shadcn Base UI** (`base-nova` / `@base-ui/react`), **Animate UI** (`@animate-ui/react` + `motion`), **Tailwind CSS v4**, and the **shadcn Registry** specification.
+
+## Architecture (Mode A: Pure Registry Distribution)
+
+Unlike traditional npm-bundled component libraries, Jolio distributes unbundled TypeScript/TSX source files directly through static JSON endpoints (`/r/*.json`):
+
+- **Zero JS Library Bundling:** Components live in `registry/default/` using standard shadcn path aliases (`@/lib/utils`, `@/components/ui/*`, `@/hooks/*`). There is no `dist/` build step.
+- **Pre-Seeded Base UI Catalog:** Ships 66 `base-nova` UI components (`registry:ui`), 2 React hooks (`registry:hook`), 2 utility modules (`registry:lib`), and the Tailwind v4 `theme` (`registry:style`), all built on accessible `@base-ui/react` headless primitives.
+- **Built-In Animate UI Motion:** Supported primitives (such as `Dialog`, `Accordion`, `Popover`, `Tooltip`, `Tabs`, and `Sheet`) use `@animate-ui/react` and `motion` for physics-driven enter/exit transitions, controlled globally via `AnimateUIProvider` (`tempo`) and `ReducedMotionConfig` (`prefers-reduced-motion`).
+- **Tailwind CSS v4 Theme Tokens:** Design tokens (including the `#1a6cc4` WCAG primary palette and `prefers-reduced-motion` guardrails) are declared via `@theme inline` in `registry/default/styles/globals.css`.
+- **Automated Registry Manifest & Build:** Running `pnpm --filter jolio run build:registry` executes `node scripts/sync-registry.mjs && shadcn build -o public/r`, deterministically syncing `registry.json` with all `@jolio/*` `registryDependencies` and npm dependencies before emitting static `/r/*.json` artifacts alongside Storybook.
+
+## Component Catalog (66 UI Components)
+
+Every component in `registry/default/ui/` is documented under `UI/*` with autodocs, interactive variants, and Chromium accessibility (`axe-core`) checks (including `UI/Field` for form composition alongside `UI/DatePicker`, `UI/DataTable`, and `UI/Typography`):
+
+| Category                   | Count | Components                                                                                                                                                                                 |
+| -------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **General & Layout**       | 10    | `Accordion`, `AspectRatio`, `Button`, `ButtonGroup`, `Card`, `Collapsible`, `Direction`, `Resizable`, `ScrollArea`, `Separator`                                                            |
+| **Forms & Inputs**         | 16    | `Checkbox`, `Combobox`, `DatePicker`, `Field`, `Input`, `InputGroup`, `InputOTP`, `Label`, `NativeSelect`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `ToggleGroup` |
+| **Feedback & Overlays**    | 12    | `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `HoverCard`, `Popover`, `Progress`, `Sheet`, `Skeleton`, `Spinner`, `Toast`, `Tooltip`                                                         |
+| **Navigation & Menus**     | 9     | `Breadcrumb`, `Command`, `ContextMenu`, `DropdownMenu`, `Menubar`, `NavigationMenu`, `Pagination`, `Sidebar`, `Tabs`                                                                       |
+| **Data Display**           | 11    | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Chart`, `DataTable`, `Empty`, `Item`, `Kbd`, `Table`, `Typography`                                                                             |
+| **AI, Code & Specialized** | 8     | `Attachment`, `Bubble`, `CodeBlock`, `Marker`, `Message`, `MessageScroller`, `Questionnaire`, `Trace`                                                                                      |

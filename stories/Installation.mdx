@@ -1,0 +1,91 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Installation" />
+
+# Installation
+
+Configure your project's `components.json` for the `base-nova` style and register the `@jolio` namespace, install required runtime packages, wrap your app in `AnimateUIProvider`, and install components directly into your codebase with the `shadcn` CLI.
+
+## 1. Configure `components.json`
+
+Add `"@jolio"` under `"registries"` in your consumer project's `components.json` using `"style": "base-nova"`:
+
+### Local Storybook Development
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "registries": {
+    "@jolio": "http://localhost:6006/r/{name}.json"
+  }
+}
+```
+
+### Production Registry URL
+
+```json
+{
+  "registries": {
+    "@jolio": "https://jolio.dev/r/{name}.json"
+  }
+}
+```
+
+## 2. Add Components
+
+Install components with the `shadcn` CLI. Each item automatically resolves its `@jolio/*` `registryDependencies` (such as `@jolio/utils` and `@jolio/button`) and declares required npm packages (`@base-ui/react`, `@animate-ui/react`, `motion`, `lucide-react`):
+
+```bash
+pnpm dlx shadcn@latest add @jolio/button @jolio/dialog @jolio/accordion
+```
+
+To also install the Jolio Tailwind v4 theme tokens (`#1a6cc4` primary palette and reduced-motion styles):
+
+```bash
+pnpm dlx shadcn@latest add @jolio/theme
+```
+
+## 3. Configure `AnimateUIProvider` & `ReducedMotionConfig`
+
+Wrap your application root with `AnimateUIProvider` (optionally setting `tempo` to scale animation speed) and `ReducedMotionConfig` so Animate UI primitives respect system `prefers-reduced-motion` preferences:
+
+```tsx
+import { AnimateUIProvider } from "@animate-ui/react/provider";
+import { ReducedMotionConfig } from "@animate-ui/react/utils/motion";
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <AnimateUIProvider tempo={1}>
+      <ReducedMotionConfig>{children}</ReducedMotionConfig>
+    </AnimateUIProvider>
+  );
+}
+```
+
+## 4. Registry Maintainer Workflow
+
+When adding or updating components under `packages/jolio/registry/default/`, regenerate `registry.json` and the static `/r/*.json` endpoints with:
+
+```bash
+pnpm --filter jolio run build:registry
+```
+
+This runs `node scripts/sync-registry.mjs && shadcn build -o public/r`, keeping every `registry:ui`, `registry:hook`, `registry:lib`, and `registry:style` item in sync.
