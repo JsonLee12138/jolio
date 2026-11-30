@@ -23,7 +23,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     await page.goto("/?path=/docs/introduction--docs");
     await expect(previewFrame.getByRole("heading", { name: "Jolio" })).toBeVisible();
     await expect(previewFrame.getByText("Mode A: Pure Registry Distribution")).toBeVisible();
-    await expect(previewFrame.getByText("66 base-nova UI components")).toBeVisible();
+    await expect(previewFrame.getByText("67 base-nova UI components")).toBeVisible();
 
     await page.goto("/?path=/docs/installation--docs");
     await expect(previewFrame.getByRole("heading", { name: "Installation" })).toBeVisible();
@@ -74,8 +74,8 @@ test.describe("Storybook static site and registry endpoints", () => {
     await expect(disabledButton).toBeVisible();
     await expect(disabledButton).toBeDisabled();
 
-    // Verify Tailwind v4 theme token (--color-primary: #1a6cc4 -> rgb(26, 108, 196)) is active.
-    await expect(activeButton).toHaveCSS("background-color", "rgb(26, 108, 196)");
+    // Verify Tailwind v4 theme token (--color-primary: #171717 -> rgb(23, 23, 23)) is active.
+    await expect(activeButton).toHaveCSS("background-color", "rgb(23, 23, 23)");
 
     await activeButton.click();
     await expect(activeButton).toBeFocused();
@@ -180,15 +180,18 @@ test.describe("Storybook static site and registry endpoints", () => {
       items: Array<{ name: string; registryDependencies?: string[] }>;
     };
     expect(registryJson.name).toBe("jolio");
-    expect(registryJson.items.length).toBeGreaterThanOrEqual(71);
+    expect(registryJson.items.length).toBeGreaterThanOrEqual(73);
     expect(registryJson.items.map((item) => item.name)).toEqual(
       expect.arrayContaining([
         "theme",
         "utils",
+        "date",
         "button",
+        "calendar",
         "dialog",
         "accordion",
         "date-picker",
+        "date-time-picker",
         "data-table",
         "typography",
       ]),
@@ -254,9 +257,54 @@ test.describe("Storybook static site and registry endpoints", () => {
     const dialogFile = dialogJson.files.find((file) => file.path.endsWith("dialog.tsx"));
     expect(dialogFile).toBeDefined();
     expect(dialogFile?.content).toContain("@animate-ui/react/primitives/base-ui/dialog");
+
+    const dateResponse = await request.get("/r/date.json");
+    expect(dateResponse.status()).toBe(200);
+    const dateJson = (await dateResponse.json()) as {
+      name: string;
+      dependencies?: string[];
+      files: Array<{ path: string; content: string }>;
+    };
+    expect(dateJson.name).toBe("date");
+    expect(dateJson.dependencies ?? []).toContain("dayjs");
+    expect(dateJson.dependencies ?? []).not.toContain("date-fns");
+    expect(dateJson.dependencies ?? []).not.toContain("react-day-picker");
+
+    for (const [itemName, expectedDeps] of [
+      ["calendar", ["@jolio/button", "@jolio/date", "@jolio/utils"]],
+      [
+        "date-picker",
+        ["@jolio/button", "@jolio/calendar", "@jolio/date", "@jolio/popover", "@jolio/utils"],
+      ],
+      [
+        "date-time-picker",
+        [
+          "@jolio/button",
+          "@jolio/calendar",
+          "@jolio/date",
+          "@jolio/popover",
+          "@jolio/scroll-area",
+          "@jolio/utils",
+        ],
+      ],
+    ] as const) {
+      const itemResponse = await request.get(`/r/${itemName}.json`);
+      expect(itemResponse.status()).toBe(200);
+      const itemJson = (await itemResponse.json()) as {
+        name: string;
+        dependencies?: string[];
+        registryDependencies?: string[];
+      };
+      expect(itemJson.name).toBe(itemName);
+      expect(itemJson.dependencies ?? []).not.toContain("date-fns");
+      expect(itemJson.dependencies ?? []).not.toContain("react-day-picker");
+      expect(itemJson.registryDependencies ?? []).toEqual(
+        expect.arrayContaining([...expectedDeps]),
+      );
+    }
   });
 
-  test("indexes all 66 UI component stories in built /index.json matching registry/default/ui", async ({
+  test("indexes all 67 UI component stories in built /index.json matching registry/default/ui", async ({
     request,
   }) => {
     const uiDir = path.resolve(process.cwd(), "registry/default/ui");
@@ -266,7 +314,7 @@ test.describe("Storybook static site and registry endpoints", () => {
       .map((file) => file.replace(/\.tsx$/, ""))
       .sort();
 
-    expect(uiSlugs).toHaveLength(66);
+    expect(uiSlugs).toHaveLength(67);
 
     const indexResponse = await request.get("/index.json");
     expect(indexResponse.status()).toBe(200);
@@ -291,7 +339,7 @@ test.describe("Storybook static site and registry endpoints", () => {
       entry.title.startsWith("UI/"),
     );
     const uniqueTitles = new Set(uiEntries.map((entry) => entry.title));
-    expect(uniqueTitles.size).toBe(66);
+    expect(uniqueTitles.size).toBe(67);
 
     for (const slug of uiSlugs) {
       const normalizedTitle = `ui/${slug.replaceAll("-", "")}`;
@@ -340,6 +388,7 @@ test.describe("Storybook static site and registry endpoints", () => {
       "UI/Field", // Forms & Inputs
       "UI/Select", // Forms & Inputs
       "UI/DatePicker", // Forms & Inputs
+      "UI/DateTimePicker", // Forms & Inputs
       "UI/Toast", // Feedback & Overlays
       "UI/Tabs", // Navigation & Menus
       "UI/Chart", // Data Display

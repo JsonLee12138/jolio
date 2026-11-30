@@ -34,11 +34,10 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
             "@tanstack/react-table": getInstalledVersion("@tanstack/react-table"),
             "class-variance-authority": getInstalledVersion("class-variance-authority"),
             clsx: getInstalledVersion("clsx"),
-            "date-fns": getInstalledVersion("date-fns"),
+            dayjs: getInstalledVersion("dayjs"),
             "lucide-react": getInstalledVersion("lucide-react"),
             motion: getInstalledVersion("motion"),
             react: getInstalledVersion("react"),
-            "react-day-picker": getInstalledVersion("react-day-picker"),
             "react-dom": getInstalledVersion("react-dom"),
             "tailwind-merge": getInstalledVersion("tailwind-merge"),
           },
@@ -125,6 +124,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         "@jolio/button",
         "@jolio/dialog",
         "@jolio/date-picker",
+        "@jolio/date-time-picker",
         "@jolio/data-table",
         "@jolio/typography",
         "--yes",
@@ -140,24 +140,39 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     );
 
     const buttonFile = path.join(consumerDir, "src", "components", "ui", "button.tsx");
+    const calendarFile = path.join(consumerDir, "src", "components", "ui", "calendar.tsx");
     const dialogFile = path.join(consumerDir, "src", "components", "ui", "dialog.tsx");
     const datePickerFile = path.join(consumerDir, "src", "components", "ui", "date-picker.tsx");
+    const dateTimePickerFile = path.join(
+      consumerDir,
+      "src",
+      "components",
+      "ui",
+      "date-time-picker.tsx",
+    );
     const dataTableFile = path.join(consumerDir, "src", "components", "ui", "data-table.tsx");
     const typographyFile = path.join(consumerDir, "src", "components", "ui", "typography.tsx");
+    const dateLibFile = path.join(consumerDir, "src", "lib", "date.ts");
     const utilsFile = path.join(consumerDir, "src", "lib", "utils.ts");
 
     expect(fs.existsSync(buttonFile)).toBe(true);
+    expect(fs.existsSync(calendarFile)).toBe(true);
     expect(fs.existsSync(dialogFile)).toBe(true);
     expect(fs.existsSync(datePickerFile)).toBe(true);
+    expect(fs.existsSync(dateTimePickerFile)).toBe(true);
     expect(fs.existsSync(dataTableFile)).toBe(true);
     expect(fs.existsSync(typographyFile)).toBe(true);
+    expect(fs.existsSync(dateLibFile)).toBe(true);
     expect(fs.existsSync(utilsFile)).toBe(true);
 
     const buttonSource = fs.readFileSync(buttonFile, "utf8");
+    const calendarSource = fs.readFileSync(calendarFile, "utf8");
     const dialogSource = fs.readFileSync(dialogFile, "utf8");
     const datePickerSource = fs.readFileSync(datePickerFile, "utf8");
+    const dateTimePickerSource = fs.readFileSync(dateTimePickerFile, "utf8");
     const dataTableSource = fs.readFileSync(dataTableFile, "utf8");
     const typographySource = fs.readFileSync(typographyFile, "utf8");
+    const dateLibSource = fs.readFileSync(dateLibFile, "utf8");
     const utilsSource = fs.readFileSync(utilsFile, "utf8");
 
     expect(buttonSource).toContain(
@@ -165,6 +180,9 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     );
     expect(buttonSource).toContain('import { cn } from "@/lib/utils"');
     expect(buttonSource).toContain("export { Button, buttonVariants }");
+    expect(calendarSource).toContain('from "@/lib/date"');
+    expect(calendarSource).not.toContain("react-day-picker");
+    expect(calendarSource).not.toContain("date-fns");
     expect(dialogSource).toContain("@animate-ui/react");
     expect(dialogSource).toContain('import { Button } from "@/components/ui/button"');
     expect(dialogSource).toContain('import { cn } from "@/lib/utils"');
@@ -172,12 +190,19 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     expect(datePickerSource).toContain(
       'import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"',
     );
+    expect(datePickerSource).toContain('from "@/lib/date"');
+    expect(dateTimePickerSource).toContain('import { Calendar } from "@/components/ui/calendar"');
+    expect(dateTimePickerSource).toContain(
+      'import { ScrollArea } from "@/components/ui/scroll-area"',
+    );
+    expect(dateTimePickerSource).toContain('from "@/lib/date"');
     expect(dataTableSource).toContain('from "@tanstack/react-table"');
     expect(dataTableSource).toContain('from "@/components/ui/table"');
     expect(typographySource).toContain("TypographyH1");
+    expect(dateLibSource).toContain('import dayjs, { type Dayjs } from "dayjs"');
     expect(utilsSource).toContain("export function cn(");
 
-    // Add a strict consumer usage file rendering Button, Dialog, DatePicker, DataTable, and Typography.
+    // Add a strict consumer usage file rendering Button, Dialog, DatePicker, DateTimePicker, DataTable, and Typography.
     fs.writeFileSync(
       path.join(consumerDir, "src", "consumer-smoke.tsx"),
       [
@@ -185,6 +210,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         'import { Button } from "@/components/ui/button";',
         'import { DataTable, DataTableColumnHeader } from "@/components/ui/data-table";',
         'import { DatePicker, DateRangePicker } from "@/components/ui/date-picker";',
+        'import { DateTimePicker, DateTimeRangePicker } from "@/components/ui/date-time-picker";',
         "import {",
         "  Dialog,",
         "  DialogContent,",
@@ -214,6 +240,8 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         "      <TypographyP>All installed @jolio components compile cleanly.</TypographyP>",
         '      <DatePicker aria-label="Release date" />',
         '      <DateRangePicker aria-label="Release window" />',
+        '      <DateTimePicker aria-label="Launch timestamp" />',
+        '      <DateTimeRangePicker aria-label="Maintenance window" />',
         '      <DataTable columns={columns} data={rows} searchKey="email" enableRowSelection />',
         "      <Dialog>",
         '        <DialogTrigger render={<Button variant="outline" size="sm" className={cn("px-4")} />}>',

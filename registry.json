@@ -177,8 +177,8 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "dependencies": ["lucide-react", "react-day-picker"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@jolio/button", "@jolio/date", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/calendar.tsx",
@@ -323,19 +323,52 @@
       ]
     },
     {
+      "name": "date",
+      "type": "registry:lib",
+      "title": "Date",
+      "dependencies": ["dayjs"],
+      "files": [
+        {
+          "path": "registry/default/lib/date.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
-      "dependencies": ["date-fns", "lucide-react", "react-day-picker"],
+      "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/calendar",
+        "@jolio/date",
         "@jolio/popover",
         "@jolio/utils"
       ],
       "files": [
         {
           "path": "registry/default/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-time-picker",
+      "type": "registry:ui",
+      "title": "Date Time Picker",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/calendar",
+        "@jolio/date",
+        "@jolio/popover",
+        "@jolio/scroll-area",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/date-time-picker.tsx",
           "type": "registry:ui"
         }
       ]
