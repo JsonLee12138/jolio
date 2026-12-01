@@ -88,14 +88,14 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
 ## Component Catalog (67 UI Components)
 
-| Category | Count | Components |
-| --- | --- | --- |
-| **General & Layout** | 10 | `Accordion`, `AspectRatio`, `Button`, `ButtonGroup`, `Card`, `Collapsible`, `Direction`, `Resizable`, `ScrollArea`, `Separator` |
-| **Forms & Inputs** | 17 | `Checkbox`, `Combobox`, `DatePicker`, `DateTimePicker`, `Field`, `Input`, `InputGroup`, `InputOTP`, `Label`, `NativeSelect`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `ToggleGroup` |
-| **Feedback & Overlays** | 12 | `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `HoverCard`, `Popover`, `Progress`, `Sheet`, `Skeleton`, `Spinner`, `Toast`, `Tooltip` |
-| **Navigation & Menus** | 9 | `Breadcrumb`, `Command`, `ContextMenu`, `DropdownMenu`, `Menubar`, `NavigationMenu`, `Pagination`, `Sidebar`, `Tabs` |
-| **Data Display** | 11 | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Chart`, `DataTable`, `Empty`, `Item`, `Kbd`, `Table`, `Typography` |
-| **AI, Code & Specialized** | 8 | `Attachment`, `Bubble`, `CodeBlock`, `Marker`, `Message`, `MessageScroller`, `Questionnaire`, `Trace` |
+| Category                   | Count | Components                                                                                                                                                                                                   |
+| -------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **General & Layout**       | 10    | `Accordion`, `AspectRatio`, `Button`, `ButtonGroup`, `Card`, `Collapsible`, `Direction`, `Resizable`, `ScrollArea`, `Separator`                                                                              |
+| **Forms & Inputs**         | 17    | `Checkbox`, `Combobox`, `DatePicker`, `DateTimePicker`, `Field`, `Input`, `InputGroup`, `InputOTP`, `Label`, `NativeSelect`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `ToggleGroup` |
+| **Feedback & Overlays**    | 12    | `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `HoverCard`, `Popover`, `Progress`, `Sheet`, `Skeleton`, `Spinner`, `Toast`, `Tooltip`                                                                           |
+| **Navigation & Menus**     | 9     | `Breadcrumb`, `Command`, `ContextMenu`, `DropdownMenu`, `Menubar`, `NavigationMenu`, `Pagination`, `Sidebar`, `Tabs`                                                                                         |
+| **Data Display**           | 11    | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Chart`, `DataTable`, `Empty`, `Item`, `Kbd`, `Table`, `Typography`                                                                                               |
+| **AI, Code & Specialized** | 8     | `Attachment`, `Bubble`, `CodeBlock`, `Marker`, `Message`, `MessageScroller`, `Questionnaire`, `Trace`                                                                                                        |
 
 Plus `theme` (`registry:style`), `utils` / `date` / `highlighter` (`registry:lib`), and `use-mobile` / `use-highlighted-code` (`registry:hook`).
 

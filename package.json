@@ -3,38 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "description": "Source-distributed React 19 UI component registry built on Base UI, Animate UI, Motion, and Tailwind CSS v4.",
+  "keywords": [
+    "accessibility",
+    "animate-ui",
+    "base-ui",
+    "components",
+    "design-system",
+    "jolio",
+    "motion",
+    "react",
+    "react-19",
+    "shadcn",
+    "shadcn-registry",
+    "storybook",
+    "tailwindcss",
+    "tailwindcss-v4",
+    "ui"
+  ],
+  "homepage": "https://jolio.jsonlee12138.com",
+  "bugs": {
+    "url": "https://github.com/JsonLee12138/jolio/issues"
+  },
   "license": "MIT",
   "author": "JsonLee12138",
-  "homepage": "https://jolio.jsonlee12138.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/JsonLee12138/jolio.git"
   },
-  "bugs": {
-    "url": "https://github.com/JsonLee12138/jolio/issues"
-  },
-  "keywords": [
-    "jolio",
-    "react",
-    "react-19",
-    "ui",
-    "components",
-    "shadcn",
-    "shadcn-registry",
-    "base-ui",
-    "animate-ui",
-    "motion",
-    "tailwindcss",
-    "tailwindcss-v4",
-    "storybook",
-    "design-system",
-    "accessibility"
-  ],
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
-  "engines": {
-    "node": ">=22.18.0"
-  },
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build:registry": "node scripts/sync-registry.mjs && shadcn build -o public/r",
@@ -85,5 +81,9 @@
     "typescript": "~6.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.3.0",
     "vite-plus": "0.3.0"
-  }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@12.23.0"
 }
