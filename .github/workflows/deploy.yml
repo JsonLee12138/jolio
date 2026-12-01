@@ -60,19 +60,10 @@ jobs:
             echo "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret not set; skipping upload."
           fi
 
-      - name: Ensure Cloudflare Pages project exists
-        if: steps.cf_creds.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create jolio --production-branch=main
-        continue-on-error: true
-
       - name: Deploy to Cloudflare Pages
         if: steps.cf_creds.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy storybook-static --project-name=jolio --branch=main
+          command: pages deploy storybook-static --project-name=jolio --branch=main --commit-dirty=true
