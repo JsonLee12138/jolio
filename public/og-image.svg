@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0A0A0A" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#171717" stroke="#262626" stroke-width="2" />
+  <rect x="96" y="104" width="72" height="72" rx="16" fill="#FAFAFA" />
+  <path
+    d="M136 122v25c0 7.18-5.82 13-13 13-4.786 0-8.967-2.587-11.219-6.441l5.629-3.25c1.124 1.925 3.208 3.191 5.59 3.191 3.59 0 6.5-2.91 6.5-6.5v-25h6.5Z"
+    fill="#171717"
+  />
+  <circle cx="146" cy="127" r="4.5" fill="#171717" />
+  <text x="96" y="268" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="700">
+    Jolio UI
+  </text>
+  <text x="96" y="336" fill="#A3A3A3" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="400">
+    Source-distributed React 19 UI Component Registry
+  </text>
+  <text x="96" y="420" fill="#D4D4D4" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">
+    Base UI · Animate UI · Motion · Tailwind CSS v4 · 67+ Components
+  </text>
+  <text x="96" y="514" fill="#737373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22">
+    https://jolio.jsonlee12138.com/r/{name}.json
+  </text>
+</svg>

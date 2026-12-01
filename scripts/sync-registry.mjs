@@ -2,10 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const SITE_URL = "https://jolio.jsonlee12138.com";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(__dirname, "..");
 const registryRoot = path.join(packageRoot, "registry", "default");
 const outputFile = path.join(packageRoot, "registry.json");
+const sitemapFile = path.join(packageRoot, "public", "sitemap.xml");
 
 const SCAN_DIRS = [
   { dir: "lib", type: "registry:lib" },
@@ -320,6 +322,51 @@ function formatJson(value, indent = 0, trailingComma = false) {
   return JSON.stringify(value);
 }
 
+/**
+ * Escape XML special characters for sitemap entries.
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeXml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+/**
+ * Generate public/sitemap.xml for Storybook docs and registry endpoints.
+ * @param {Array<{ name: string; dir: string }>} discovered
+ */
+function writeSitemap(discovered) {
+  const uiUrls = discovered
+    .filter((entry) => entry.dir === "ui")
+    .map((entry) => `${SITE_URL}/?path=/docs/ui-${entry.name.replaceAll("-", "")}--docs`)
+    .sort(compareStrings);
+
+  const urls = [
+    `${SITE_URL}/`,
+    `${SITE_URL}/?path=/docs/introduction--docs`,
+    `${SITE_URL}/?path=/docs/installation--docs`,
+    `${SITE_URL}/r/registry.json`,
+    ...uiUrls,
+  ];
+
+  const entries = urls
+    .map((url, index) => {
+      const priority = index === 0 ? "1.0" : index <= 3 ? "0.9" : "0.8";
+      return `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <priority>${priority}</priority>\n  </url>`;
+    })
+    .join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  fs.mkdirSync(path.dirname(sitemapFile), { recursive: true });
+  fs.writeFileSync(sitemapFile, xml, "utf8");
+  console.log(`Synced ${urls.length} URLs to ${path.relative(packageRoot, sitemapFile)}.`);
+}
+
 function buildRegistry() {
   const themeCssPath = path.join(packageRoot, THEME_ITEM.files[0].path);
   if (!fs.existsSync(themeCssPath)) {
@@ -463,7 +510,7 @@ function buildRegistry() {
   const manifest = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "jolio",
-    homepage: "https://jolio.dev",
+    homepage: SITE_URL,
     items,
   };
 
@@ -471,6 +518,8 @@ function buildRegistry() {
   console.log(
     `Synced ${items.length} registry items to ${path.relative(packageRoot, outputFile)}.`,
   );
+
+  writeSitemap(discovered);
 }
 
 buildRegistry();

@@ -23,7 +23,10 @@ function CopyableInputGroupDemo() {
         <InputGroupAddon align="inline-start">
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
-        <InputGroupInput id="ig-interactive-url" defaultValue="jolio.dev/r/button.json" />
+        <InputGroupInput
+          id="ig-interactive-url"
+          defaultValue="jolio.jsonlee12138.com/r/button.json"
+        />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"

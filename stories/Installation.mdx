@@ -44,7 +44,7 @@ Add `"@jolio"` under `"registries"` in your consumer project's `components.json`
 ```json
 {
   "registries": {
-    "@jolio": "https://jolio.dev/r/{name}.json"
+    "@jolio": "https://jolio.jsonlee12138.com/r/{name}.json"
   }
 }
 ```
@@ -82,10 +82,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
 ## 4. Registry Maintainer Workflow
 
-When adding or updating components under `packages/jolio/registry/default/`, regenerate `registry.json` and the static `/r/*.json` endpoints with:
+When adding or updating components under `registry/default/`, regenerate `registry.json` and the static `/r/*.json` endpoints with:
 
 ```bash
-pnpm --filter jolio run build:registry
+pnpm run build:registry
 ```
 
 This runs `node scripts/sync-registry.mjs && shadcn build -o public/r`, keeping every `registry:ui`, `registry:hook`, `registry:lib`, and `registry:style` item in sync.

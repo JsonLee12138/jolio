@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jolio.jsonlee12138.com/sitemap.xml
