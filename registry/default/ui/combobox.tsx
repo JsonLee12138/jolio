@@ -4,7 +4,6 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@animate-ui/react/primitives/base-ui";
 import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -19,28 +18,65 @@ function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
 
-function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
+function ComboboxTrigger({
+  className,
+  children,
+  "aria-label": ariaLabel,
+  ...props
+}: ComboboxPrimitive.Trigger.Props) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
+      aria-label={ariaLabel ?? (children ? undefined : "Toggle options")}
       className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" aria-hidden="true" />
     </ComboboxPrimitive.Trigger>
   );
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+function ComboboxClear({
+  className,
+  clearIcon,
+  onClear,
+  onClick,
+  tabIndex = 0,
+  ariaLabel,
+  "aria-label": ariaLabelProp,
+  ...props
+}: ComboboxPrimitive.Clear.Props & {
+  clearIcon?: React.ReactNode;
+  onClear?: () => void;
+  ariaLabel?: string;
+}) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
+      aria-label={ariaLabelProp ?? ariaLabel ?? "Clear selection"}
+      tabIndex={tabIndex}
+      className={cn(
+        "inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-transparent text-muted-foreground/70 transition-colors hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none group-has-[input:disabled]/input-group:hidden group-has-[input[readonly]]/input-group:hidden",
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event);
+        if (
+          event.defaultPrevented ||
+          props.disabled ||
+          event.currentTarget.disabled ||
+          event.currentTarget.getAttribute("aria-disabled") === "true" ||
+          event.currentTarget.closest("[data-slot=input-group]")?.querySelector("input[readonly]")
+        ) {
+          return;
+        }
+        event.stopPropagation();
+        onClear?.();
+      }}
       {...props}
     >
-      <XIcon className="pointer-events-none" />
+      {clearIcon ?? <XIcon className="pointer-events-none size-3.5" aria-hidden="true" />}
     </ComboboxPrimitive.Clear>
   );
 }
@@ -48,17 +84,26 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 function ComboboxInput({
   className,
   children,
-  disabled = false,
+  disabled,
   showTrigger = true,
+  clearable,
   showClear = false,
+  onClear,
+  clearIcon,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
+  clearable?: boolean;
   showClear?: boolean;
+  onClear?: () => void;
+  clearIcon?: React.ReactNode;
 }) {
+  const isClearable = Boolean(clearable ?? showClear);
+  const disabledProps = disabled !== undefined ? { disabled } : {};
+
   return (
     <InputGroup className={cn("w-auto", className)}>
-      <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
+      <ComboboxPrimitive.Input render={<InputGroupInput />} {...disabledProps} {...props} />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
           <InputGroupButton
@@ -66,11 +111,13 @@ function ComboboxInput({
             variant="ghost"
             render={<ComboboxTrigger />}
             data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
-            disabled={disabled}
+            className="group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            {...disabledProps}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {isClearable && (
+          <ComboboxClear {...disabledProps} onClear={onClear} clearIcon={clearIcon} />
+        )}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -212,15 +259,41 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  onPointerEnter,
+  onPointerLeave,
+  render,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
 }) {
+  const [isHovered, setIsHovered] = React.useState(false);
+  const removeLabel =
+    typeof children === "string" || typeof children === "number"
+      ? `Remove ${children}`
+      : "Remove item";
+
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
+      data-hovered={isHovered ? "true" : undefined}
+      render={
+        render ??
+        (({ "aria-readonly": chipAriaReadOnly, ...chipProps }) => (
+          <div {...chipProps} data-readonly={chipAriaReadOnly ? "true" : undefined} />
+        ))
+      }
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        if (event.pointerType !== "touch") {
+          setIsHovered(true);
+        }
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        setIsHovered(false);
+      }}
       className={cn(
-        "flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        "group/combobox-chip relative flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 overflow-hidden rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         className,
       )}
       {...props}
@@ -228,11 +301,11 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 opacity-50 hover:opacity-100"
+          aria-label={removeLabel}
+          className="pointer-events-none invisible absolute inset-y-0 right-0 inline-flex items-center justify-end rounded-r-sm bg-linear-to-l from-muted from-65% via-muted/90 via-80% to-transparent pr-1 pl-3 text-muted-foreground/75 opacity-0 transition-[opacity,visibility,color] duration-150 hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset group-hover/combobox-chip:pointer-events-auto group-hover/combobox-chip:visible group-hover/combobox-chip:opacity-100 group-focus-within/combobox-chip:pointer-events-auto group-focus-within/combobox-chip:visible group-focus-within/combobox-chip:opacity-100 group-data-[hovered=true]/combobox-chip:pointer-events-auto group-data-[hovered=true]/combobox-chip:visible group-data-[hovered=true]/combobox-chip:opacity-100 group-aria-disabled/combobox-chip:hidden! group-aria-readonly/combobox-chip:hidden! group-data-[readonly=true]/combobox-chip:hidden! aria-disabled:hidden!"
           data-slot="combobox-chip-remove"
         >
-          <XIcon className="pointer-events-none" />
+          <XIcon className="pointer-events-none size-3" aria-hidden="true" />
         </ComboboxPrimitive.ChipRemove>
       )}
     </ComboboxPrimitive.Chip>

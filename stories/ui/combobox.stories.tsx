@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   Combobox,
   ComboboxChip,
@@ -35,37 +35,73 @@ const GROUPED_TOOLS = [
 
 function MultiSelectComboboxDemo() {
   const anchor = useComboboxAnchor();
-  const [selected, setSelected] = useState<string[]>(["Vite", "Astro"]);
+  const [selected, setSelected] = useState<string[]>(["Next.js", "Vite", "Astro", "Remix"]);
 
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <Label htmlFor="combobox-chips-input">Tech stack</Label>
-      <Combobox items={FRAMEWORKS} multiple value={selected} onValueChange={setSelected}>
-        <ComboboxChips ref={anchor}>
-          <ComboboxValue>
-            {(values: string[]) => (
-              <>
-                {values.map((item) => (
-                  <ComboboxChip key={item} showRemove={false}>
-                    {item}
-                  </ComboboxChip>
-                ))}
-                <ComboboxChipsInput id="combobox-chips-input" placeholder="Add framework..." />
-              </>
-            )}
-          </ComboboxValue>
-        </ComboboxChips>
-        <ComboboxContent anchor={anchor}>
-          <ComboboxEmpty>No framework found.</ComboboxEmpty>
-          <ComboboxList aria-label="Available frameworks">
-            {(item: string) => (
-              <ComboboxItem key={item} value={item}>
-                {item}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+    <div className="w-full max-w-xs space-y-4">
+      <div className="space-y-2" data-testid="chips-interactive">
+        <Label htmlFor="combobox-chips-input">Tech stack</Label>
+        <Combobox items={FRAMEWORKS} multiple value={selected} onValueChange={setSelected}>
+          <ComboboxChips ref={anchor}>
+            <ComboboxValue>
+              {(values: string[]) => (
+                <>
+                  {values.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput id="combobox-chips-input" placeholder="Add framework..." />
+                </>
+              )}
+            </ComboboxValue>
+          </ComboboxChips>
+          <ComboboxContent anchor={anchor}>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <ComboboxList aria-label="Available frameworks">
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+
+      <div className="space-y-2" data-testid="chips-disabled">
+        <Label htmlFor="combobox-chips-disabled">Disabled stack</Label>
+        <Combobox items={FRAMEWORKS} multiple disabled defaultValue={["Vite", "Astro"]}>
+          <ComboboxChips>
+            <ComboboxValue>
+              {(values: string[]) => (
+                <>
+                  {values.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput id="combobox-chips-disabled" placeholder="Disabled..." />
+                </>
+              )}
+            </ComboboxValue>
+          </ComboboxChips>
+        </Combobox>
+      </div>
+
+      <div className="space-y-2" data-testid="chips-readonly">
+        <Label htmlFor="combobox-chips-readonly">Read-only stack</Label>
+        <Combobox items={FRAMEWORKS} multiple readOnly defaultValue={["Vite", "Astro"]}>
+          <ComboboxChips>
+            <ComboboxValue>
+              {(values: string[]) => (
+                <>
+                  {values.map((item) => (
+                    <ComboboxChip key={item}>{item}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput id="combobox-chips-readonly" placeholder="Read only..." />
+                </>
+              )}
+            </ComboboxValue>
+          </ComboboxChips>
+        </Combobox>
+      </div>
     </div>
   );
 }
@@ -136,6 +172,254 @@ export const Grouped: Story = {
 
 export const MultiSelectChips: Story = {
   render: () => <MultiSelectComboboxDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const interactiveSection = canvas.getByTestId("chips-interactive");
+    const interactiveScope = within(interactiveSection);
+
+    const viteRemoveBtn = interactiveSection.querySelector(
+      'button[aria-label="Remove Vite"]',
+    ) as HTMLElement;
+    const remixRemoveBtn = interactiveSection.querySelector(
+      'button[aria-label="Remove Remix"]',
+    ) as HTMLElement;
+
+    await expect(viteRemoveBtn).not.toBeNull();
+    await expect(remixRemoveBtn).not.toBeNull();
+    await expect(viteRemoveBtn).not.toBeVisible();
+    await expect(remixRemoveBtn).not.toBeVisible();
+
+    const viteChip = viteRemoveBtn.closest("[data-slot=combobox-chip]") as HTMLElement;
+    await expect(viteChip).not.toBeNull();
+    const widthBefore = viteChip.getBoundingClientRect().width;
+
+    await userEvent.hover(viteChip);
+    await waitFor(async () => {
+      await expect(interactiveScope.getByRole("button", { name: "Remove Vite" })).toBeVisible();
+    });
+    await expect(viteChip.getBoundingClientRect().width).toBe(widthBefore);
+
+    await userEvent.click(interactiveScope.getByRole("button", { name: "Remove Vite" }));
+    await waitFor(async () => {
+      await expect(
+        interactiveSection.querySelector('button[aria-label="Remove Vite"]'),
+      ).toBeNull();
+    });
+
+    // Wrapped second-line chip hover + click
+    const remixChip = remixRemoveBtn.closest("[data-slot=combobox-chip]") as HTMLElement;
+    await userEvent.hover(remixChip);
+    await waitFor(async () => {
+      await expect(interactiveScope.getByRole("button", { name: "Remove Remix" })).toBeVisible();
+    });
+    await userEvent.click(interactiveScope.getByRole("button", { name: "Remove Remix" }));
+    await waitFor(async () => {
+      await expect(
+        interactiveSection.querySelector('button[aria-label="Remove Remix"]'),
+      ).toBeNull();
+    });
+
+    // Keyboard focus-within reveals remove button
+    const chipsInput = interactiveScope.getByRole("combobox", { name: "Tech stack" });
+    await userEvent.click(chipsInput);
+    await userEvent.keyboard("{ArrowLeft}");
+    const astroRemoveBtn = interactiveSection.querySelector(
+      'button[aria-label="Remove Astro"]',
+    ) as HTMLElement;
+    await waitFor(async () => {
+      await expect(interactiveScope.getByRole("button", { name: "Remove Astro" })).toBeVisible();
+    });
+    await userEvent.click(chipsInput);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(async () => {
+      await expect(astroRemoveBtn).not.toBeVisible();
+      await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    // Disabled chips must NOT reveal remove button on hover
+    const disabledSection = canvas.getByTestId("chips-disabled");
+    const disabledRemoveBtn = disabledSection.querySelector(
+      'button[aria-label="Remove Vite"]',
+    ) as HTMLElement;
+    await expect(disabledRemoveBtn).not.toBeNull();
+    const disabledChip = disabledRemoveBtn.closest("[data-slot=combobox-chip]") as HTMLElement;
+    await expect(disabledChip).toHaveAttribute("aria-disabled", "true");
+    await expect(disabledChip).toHaveStyle({ pointerEvents: "none" });
+    await fireEvent.pointerEnter(disabledChip);
+    await expect(disabledRemoveBtn).not.toBeVisible();
+
+    // Read-only chips must NOT reveal remove button on hover
+    const readOnlySection = canvas.getByTestId("chips-readonly");
+    const readOnlyRemoveBtn = readOnlySection.querySelector(
+      'button[aria-label="Remove Vite"]',
+    ) as HTMLElement;
+    await expect(readOnlyRemoveBtn).not.toBeNull();
+    const readOnlyChip = readOnlyRemoveBtn.closest("[data-slot=combobox-chip]") as HTMLElement;
+    await expect(readOnlyChip).toHaveAttribute("data-readonly", "true");
+    await expect(readOnlyChip).not.toHaveAttribute("aria-readonly");
+    await userEvent.hover(readOnlyChip);
+    await expect(readOnlyRemoveBtn).not.toBeVisible();
+  },
+};
+
+const clearableCallbacks = {
+  onClear: fn(),
+};
+
+export const Clearable: Story = {
+  render: () => (
+    <div className="w-full max-w-xs space-y-4">
+      <div className="space-y-2" data-testid="clearable-primary">
+        <Label htmlFor="combobox-clearable">Framework</Label>
+        <Combobox items={FRAMEWORKS} defaultValue="Vite">
+          <ComboboxInput
+            id="combobox-clearable"
+            clearable
+            onClear={clearableCallbacks.onClear}
+            placeholder="Select a framework..."
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <ComboboxList aria-label="Clearable framework options">
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+
+      <div className="space-y-2" data-testid="clearable-alias">
+        <Label htmlFor="combobox-show-clear-alias">Legacy showClear alias</Label>
+        <Combobox items={FRAMEWORKS} defaultValue="Astro">
+          <ComboboxInput
+            id="combobox-show-clear-alias"
+            showClear
+            placeholder="Select a framework..."
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <ComboboxList aria-label="Alias framework options">
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+
+      <div className="space-y-2" data-testid="clearable-disabled">
+        <Label htmlFor="combobox-clear-disabled">Disabled</Label>
+        <Combobox items={FRAMEWORKS} disabled defaultValue="Vite">
+          <ComboboxInput
+            id="combobox-clear-disabled"
+            clearable
+            placeholder="Select a framework..."
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <ComboboxList aria-label="Disabled framework options">
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+
+      <div className="space-y-2" data-testid="clearable-readonly">
+        <Label htmlFor="combobox-clear-readonly">Read-only</Label>
+        <Combobox items={FRAMEWORKS} readOnly defaultValue="Vite">
+          <ComboboxInput
+            id="combobox-clear-readonly"
+            clearable
+            placeholder="Select a framework..."
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>No framework found.</ComboboxEmpty>
+            <ComboboxList aria-label="Read-only framework options">
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    clearableCallbacks.onClear.mockClear();
+    const canvas = within(canvasElement);
+
+    // 1. Primary clearable input
+    const primaryContainer = canvas.getByTestId("clearable-primary");
+    const primaryScope = within(primaryContainer);
+    const primaryInput = primaryScope.getByRole("combobox", { name: "Framework" });
+    await expect(primaryInput).toHaveValue("Vite");
+
+    const clearBtn = primaryScope.getByRole("button", { name: "Clear selection" });
+    await expect(clearBtn).toBeVisible();
+    const triggerBtn = primaryContainer.querySelector(
+      'button[aria-label="Toggle options"]',
+    ) as HTMLElement;
+    await expect(triggerBtn).not.toBeNull();
+    await expect(triggerBtn).not.toBeVisible();
+
+    await userEvent.click(clearBtn);
+    await waitFor(async () => {
+      await expect(primaryInput).toHaveValue("");
+      await expect(clearableCallbacks.onClear).toHaveBeenCalledTimes(1);
+      await expect(
+        primaryScope.queryByRole("button", { name: "Clear selection" }),
+      ).not.toBeInTheDocument();
+      await expect(primaryScope.getByRole("button", { name: "Toggle options" })).toBeVisible();
+    });
+
+    // 2. Legacy showClear alias
+    const aliasScope = within(canvas.getByTestId("clearable-alias"));
+    const aliasInput = aliasScope.getByRole("combobox", { name: "Legacy showClear alias" });
+    await expect(aliasInput).toHaveValue("Astro");
+    const aliasClearBtn = aliasScope.getByRole("button", { name: "Clear selection" });
+    await expect(aliasClearBtn).toBeVisible();
+    await userEvent.click(aliasClearBtn);
+    await waitFor(async () => {
+      await expect(aliasInput).toHaveValue("");
+    });
+
+    // 3. Disabled Combobox keeps input disabled and hides Clear selection
+    const disabledContainer = canvas.getByTestId("clearable-disabled");
+    const disabledScope = within(disabledContainer);
+    const disabledInput = disabledScope.getByRole("combobox", { name: "Disabled" });
+    await expect(disabledInput).toBeDisabled();
+    const disabledClearBtn = disabledContainer.querySelector(
+      'button[aria-label="Clear selection"]',
+    ) as HTMLElement;
+    await expect(disabledClearBtn).not.toBeNull();
+    await expect(disabledClearBtn).not.toBeVisible();
+    await expect(disabledScope.getByRole("button", { name: "Toggle options" })).toBeVisible();
+
+    // 4. Read-only Combobox keeps input readonly and hides Clear selection
+    const readOnlyContainer = canvas.getByTestId("clearable-readonly");
+    const readOnlyScope = within(readOnlyContainer);
+    const readOnlyInput = readOnlyScope.getByRole("combobox", { name: "Read-only" });
+    await expect(readOnlyInput).toHaveAttribute("readonly");
+    const readOnlyClearBtn = readOnlyContainer.querySelector(
+      'button[aria-label="Clear selection"]',
+    ) as HTMLElement;
+    await expect(readOnlyClearBtn).not.toBeNull();
+    await expect(readOnlyClearBtn).not.toBeVisible();
+    await expect(readOnlyScope.getByRole("button", { name: "Toggle options" })).toBeVisible();
+  },
 };
 
 export const Interactive: Story = {

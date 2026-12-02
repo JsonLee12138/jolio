@@ -267,7 +267,7 @@
       "type": "registry:ui",
       "title": "Combobox",
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/input-group", "@jolio/utils"],
+      "registryDependencies": ["@jolio/input-group", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/combobox.tsx",
@@ -479,7 +479,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
