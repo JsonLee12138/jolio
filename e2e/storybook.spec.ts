@@ -23,7 +23,8 @@ test.describe("Storybook static site and registry endpoints", () => {
     await page.goto("/?path=/docs/introduction--docs");
     await expect(previewFrame.getByRole("heading", { name: "Jolio" })).toBeVisible();
     await expect(previewFrame.getByText("Mode A: Pure Registry Distribution")).toBeVisible();
-    await expect(previewFrame.getByText("67 base-nova UI components")).toBeVisible();
+    await expect(previewFrame.getByText("59 base-nova base UI components")).toBeVisible();
+    await expect(previewFrame.getByText("8 AI & code components")).toBeVisible();
 
     await page.goto("/?path=/docs/installation--docs");
     await expect(previewFrame.getByRole("heading", { name: "Installation" })).toBeVisible();
@@ -194,6 +195,8 @@ test.describe("Storybook static site and registry endpoints", () => {
         "date-time-picker",
         "data-table",
         "typography",
+        "bubble",
+        "search-form",
       ]),
     );
 
@@ -302,19 +305,85 @@ test.describe("Storybook static site and registry endpoints", () => {
         expect.arrayContaining([...expectedDeps]),
       );
     }
+
+    const bubbleResponse = await request.get("/r/bubble.json");
+    expect(bubbleResponse.status()).toBe(200);
+    const bubbleJson = (await bubbleResponse.json()) as {
+      name: string;
+      categories?: string[];
+      files: Array<{ path: string; target?: string }>;
+    };
+    expect(bubbleJson.name).toBe("bubble");
+    expect(bubbleJson.categories).toEqual(["ai"]);
+    expect(bubbleJson.files[0]?.target).toBe("@components/ai/bubble.tsx");
+
+    const searchFormResponse = await request.get("/r/search-form.json");
+    expect(searchFormResponse.status()).toBe(200);
+    const searchFormJson = (await searchFormResponse.json()) as {
+      name: string;
+      categories?: string[];
+      registryDependencies?: string[];
+      files: Array<{ path: string; target?: string }>;
+    };
+    expect(searchFormJson.name).toBe("search-form");
+    expect(searchFormJson.categories).toEqual(["cms"]);
+    expect(searchFormJson.files.map((file) => file.target)).toEqual([
+      "@components/cms/search-form/controls.tsx",
+      "@components/cms/search-form/index.tsx",
+      "@components/cms/search-form/types.ts",
+      "@components/cms/search-form/utils.ts",
+    ]);
+    expect(searchFormJson.registryDependencies ?? []).toEqual(
+      expect.arrayContaining([
+        "@jolio/badge",
+        "@jolio/button",
+        "@jolio/combobox",
+        "@jolio/date",
+        "@jolio/date-picker",
+        "@jolio/date-time-picker",
+        "@jolio/input",
+        "@jolio/label",
+        "@jolio/select",
+        "@jolio/spinner",
+        "@jolio/switch",
+        "@jolio/tooltip",
+        "@jolio/utils",
+      ]),
+    );
   });
 
-  test("indexes all 67 UI component stories in built /index.json matching registry/default/ui", async ({
+  test("indexes UI, AI, and CMS component stories in built /index.json matching registry directories", async ({
     request,
   }) => {
-    const uiDir = path.resolve(process.cwd(), "registry/default/ui");
-    const uiSlugs = fs
-      .readdirSync(uiDir)
-      .filter((file) => file.endsWith(".tsx"))
-      .map((file) => file.replace(/\.tsx$/, ""))
-      .sort();
+    const readSlugs = (group: string) =>
+      fs
+        .readdirSync(path.resolve(process.cwd(), `registry/default/${group}`), {
+          withFileTypes: true,
+        })
+        .flatMap((entry) => {
+          if (entry.isFile() && entry.name.endsWith(".tsx")) {
+            return [entry.name.replace(/\.tsx$/, "")];
+          }
+          if (
+            entry.isDirectory() &&
+            fs.existsSync(
+              path.resolve(process.cwd(), `registry/default/${group}`, entry.name, "index.tsx"),
+            )
+          ) {
+            return [entry.name];
+          }
+          return [];
+        })
+        .sort();
 
-    expect(uiSlugs).toHaveLength(67);
+    const uiSlugs = readSlugs("ui");
+    const aiSlugs = readSlugs("ai");
+    const cmsSlugs = readSlugs("cms");
+
+    expect(uiSlugs).toHaveLength(59);
+    expect(aiSlugs).toHaveLength(8);
+    expect(cmsSlugs.length).toBeGreaterThanOrEqual(1);
+    expect(cmsSlugs).toContain("search-form");
 
     const indexResponse = await request.get("/index.json");
     expect(indexResponse.status()).toBe(200);
@@ -335,29 +404,37 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     expect(indexJson.v).toBeGreaterThanOrEqual(5);
 
-    const uiEntries = Object.values(indexJson.entries).filter((entry) =>
-      entry.title.startsWith("UI/"),
-    );
-    const uniqueTitles = new Set(uiEntries.map((entry) => entry.title));
-    expect(uniqueTitles.size).toBe(67);
+    const groupChecks = [
+      { prefix: "UI/", slugs: uiSlugs },
+      { prefix: "AI/", slugs: aiSlugs },
+      { prefix: "CMS/", slugs: cmsSlugs },
+    ];
 
-    for (const slug of uiSlugs) {
-      const normalizedTitle = `ui/${slug.replaceAll("-", "")}`;
-      const matchingEntries = uiEntries.filter(
-        (entry) => entry.title.toLowerCase() === normalizedTitle,
+    for (const { prefix, slugs } of groupChecks) {
+      const groupEntries = Object.values(indexJson.entries).filter((entry) =>
+        entry.title.startsWith(prefix),
       );
-      expect(
-        matchingEntries.length,
-        `Missing Storybook entries for ${slug}`,
-      ).toBeGreaterThanOrEqual(2);
-      expect(
-        matchingEntries.some((entry) => entry.type === "story"),
-        `Missing story entry for ${slug}`,
-      ).toBe(true);
-      expect(
-        matchingEntries.some((entry) => entry.type === "docs"),
-        `Missing docs entry for ${slug}`,
-      ).toBe(true);
+      const uniqueTitles = new Set(groupEntries.map((entry) => entry.title));
+      expect(uniqueTitles.size).toBe(slugs.length);
+
+      for (const slug of slugs) {
+        const normalizedTitle = `${prefix.toLowerCase()}${slug.replaceAll("-", "")}`;
+        const matchingEntries = groupEntries.filter(
+          (entry) => entry.title.toLowerCase() === normalizedTitle,
+        );
+        expect(
+          matchingEntries.length,
+          `Missing Storybook entries for ${prefix}${slug}`,
+        ).toBeGreaterThanOrEqual(2);
+        expect(
+          matchingEntries.some((entry) => entry.type === "story"),
+          `Missing story entry for ${prefix}${slug}`,
+        ).toBe(true);
+        expect(
+          matchingEntries.some((entry) => entry.type === "docs"),
+          `Missing docs entry for ${prefix}${slug}`,
+        ).toBe(true);
+      }
     }
   });
 
@@ -394,7 +471,8 @@ test.describe("Storybook static site and registry endpoints", () => {
       "UI/Chart", // Data Display
       "UI/DataTable", // Data Display
       "UI/Typography", // Data Display
-      "UI/CodeBlock", // AI, Code & Specialized
+      "AI/CodeBlock", // AI Components
+      "CMS/SearchForm", // CMS Components
     ];
 
     for (const title of representativeTitles) {

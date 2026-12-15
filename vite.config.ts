@@ -10,6 +10,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@/components/ui": resolve(import.meta.dirname, "registry/default/ui"),
+      "@/components/ai": resolve(import.meta.dirname, "registry/default/ai"),
+      "@/components/cms": resolve(import.meta.dirname, "registry/default/cms"),
       "@/lib": resolve(import.meta.dirname, "registry/default/lib"),
       "@/hooks": resolve(import.meta.dirname, "registry/default/hooks"),
       "@": resolve(import.meta.dirname, "registry/default"),

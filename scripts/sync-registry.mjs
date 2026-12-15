@@ -12,8 +12,10 @@ const sitemapFile = path.join(packageRoot, "public", "sitemap.xml");
 const SCAN_DIRS = [
   { dir: "lib", type: "registry:lib" },
   { dir: "hooks", type: "registry:hook" },
-  { dir: "ui", type: "registry:ui" },
-  { dir: "blocks", type: "registry:block" },
+  { dir: "ui", type: "registry:ui", category: "ui" },
+  { dir: "ai", type: "registry:component", category: "ai", targetPrefix: "@components/ai" },
+  { dir: "cms", type: "registry:component", category: "cms", targetPrefix: "@components/cms" },
+  { dir: "blocks", type: "registry:block", category: "blocks" },
 ];
 
 const THEME_ITEM = {
@@ -37,7 +39,7 @@ const KNOWN_DESCRIPTIONS = {
     "Accessible button component built on @base-ui/react/button and class-variance-authority.",
 };
 
-const ACRONYMS = new Set(["kbd", "otp", "ui"]);
+const ACRONYMS = new Set(["ai", "cms", "kbd", "otp", "ui"]);
 
 const EXCLUDED_EXTERNAL_PACKAGES = new Set(["react", "react-dom"]);
 
@@ -268,7 +270,14 @@ function resolveRelativeFile(fromFile, specifier) {
  * @returns {string | null}
  */
 function parseLocalAlias(specifier) {
-  const prefixes = ["@/lib/", "@/hooks/", "@/components/ui/", "@/components/blocks/"];
+  const prefixes = [
+    "@/lib/",
+    "@/hooks/",
+    "@/components/ui/",
+    "@/components/ai/",
+    "@/components/cms/",
+    "@/components/blocks/",
+  ];
   for (const prefix of prefixes) {
     if (specifier.startsWith(prefix)) {
       const rest = specifier.slice(prefix.length).replace(/\.(ts|tsx)$/, "");
@@ -336,14 +345,16 @@ function escapeXml(value) {
     .replaceAll("'", "&apos;");
 }
 
+const STORY_DIRS = new Set(["ui", "ai", "cms"]);
+
 /**
  * Generate public/sitemap.xml for Storybook docs and registry endpoints.
  * @param {Array<{ name: string; dir: string }>} discovered
  */
 function writeSitemap(discovered) {
-  const uiUrls = discovered
-    .filter((entry) => entry.dir === "ui")
-    .map((entry) => `${SITE_URL}/?path=/docs/ui-${entry.name.replaceAll("-", "")}--docs`)
+  const storyUrls = discovered
+    .filter((entry) => STORY_DIRS.has(entry.dir))
+    .map((entry) => `${SITE_URL}/?path=/docs/${entry.dir}-${entry.name.replaceAll("-", "")}--docs`)
     .sort(compareStrings);
 
   const urls = [
@@ -351,7 +362,7 @@ function writeSitemap(discovered) {
     `${SITE_URL}/?path=/docs/introduction--docs`,
     `${SITE_URL}/?path=/docs/installation--docs`,
     `${SITE_URL}/r/registry.json`,
-    ...uiUrls,
+    ...storyUrls,
   ];
 
   const entries = urls
@@ -367,106 +378,175 @@ function writeSitemap(discovered) {
   console.log(`Synced ${urls.length} URLs to ${path.relative(packageRoot, sitemapFile)}.`);
 }
 
+/**
+ * Discover single-file and directory-based registry items under a group directory.
+ * @param {string} baseDir
+ * @returns {Array<{ name: string; isDirectory: boolean; dirPath: string | null; files: Array<{ fullPath: string; relWithinDir: string; relPath: string }> }>}
+ */
+function discoverEntries(baseDir) {
+  if (!fs.existsSync(baseDir)) {
+    return [];
+  }
+
+  /** @type {Array<{ name: string; isDirectory: boolean; dirPath: string | null; files: Array<{ fullPath: string; relWithinDir: string; relPath: string }> }>} */
+  const items = [];
+  const entries = fs.readdirSync(baseDir, { withFileTypes: true });
+  entries.sort((a, b) => compareStrings(a.name, b.name));
+
+  const toFileMeta = (fullPath) => ({
+    fullPath,
+    relWithinDir: path.relative(baseDir, fullPath).split(path.sep).join("/"),
+    relPath: path.relative(packageRoot, fullPath).split(path.sep).join("/"),
+  });
+
+  for (const entry of entries) {
+    const fullPath = path.join(baseDir, entry.name);
+    if (entry.isDirectory()) {
+      const nestedFiles = collectSourceFiles(fullPath);
+      if (nestedFiles.length === 0) {
+        continue;
+      }
+      const mappedFiles = nestedFiles
+        .map(toFileMeta)
+        .sort((a, b) => compareStrings(a.relWithinDir, b.relWithinDir));
+      items.push({
+        name: entry.name,
+        isDirectory: true,
+        dirPath: fullPath,
+        files: mappedFiles,
+      });
+      continue;
+    }
+
+    if (
+      entry.isFile() &&
+      /\.(ts|tsx)$/.test(entry.name) &&
+      !/\.(test|spec|stories)\.(ts|tsx)$/.test(entry.name)
+    ) {
+      items.push({
+        name: entry.name.replace(/\.(ts|tsx)$/, ""),
+        isDirectory: false,
+        dirPath: null,
+        files: [toFileMeta(fullPath)],
+      });
+    }
+  }
+
+  return items;
+}
+
 function buildRegistry() {
   const themeCssPath = path.join(packageRoot, THEME_ITEM.files[0].path);
   if (!fs.existsSync(themeCssPath)) {
     throw new Error(`Missing required theme stylesheet: ${THEME_ITEM.files[0].path}`);
   }
 
-  /** @type {Array<{ name: string; dir: string; type: string; fullPath: string; relPath: string }>} */
+  /** @type {Array<{ name: string; dir: string; type: string; category?: string; targetPrefix?: string; isDirectory: boolean; dirPath: string | null; files: Array<{ fullPath: string; relWithinDir: string; relPath: string }> }>} */
   const discovered = [];
-  /** @type {Map<string, { name: string; dir: string; type: string; fullPath: string; relPath: string }>} */
+  /** @type {Map<string, { name: string; dir: string; type: string; category?: string; targetPrefix?: string; isDirectory: boolean; dirPath: string | null; files: Array<{ fullPath: string; relWithinDir: string; relPath: string }> }>} */
   const itemByName = new Map();
+  /** @type {Map<string, string>} */
+  const ownerByFilePath = new Map();
 
-  for (const { dir, type } of SCAN_DIRS) {
+  for (const { dir, type, category, targetPrefix } of SCAN_DIRS) {
     const baseDir = path.join(registryRoot, dir);
-    const files = collectSourceFiles(baseDir);
-    for (const fullPath of files) {
-      const relWithinDir = path.relative(baseDir, fullPath).split(path.sep).join("/");
-      const name = relWithinDir.replace(/\.(ts|tsx)$/, "");
-      const relPath = path.relative(packageRoot, fullPath).split(path.sep).join("/");
-
-      if (itemByName.has(name)) {
-        const existing = itemByName.get(name);
+    const entries = discoverEntries(baseDir);
+    for (const rawEntry of entries) {
+      if (itemByName.has(rawEntry.name)) {
+        const existing = itemByName.get(rawEntry.name);
         throw new Error(
-          `Duplicate registry item name "${name}" found at "${relPath}" and "${existing?.relPath}"`,
+          `Duplicate registry item name "${rawEntry.name}" found at "${rawEntry.files[0]?.relPath}" and "${existing?.files[0]?.relPath}"`,
         );
       }
 
-      const entry = { name, dir, type, fullPath, relPath };
+      const entry = {
+        ...rawEntry,
+        dir,
+        type,
+        category,
+        targetPrefix,
+      };
       discovered.push(entry);
-      itemByName.set(name, entry);
+      itemByName.set(entry.name, entry);
+      for (const f of entry.files) {
+        ownerByFilePath.set(f.fullPath, entry.name);
+      }
     }
   }
 
   const generatedItems = discovered.map((entry) => {
-    const source = fs.readFileSync(entry.fullPath, "utf8");
-    const specifiers = extractSpecifiers(source);
-
     const dependencies = new Set();
     const registryDependencies = new Set();
 
-    for (const specifier of specifiers) {
-      if (specifier.startsWith("node:")) {
-        continue;
-      }
+    for (const fileMeta of entry.files) {
+      const source = fs.readFileSync(fileMeta.fullPath, "utf8");
+      const specifiers = extractSpecifiers(source);
 
-      if (specifier.startsWith(".")) {
-        const resolved = resolveRelativeFile(entry.fullPath, specifier);
-        if (!resolved) {
-          throw new Error(
-            `Unresolved relative import "${specifier}" in "${entry.relPath}". Use "@/..." registry aliases for local items.`,
-          );
+      for (const specifier of specifiers) {
+        if (specifier.startsWith("node:")) {
+          continue;
         }
-        const relToRegistry = path.relative(registryRoot, resolved).split(path.sep).join("/");
-        const targetDir = relToRegistry.split("/")[0];
-        if (targetDir !== entry.dir) {
-          throw new Error(
-            `Cross-directory relative import "${specifier}" in "${entry.relPath}" crosses into "${targetDir}". Use "@/..." alias instead.`,
-          );
-        }
-        const siblingTarget = discovered.find((item) => item.fullPath === resolved);
-        if (siblingTarget && siblingTarget.name !== entry.name) {
-          throw new Error(
-            `Relative import "${specifier}" in "${entry.relPath}" targets registry item "${siblingTarget.name}". Use "@/..." alias instead.`,
-          );
-        }
-        continue;
-      }
 
-      if (specifier.startsWith("@/")) {
-        const targetName = parseLocalAlias(specifier);
-        if (!targetName || !itemByName.has(targetName)) {
-          throw new Error(
-            `Unresolved local registry alias "${specifier}" in "${entry.relPath}" (no matching item in registry/default/{lib,hooks,ui,blocks}).`,
-          );
-        }
-        if (targetName !== entry.name) {
-          registryDependencies.add(`@jolio/${targetName}`);
-        }
-        continue;
-      }
-
-      if (specifier === "@animate-ui/react" || specifier.startsWith("@animate-ui/react/")) {
-        dependencies.add("@animate-ui/react");
-        dependencies.add("motion");
-
-        for (const [prefix, underlyingPkg] of ANIMATE_UI_PRIMITIVE_MAP) {
-          if (specifier === prefix || specifier.startsWith(`${prefix}/`)) {
-            dependencies.add(underlyingPkg);
+        if (specifier.startsWith(".")) {
+          const resolved = resolveRelativeFile(fileMeta.fullPath, specifier);
+          if (!resolved) {
+            throw new Error(
+              `Unresolved relative import "${specifier}" in "${fileMeta.relPath}". Use "@/..." registry aliases for local items.`,
+            );
           }
+          if (entry.isDirectory && entry.dirPath && resolved.startsWith(`${entry.dirPath}${path.sep}`)) {
+            continue;
+          }
+          const relToRegistry = path.relative(registryRoot, resolved).split(path.sep).join("/");
+          const targetDir = relToRegistry.split("/")[0];
+          if (targetDir !== entry.dir) {
+            throw new Error(
+              `Cross-directory relative import "${specifier}" in "${fileMeta.relPath}" crosses into "${targetDir}". Use "@/..." alias instead.`,
+            );
+          }
+          const siblingOwner = ownerByFilePath.get(resolved);
+          if (siblingOwner && siblingOwner !== entry.name) {
+            throw new Error(
+              `Relative import "${specifier}" in "${fileMeta.relPath}" targets registry item "${siblingOwner}". Use "@/..." alias instead.`,
+            );
+          }
+          continue;
         }
-        continue;
-      }
 
-      const pkgName = resolveExternalPackage(specifier);
-      if (EXCLUDED_EXTERNAL_PACKAGES.has(pkgName)) {
-        continue;
+        if (specifier.startsWith("@/")) {
+          const targetName = parseLocalAlias(specifier);
+          if (!targetName || !itemByName.has(targetName)) {
+            throw new Error(
+              `Unresolved local registry alias "${specifier}" in "${fileMeta.relPath}" (no matching item in registry/default/{lib,hooks,ui,ai,cms,blocks}).`,
+            );
+          }
+          if (targetName !== entry.name) {
+            registryDependencies.add(`@jolio/${targetName}`);
+          }
+          continue;
+        }
+
+        if (specifier === "@animate-ui/react" || specifier.startsWith("@animate-ui/react/")) {
+          dependencies.add("@animate-ui/react");
+          dependencies.add("motion");
+
+          for (const [prefix, underlyingPkg] of ANIMATE_UI_PRIMITIVE_MAP) {
+            if (specifier === prefix || specifier.startsWith(`${prefix}/`)) {
+              dependencies.add(underlyingPkg);
+            }
+          }
+          continue;
+        }
+
+        const pkgName = resolveExternalPackage(specifier);
+        if (EXCLUDED_EXTERNAL_PACKAGES.has(pkgName)) {
+          continue;
+        }
+        dependencies.add(pkgName);
       }
-      dependencies.add(pkgName);
     }
 
-    /** @type {{ name: string; type: string; title: string; description?: string; dependencies?: string[]; registryDependencies?: string[]; files: Array<{ path: string; type: string }> }} */
+    /** @type {{ name: string; type: string; title: string; description?: string; categories?: string[]; dependencies?: string[]; registryDependencies?: string[]; files: Array<{ path: string; type: string; target?: string }> }} */
     const item = {
       name: entry.name,
       type: entry.type,
@@ -477,6 +557,10 @@ function buildRegistry() {
       item.description = KNOWN_DESCRIPTIONS[entry.name];
     }
 
+    if (entry.category) {
+      item.categories = [entry.category];
+    }
+
     if (dependencies.size > 0) {
       item.dependencies = [...dependencies].sort(compareStrings);
     }
@@ -485,12 +569,16 @@ function buildRegistry() {
       item.registryDependencies = [...registryDependencies].sort(compareStrings);
     }
 
-    item.files = [
-      {
-        path: entry.relPath,
+    item.files = entry.files.map((fileMeta) => {
+      const fileEntry = {
+        path: fileMeta.relPath,
         type: entry.type,
-      },
-    ];
+      };
+      if (entry.targetPrefix) {
+        fileEntry.target = `${entry.targetPrefix}/${fileMeta.relWithinDir}`;
+      }
+      return fileEntry;
+    });
 
     return item;
   });

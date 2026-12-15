@@ -10,7 +10,7 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
-} from "@/components/ui/code-block";
+} from "@/components/ai/code-block";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
 
 const sampleTsx = `import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export function PublishBanner() {
 }`;
 
 const meta = {
-  title: "UI/CodeBlock",
+  title: "AI/CodeBlock",
   component: CodeBlock,
   tags: ["autodocs"],
   args: {

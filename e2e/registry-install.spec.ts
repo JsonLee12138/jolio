@@ -127,6 +127,8 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         "@jolio/date-time-picker",
         "@jolio/data-table",
         "@jolio/typography",
+        "@jolio/bubble",
+        "@jolio/search-form",
         "--yes",
         "--overwrite",
         "--cwd",
@@ -152,6 +154,12 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     );
     const dataTableFile = path.join(consumerDir, "src", "components", "ui", "data-table.tsx");
     const typographyFile = path.join(consumerDir, "src", "components", "ui", "typography.tsx");
+    const bubbleFile = path.join(consumerDir, "src", "components", "ai", "bubble.tsx");
+    const searchFormDir = path.join(consumerDir, "src", "components", "cms", "search-form");
+    const searchFormFile = path.join(searchFormDir, "index.tsx");
+    const searchFormTypesFile = path.join(searchFormDir, "types.ts");
+    const searchFormUtilsFile = path.join(searchFormDir, "utils.ts");
+    const searchFormControlsFile = path.join(searchFormDir, "controls.tsx");
     const dateLibFile = path.join(consumerDir, "src", "lib", "date.ts");
     const utilsFile = path.join(consumerDir, "src", "lib", "utils.ts");
 
@@ -162,6 +170,11 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     expect(fs.existsSync(dateTimePickerFile)).toBe(true);
     expect(fs.existsSync(dataTableFile)).toBe(true);
     expect(fs.existsSync(typographyFile)).toBe(true);
+    expect(fs.existsSync(bubbleFile)).toBe(true);
+    expect(fs.existsSync(searchFormFile)).toBe(true);
+    expect(fs.existsSync(searchFormTypesFile)).toBe(true);
+    expect(fs.existsSync(searchFormUtilsFile)).toBe(true);
+    expect(fs.existsSync(searchFormControlsFile)).toBe(true);
     expect(fs.existsSync(dateLibFile)).toBe(true);
     expect(fs.existsSync(utilsFile)).toBe(true);
 
@@ -172,6 +185,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     const dateTimePickerSource = fs.readFileSync(dateTimePickerFile, "utf8");
     const dataTableSource = fs.readFileSync(dataTableFile, "utf8");
     const typographySource = fs.readFileSync(typographyFile, "utf8");
+    const searchFormSource = fs.readFileSync(searchFormFile, "utf8");
     const dateLibSource = fs.readFileSync(dateLibFile, "utf8");
     const utilsSource = fs.readFileSync(utilsFile, "utf8");
 
@@ -199,6 +213,9 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     expect(dataTableSource).toContain('from "@tanstack/react-table"');
     expect(dataTableSource).toContain('from "@/components/ui/table"');
     expect(typographySource).toContain("TypographyH1");
+    expect(searchFormSource).toContain('import { Button } from "@/components/ui/button"');
+    expect(searchFormSource).toContain('import { cn } from "@/lib/utils"');
+    expect(searchFormSource).toContain('from "./controls"');
     expect(dateLibSource).toContain('import dayjs, { type Dayjs } from "dayjs"');
     expect(utilsSource).toContain("export function cn(");
 
@@ -207,6 +224,8 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
       path.join(consumerDir, "src", "consumer-smoke.tsx"),
       [
         'import type { ColumnDef } from "@tanstack/react-table";',
+        'import { Bubble, BubbleContent } from "@/components/ai/bubble";',
+        'import { SearchForm } from "@/components/cms/search-form";',
         'import { Button } from "@/components/ui/button";',
         'import { DataTable, DataTableColumnHeader } from "@/components/ui/data-table";',
         'import { DatePicker, DateRangePicker } from "@/components/ui/date-picker";',
@@ -243,6 +262,8 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         '      <DateTimePicker aria-label="Launch timestamp" />',
         '      <DateTimeRangePicker aria-label="Maintenance window" />',
         '      <DataTable columns={columns} data={rows} searchKey="email" enableRowSelection />',
+        '      <Bubble><BubbleContent>AI group install verified</BubbleContent></Bubble>',
+        '      <SearchForm fields={[{ name: "email", label: "Email", type: "input" }]} />',
         "      <Dialog>",
         '        <DialogTrigger render={<Button variant="outline" size="sm" className={cn("px-4")} />}>',
         "          Install verified",

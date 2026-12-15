@@ -34,6 +34,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -47,6 +48,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
+      "categories": ["ui"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -60,6 +62,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert Dialog",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -73,6 +76,7 @@
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -83,14 +87,16 @@
     },
     {
       "name": "attachment",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Attachment",
+      "categories": ["ai"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/attachment.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/attachment.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/attachment.tsx"
         }
       ]
     },
@@ -98,6 +104,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -111,6 +118,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -124,6 +132,7 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "lucide-react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -135,14 +144,16 @@
     },
     {
       "name": "bubble",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Bubble",
+      "categories": ["ai"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/bubble.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/bubble.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/bubble.tsx"
         }
       ]
     },
@@ -151,6 +162,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Accessible button component built on @base-ui/react/button and class-variance-authority.",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -164,6 +176,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/separator", "@jolio/utils"],
       "files": [
@@ -177,6 +190,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/button", "@jolio/date", "@jolio/utils"],
       "files": [
@@ -190,6 +204,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -202,6 +217,7 @@
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "embla-carousel-react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -215,6 +231,7 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
+      "categories": ["ui"],
       "dependencies": ["recharts"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -228,6 +245,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -239,14 +257,16 @@
     },
     {
       "name": "code-block",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Code Block",
+      "categories": ["ai"],
       "dependencies": ["@animate-ui/react", "class-variance-authority", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/code-block.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/code-block.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/code-block.tsx"
         }
       ]
     },
@@ -254,6 +274,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "title": "Collapsible",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "files": [
         {
@@ -266,6 +287,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/input-group", "@jolio/utils"],
       "files": [
@@ -279,6 +301,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
+      "categories": ["ui"],
       "dependencies": ["cmdk", "lucide-react"],
       "registryDependencies": ["@jolio/dialog", "@jolio/input-group", "@jolio/utils"],
       "files": [
@@ -292,6 +315,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -305,6 +329,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
+      "categories": ["ui"],
       "dependencies": ["@tanstack/react-table", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
@@ -338,6 +363,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@jolio/button",
@@ -357,6 +383,7 @@
       "name": "date-time-picker",
       "type": "registry:ui",
       "title": "Date Time Picker",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "@jolio/button",
@@ -377,6 +404,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -390,6 +418,7 @@
       "name": "direction",
       "type": "registry:ui",
       "title": "Direction",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react"],
       "files": [
         {
@@ -402,6 +431,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -415,6 +445,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -428,6 +459,7 @@
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",
+      "categories": ["ui"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -441,6 +473,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
+      "categories": ["ui"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@jolio/label", "@jolio/separator", "@jolio/utils"],
       "files": [
@@ -466,6 +499,7 @@
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover Card",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -479,6 +513,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "lucide-react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -492,6 +527,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "Input Group",
+      "categories": ["ui"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@jolio/button", "@jolio/input", "@jolio/textarea", "@jolio/utils"],
       "files": [
@@ -505,6 +541,7 @@
       "name": "input-otp",
       "type": "registry:ui",
       "title": "Input OTP",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "input-otp", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -518,6 +555,7 @@
       "name": "item",
       "type": "registry:ui",
       "title": "Item",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/separator", "@jolio/utils"],
       "files": [
@@ -531,6 +569,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "KBD",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -543,6 +582,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -553,14 +593,16 @@
     },
     {
       "name": "marker",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Marker",
+      "categories": ["ai"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/marker.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/marker.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/marker.tsx"
         }
       ]
     },
@@ -568,6 +610,7 @@
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/dropdown-menu", "@jolio/utils"],
       "files": [
@@ -579,26 +622,30 @@
     },
     {
       "name": "message",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Message",
+      "categories": ["ai"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/message.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/message.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/message.tsx"
         }
       ]
     },
     {
       "name": "message-scroller",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Message Scroller",
+      "categories": ["ai"],
       "dependencies": ["@shadcn/react", "lucide-react"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/message-scroller.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/message-scroller.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/message-scroller.tsx"
         }
       ]
     },
@@ -606,6 +653,7 @@
       "name": "native-select",
       "type": "registry:ui",
       "title": "Native Select",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -619,6 +667,7 @@
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation Menu",
+      "categories": ["ui"],
       "dependencies": [
         "@animate-ui/react",
         "@base-ui/react",
@@ -638,6 +687,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -651,6 +701,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -664,6 +715,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -675,14 +727,16 @@
     },
     {
       "name": "questionnaire",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Questionnaire",
+      "categories": ["ai"],
       "dependencies": ["@animate-ui/react", "@shadcn/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/questionnaire.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/questionnaire.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/questionnaire.tsx"
         }
       ]
     },
@@ -690,6 +744,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -703,6 +758,7 @@
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
+      "categories": ["ui"],
       "dependencies": ["react-resizable-panels"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -716,6 +772,7 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll Area",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -726,9 +783,54 @@
       ]
     },
     {
+      "name": "search-form",
+      "type": "registry:component",
+      "title": "Search Form",
+      "categories": ["cms"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@jolio/badge",
+        "@jolio/button",
+        "@jolio/combobox",
+        "@jolio/date",
+        "@jolio/date-picker",
+        "@jolio/date-time-picker",
+        "@jolio/input",
+        "@jolio/label",
+        "@jolio/select",
+        "@jolio/spinner",
+        "@jolio/switch",
+        "@jolio/tooltip",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/search-form/controls.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/search-form/controls.tsx"
+        },
+        {
+          "path": "registry/default/cms/search-form/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/search-form/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/search-form/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/search-form/types.ts"
+        },
+        {
+          "path": "registry/default/cms/search-form/utils.ts",
+          "type": "registry:component",
+          "target": "@components/cms/search-form/utils.ts"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -742,6 +844,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -755,6 +858,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -768,6 +872,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
+      "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
@@ -790,6 +895,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -802,6 +908,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -815,6 +922,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
+      "categories": ["ui"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -828,6 +936,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -841,6 +950,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -853,6 +963,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "class-variance-authority", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -866,6 +977,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {
@@ -878,6 +990,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
       "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
@@ -891,6 +1004,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "class-variance-authority", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -904,6 +1018,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "class-variance-authority", "motion"],
       "registryDependencies": ["@jolio/toggle", "@jolio/utils"],
       "files": [
@@ -917,6 +1032,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
+      "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
@@ -928,14 +1044,16 @@
     },
     {
       "name": "trace",
-      "type": "registry:ui",
+      "type": "registry:component",
       "title": "Trace",
+      "categories": ["ai"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/collapsible", "@jolio/utils"],
       "files": [
         {
-          "path": "registry/default/ui/trace.tsx",
-          "type": "registry:ui"
+          "path": "registry/default/ai/trace.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/trace.tsx"
         }
       ]
     },
@@ -943,6 +1061,7 @@
       "name": "typography",
       "type": "registry:ui",
       "title": "Typography",
+      "categories": ["ui"],
       "registryDependencies": ["@jolio/utils"],
       "files": [
         {

@@ -3,6 +3,10 @@
     "paths": {
       "@/components/ui": ["./registry/default/ui"],
       "@/components/ui/*": ["./registry/default/ui/*"],
+      "@/components/ai": ["./registry/default/ai"],
+      "@/components/ai/*": ["./registry/default/ai/*"],
+      "@/components/cms": ["./registry/default/cms"],
+      "@/components/cms/*": ["./registry/default/cms/*"],
       "@/lib/*": ["./registry/default/lib/*"],
       "@/hooks/*": ["./registry/default/hooks/*"],
       "@/*": ["./registry/default/*"]

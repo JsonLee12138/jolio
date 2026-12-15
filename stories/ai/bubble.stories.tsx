@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThumbsUpIcon } from "lucide-react";
-import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@/components/ui/bubble";
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@/components/ai/bubble";
 import { Button } from "@/components/ui/button";
 
 const meta = {
-  title: "UI/Bubble",
+  title: "AI/Bubble",
   component: Bubble,
   tags: ["autodocs"],
   args: {

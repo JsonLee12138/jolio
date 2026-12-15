@@ -17,10 +17,10 @@ import {
   QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-} from "@/components/ui/questionnaire";
+} from "@/components/ai/questionnaire";
 
 const meta = {
-  title: "UI/Questionnaire",
+  title: "AI/Questionnaire",
   component: Questionnaire,
   tags: ["autodocs"],
   parameters: {

@@ -2,9 +2,9 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Bubble, BubbleContent } from "@/components/ai/bubble";
 import { Button } from "@/components/ui/button";
-import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
+import { Message, MessageAvatar, MessageContent } from "@/components/ai/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -13,7 +13,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
   useMessageScroller,
-} from "@/components/ui/message-scroller";
+} from "@/components/ai/message-scroller";
 
 const botAvatarSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231a6cc4'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffffff'/%3E%3C/svg%3E";
@@ -25,7 +25,7 @@ const initialMessages = Array.from({ length: 10 }, (_, index) => ({
 }));
 
 const meta = {
-  title: "UI/MessageScroller",
+  title: "AI/MessageScroller",
   component: MessageScroller,
   tags: ["autodocs"],
   parameters: {

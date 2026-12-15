@@ -17,6 +17,42 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-attachment--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-bubble--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-codeblock--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-marker--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-message--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-messagescroller--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-questionnaire--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ai-trace--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-searchform--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-accordion--docs</loc>
     <priority>0.8</priority>
   </url>
@@ -33,10 +69,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-attachment--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-avatar--docs</loc>
     <priority>0.8</priority>
   </url>
@@ -46,10 +78,6 @@
   </url>
   <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-breadcrumb--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-bubble--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>
@@ -78,10 +106,6 @@
   </url>
   <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-checkbox--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-codeblock--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>
@@ -165,19 +189,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-marker--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-menubar--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-message--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-messagescroller--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>
@@ -198,10 +210,6 @@
   </url>
   <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-progress--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-questionnaire--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>
@@ -274,10 +282,6 @@
   </url>
   <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-tooltip--docs</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-trace--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>

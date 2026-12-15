@@ -19,13 +19,13 @@ import {
   AttachmentMedia,
   AttachmentTitle,
   AttachmentTrigger,
-} from "@/components/ui/attachment";
+} from "@/components/ai/attachment";
 
 const previewImageSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='10' fill='%231a6cc4'/%3E%3Ccircle cx='28' cy='28' r='8' fill='%23ffffff'/%3E%3Cpath d='M12 62l18-20 12 12 10-12 16 20H12z' fill='%23ffffff'/%3E%3C/svg%3E";
 
 const meta = {
-  title: "UI/Attachment",
+  title: "AI/Attachment",
   component: Attachment,
   tags: ["autodocs"],
   args: {

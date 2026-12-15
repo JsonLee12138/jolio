@@ -6,9 +6,9 @@ import {
   AttachmentDescription,
   AttachmentMedia,
   AttachmentTitle,
-} from "@/components/ui/attachment";
+} from "@/components/ai/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Bubble, BubbleContent } from "@/components/ai/bubble";
 import {
   Message,
   MessageAvatar,
@@ -16,7 +16,7 @@ import {
   MessageFooter,
   MessageGroup,
   MessageHeader,
-} from "@/components/ui/message";
+} from "@/components/ai/message";
 
 const assistantAvatarSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231a6cc4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23ffffff'/%3E%3C/svg%3E";
@@ -25,7 +25,7 @@ const userAvatarSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%232f855a'/%3E%3Ccircle cx='32' cy='25' r='10' fill='%23ffffff'/%3E%3Cpath d='M16 52c2-9 9-14 16-14s14 5 16 14' fill='%23ffffff'/%3E%3C/svg%3E";
 
 const meta = {
-  title: "UI/Message",
+  title: "AI/Message",
   component: Message,
   tags: ["autodocs"],
   args: {

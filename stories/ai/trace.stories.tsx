@@ -17,10 +17,10 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "@/components/ui/trace";
+} from "@/components/ai/trace";
 
 const meta = {
-  title: "UI/Trace",
+  title: "AI/Trace",
   component: Trace,
   tags: ["autodocs"],
   parameters: {

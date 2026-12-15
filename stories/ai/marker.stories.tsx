@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckCircle2Icon, ClockIcon, GitCommitHorizontalIcon } from "lucide-react";
-import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ai/marker";
 
 const meta = {
-  title: "UI/Marker",
+  title: "AI/Marker",
   component: Marker,
   tags: ["autodocs"],
   args: {
