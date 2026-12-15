@@ -196,6 +196,8 @@ test.describe("Storybook static site and registry endpoints", () => {
         "data-table",
         "typography",
         "bubble",
+        "pro-table",
+        "row-action-bar",
         "search-form",
       ]),
     );
@@ -350,6 +352,74 @@ test.describe("Storybook static site and registry endpoints", () => {
         "@jolio/utils",
       ]),
     );
+
+    const proTableResponse = await request.get("/r/pro-table.json");
+    expect(proTableResponse.status()).toBe(200);
+    const proTableJson = (await proTableResponse.json()) as {
+      name: string;
+      categories?: string[];
+      dependencies?: string[];
+      registryDependencies?: string[];
+      files: Array<{ path: string; target?: string }>;
+    };
+    expect(proTableJson.name).toBe("pro-table");
+    expect(proTableJson.categories).toEqual(["cms"]);
+    expect(proTableJson.dependencies ?? []).toEqual(
+      expect.arrayContaining(["@tanstack/react-table", "lucide-react"]),
+    );
+    expect(proTableJson.registryDependencies ?? []).toEqual(
+      expect.arrayContaining([
+        "@jolio/badge",
+        "@jolio/button",
+        "@jolio/checkbox",
+        "@jolio/date",
+        "@jolio/dropdown-menu",
+        "@jolio/empty",
+        "@jolio/pagination",
+        "@jolio/popover",
+        "@jolio/row-action-bar",
+        "@jolio/scroll-area",
+        "@jolio/search-form",
+        "@jolio/select",
+        "@jolio/separator",
+        "@jolio/skeleton",
+        "@jolio/spinner",
+        "@jolio/table",
+        "@jolio/tooltip",
+        "@jolio/utils",
+      ]),
+    );
+    expect(proTableJson.files.map((file) => file.target)).toEqual(
+      expect.arrayContaining([
+        "@components/cms/pro-table/index.tsx",
+        "@components/cms/pro-table/pro-table.tsx",
+        "@components/cms/pro-table/types.ts",
+      ]),
+    );
+
+    const rowActionBarResponse = await request.get("/r/row-action-bar.json");
+    expect(rowActionBarResponse.status()).toBe(200);
+    const rowActionBarJson = (await rowActionBarResponse.json()) as {
+      name: string;
+      categories?: string[];
+      dependencies?: string[];
+      registryDependencies?: string[];
+      files: Array<{ path: string; target?: string }>;
+    };
+    expect(rowActionBarJson.name).toBe("row-action-bar");
+    expect(rowActionBarJson.categories).toEqual(["cms"]);
+    expect(rowActionBarJson.dependencies ?? []).toEqual(
+      expect.arrayContaining(["lucide-react"]),
+    );
+    expect(rowActionBarJson.registryDependencies ?? []).toEqual(
+      expect.arrayContaining(["@jolio/button", "@jolio/dropdown-menu", "@jolio/utils"]),
+    );
+    expect(rowActionBarJson.files.map((file) => file.target)).toEqual(
+      expect.arrayContaining([
+        "@components/cms/row-action-bar/index.tsx",
+        "@components/cms/row-action-bar/row-action-bar.tsx",
+      ]),
+    );
   });
 
   test("indexes UI, AI, and CMS component stories in built /index.json matching registry directories", async ({
@@ -472,6 +542,8 @@ test.describe("Storybook static site and registry endpoints", () => {
       "UI/DataTable", // Data Display
       "UI/Typography", // Data Display
       "AI/CodeBlock", // AI Components
+      "CMS/ProTable", // CMS Components
+      "CMS/RowActionBar", // CMS Components
       "CMS/SearchForm", // CMS Components
     ];
 

@@ -712,6 +712,85 @@
       ]
     },
     {
+      "name": "pro-table",
+      "type": "registry:component",
+      "title": "Pro Table",
+      "categories": ["cms"],
+      "dependencies": ["@tanstack/react-table", "lucide-react"],
+      "registryDependencies": [
+        "@jolio/badge",
+        "@jolio/button",
+        "@jolio/checkbox",
+        "@jolio/date",
+        "@jolio/dropdown-menu",
+        "@jolio/empty",
+        "@jolio/pagination",
+        "@jolio/popover",
+        "@jolio/row-action-bar",
+        "@jolio/scroll-area",
+        "@jolio/search-form",
+        "@jolio/select",
+        "@jolio/separator",
+        "@jolio/skeleton",
+        "@jolio/spinner",
+        "@jolio/table",
+        "@jolio/tooltip",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/pro-table/column-setting-store.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/column-setting-store.ts"
+        },
+        {
+          "path": "registry/default/cms/pro-table/column-setting.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/column-setting.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/pagination.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/pagination.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/pro-table.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/pro-table.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/provider.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/provider.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/toolbar.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-table/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/types.ts"
+        },
+        {
+          "path": "registry/default/cms/pro-table/use-pro-table-query.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/use-pro-table-query.ts"
+        },
+        {
+          "path": "registry/default/cms/pro-table/utils.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-table/utils.ts"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -765,6 +844,36 @@
         {
           "path": "registry/default/ui/resizable.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "row-action-bar",
+      "type": "registry:component",
+      "title": "Row Action Bar",
+      "categories": ["cms"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@jolio/button", "@jolio/dropdown-menu", "@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/cms/row-action-bar/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/row-action-bar/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/row-action-bar/row-action-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/row-action-bar/row-action-bar.tsx"
+        },
+        {
+          "path": "registry/default/cms/row-action-bar/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/row-action-bar/types.ts"
+        },
+        {
+          "path": "registry/default/cms/row-action-bar/use-row-action-bar.ts",
+          "type": "registry:component",
+          "target": "@components/cms/row-action-bar/use-row-action-bar.ts"
         }
       ]
     },

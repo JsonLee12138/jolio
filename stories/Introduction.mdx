@@ -11,7 +11,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 Unlike traditional npm-bundled component libraries, Jolio distributes unbundled TypeScript/TSX source files directly through static JSON endpoints (`/r/*.json`):
 
 - **Zero JS Library Bundling:** Components live in `registry/default/` using standard shadcn path aliases (`@/lib/utils`, `@/components/ui/*`, `@/hooks/*`). There is no `dist/` build step.
-- **Pre-Seeded Component Catalog:** Ships 59 `base-nova` base UI components (`UI/*`), 8 AI & code components (`AI/*`), 1 CMS business component (`CMS/*`), 2 React hooks (`registry:hook`), 3 utility modules (`registry:lib`), and the Tailwind v4 `theme` (`registry:style`), all built on accessible `@base-ui/react` headless primitives.
+- **Pre-Seeded Component Catalog:** Ships 59 `base-nova` base UI components (`UI/*`), 8 AI & code components (`AI/*`), 3 CMS business components (`CMS/*`), 2 React hooks (`registry:hook`), 3 utility modules (`registry:lib`), and the Tailwind v4 `theme` (`registry:style`), all built on accessible `@base-ui/react` headless primitives.
 - **Built-In Animate UI Motion:** Supported primitives (such as `Dialog`, `Accordion`, `Popover`, `Tooltip`, `Tabs`, and `Sheet`) use `@animate-ui/react` and `motion` for physics-driven enter/exit transitions, controlled globally via `AnimateUIProvider` (`tempo`) and `ReducedMotionConfig` (`prefers-reduced-motion`).
 - **Tailwind CSS v4 Theme Tokens:** Design tokens (including the shadcn `neutral` `#171717` primary palette, `.dark` variables, and `prefers-reduced-motion` guardrails) are declared via `@theme inline` in `registry/default/styles/globals.css`.
 - **Automated Registry Manifest & Build:** Running `pnpm --filter jolio run build:registry` executes `node scripts/sync-registry.mjs && shadcn build -o public/r`, deterministically syncing `registry.json` with all `@jolio/*` `registryDependencies` and npm dependencies before emitting static `/r/*.json` artifacts alongside Storybook.
@@ -36,8 +36,8 @@ Every component is documented under `UI/*`, `AI/*`, or `CMS/*` with autodocs, in
 | -------------------- | ----- | ------------------------------------------------------------------------------------------------ |
 | **AI & Code Blocks** | 8     | `Attachment`, `Bubble`, `CodeBlock`, `Marker`, `Message`, `MessageScroller`, `Questionnaire`, `Trace` |
 
-### CMS Components (1, installed to `@/components/cms/*`)
+### CMS Components (3, installed to `@/components/cms/*`)
 
-| Category              | Count | Components   |
-| --------------------- | ----- | ------------ |
-| **CMS Business Flow** | 1     | `SearchForm` |
+| Category              | Count | Components                            |
+| --------------------- | ----- | ------------------------------------- |
+| **CMS Business Flow** | 3     | `ProTable`, `RowActionBar`, `SearchForm` |

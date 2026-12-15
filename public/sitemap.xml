@@ -49,6 +49,14 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-protable--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-rowactionbar--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-searchform--docs</loc>
     <priority>0.8</priority>
   </url>
