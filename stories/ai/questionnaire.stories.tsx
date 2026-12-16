@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { isString } from "@/lib/utils";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -18,6 +19,7 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@/components/ai/questionnaire";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "AI/Questionnaire",
@@ -31,13 +33,18 @@ const meta = {
 } satisfies Meta<typeof Questionnaire>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
+interface QuestionnaireSubmission {
+  framework: string;
+  notes: string;
+}
+
 function QuestionnaireFlowDemo() {
-  const [submitted, setSubmitted] = React.useState<{
-    framework: string;
-    notes: string;
-  } | null>(null);
+  const { text } = useStoryLocale();
+
+  const [submitted, setSubmitted] = React.useState<QuestionnaireSubmission | null>(null);
 
   return (
     <div className="max-w-md space-y-4">
@@ -49,29 +56,40 @@ function QuestionnaireFlowDemo() {
           const frameworkEntry = formData.get("framework");
           const notesEntry = formData.get("notes");
           setSubmitted({
-            framework: typeof frameworkEntry === "string" ? frameworkEntry : "",
-            notes: typeof notesEntry === "string" ? notesEntry : "",
+            framework: isString(frameworkEntry) ? frameworkEntry : "",
+            notes: isString(notesEntry) ? notesEntry : "",
           });
         }}
       >
         <QuestionnaireProgress />
 
         <QuestionnaireItem name="framework" required>
-          <QuestionnaireTitle>Which UI target are you configuring?</QuestionnaireTitle>
+          <QuestionnaireTitle>
+            <StoryText en="Which UI target are you configuring?" zh="您正在配置哪个 UI 目标？" />
+          </QuestionnaireTitle>
           <QuestionnaireDescription>
-            Select the primary runtime for your Base Nova component installation.
+            <StoryText
+              en="Select the primary runtime for your Base Nova component installation."
+              zh="请选择 Base Nova 组件安装的主要运行时。"
+            />
           </QuestionnaireDescription>
           <QuestionnaireChoices>
             <QuestionnaireChoice value="react">
               <span>React 19 + Vite</span>
               <QuestionnaireChoiceDescription>
-                Recommended for Storybook 10 and Mode A source registries.
+                <StoryText
+                  en="Recommended for Storybook 10 and Mode A source registries."
+                  zh="推荐用于 Storybook 10 与 Mode A 源码注册表。"
+                />
               </QuestionnaireChoiceDescription>
             </QuestionnaireChoice>
             <QuestionnaireChoice value="nextjs">
               <span>Next.js App Router</span>
               <QuestionnaireChoiceDescription>
-                Supports server components and client boundary directives.
+                <StoryText
+                  en="Supports server components and client boundary directives."
+                  zh="支持服务端组件与客户端边界指令。"
+                />
               </QuestionnaireChoiceDescription>
             </QuestionnaireChoice>
           </QuestionnaireChoices>
@@ -79,22 +97,30 @@ function QuestionnaireFlowDemo() {
         </QuestionnaireItem>
 
         <QuestionnaireItem name="notes">
-          <QuestionnaireTitle>Any additional registry notes?</QuestionnaireTitle>
+          <QuestionnaireTitle>
+            <StoryText en="Any additional registry notes?" zh="还有其他注册表备注吗？" />
+          </QuestionnaireTitle>
           <QuestionnaireDescription>
-            Share optional constraints or theme preferences for this workspace.
+            <StoryText
+              en="Share optional constraints or theme preferences for this workspace."
+              zh="分享此工作区的可选约束或主题偏好。"
+            />
           </QuestionnaireDescription>
           <QuestionnaireInput
-            aria-label="Additional setup notes"
-            placeholder="e.g., Strict axe-core a11y checks"
+            aria-label={text("Additional setup notes", "补充设置备注")}
+            placeholder={text(
+              "e.g., Strict axe-core a11y checks",
+              "例如：严格的 axe-core 无障碍检查",
+            )}
           />
           <QuestionnaireError />
         </QuestionnaireItem>
 
         <QuestionnaireActions>
-          <QuestionnairePrevious />
-          <QuestionnaireSkip />
-          <QuestionnaireNext />
-          <QuestionnaireSubmit />
+          <QuestionnairePrevious>{text("Previous", "上一步")}</QuestionnairePrevious>
+          <QuestionnaireSkip>{text("Skip", "跳过")}</QuestionnaireSkip>
+          <QuestionnaireNext>{text("Next", "下一步")}</QuestionnaireNext>
+          <QuestionnaireSubmit>{text("Submit", "提交")}</QuestionnaireSubmit>
         </QuestionnaireActions>
       </Questionnaire>
 
@@ -104,7 +130,10 @@ function QuestionnaireFlowDemo() {
           className="rounded-lg border bg-muted/50 p-3 text-sm"
           role="status"
         >
-          Submitted: {submitted.framework || "none"} · {submitted.notes || "no notes"}
+          {text(
+            `Submitted: ${submitted.framework || "none"} · ${submitted.notes || "no notes"}`,
+            `已提交：${submitted.framework || "无"} · ${submitted.notes || "无备注"}`,
+          )}
         </div>
       ) : null}
     </div>

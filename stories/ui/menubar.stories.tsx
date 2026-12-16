@@ -18,6 +18,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import { StoryText } from "../story-i18n";
 
 function MenubarDemo() {
   const [alwaysShowBookmarks, setAlwaysShowBookmarks] = useState(true);
@@ -26,50 +27,68 @@ function MenubarDemo() {
   return (
     <Menubar>
       <MenubarMenu>
-        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarTrigger>
+          <StoryText en="File" zh="文件" />
+        </MenubarTrigger>
         <MenubarContent>
           <MenubarGroup>
-            <MenubarLabel>Document</MenubarLabel>
+            <MenubarLabel>
+              <StoryText en="Document" zh="文档" />
+            </MenubarLabel>
             <MenubarItem>
-              New Tab <MenubarShortcut>⌘T</MenubarShortcut>
+              <StoryText en="New Tab" zh="新建标签页" /> <MenubarShortcut>⌘T</MenubarShortcut>
             </MenubarItem>
             <MenubarItem>
-              New Window <MenubarShortcut>⌘N</MenubarShortcut>
+              <StoryText en="New Window" zh="新建窗口" /> <MenubarShortcut>⌘N</MenubarShortcut>
             </MenubarItem>
           </MenubarGroup>
           <MenubarSeparator />
           <MenubarSub>
-            <MenubarSubTrigger>Share</MenubarSubTrigger>
+            <MenubarSubTrigger>
+              <StoryText en="Share" zh="分享" />
+            </MenubarSubTrigger>
             <MenubarSubContent>
-              <MenubarItem>Email link</MenubarItem>
-              <MenubarItem>Messages</MenubarItem>
+              <MenubarItem>
+                <StoryText en="Email link" zh="邮件链接" />
+              </MenubarItem>
+              <MenubarItem>
+                <StoryText en="Messages" zh="信息" />
+              </MenubarItem>
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />
           <MenubarItem>
-            Print <MenubarShortcut>⌘P</MenubarShortcut>
+            <StoryText en="Print" zh="打印" /> <MenubarShortcut>⌘P</MenubarShortcut>
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger>View</MenubarTrigger>
+        <MenubarTrigger>
+          <StoryText en="View" zh="视图" />
+        </MenubarTrigger>
         <MenubarContent>
           <MenubarGroup>
-            <MenubarLabel>Toolbar</MenubarLabel>
+            <MenubarLabel>
+              <StoryText en="Toolbar" zh="工具栏" />
+            </MenubarLabel>
             <MenubarCheckboxItem
               checked={alwaysShowBookmarks}
               onCheckedChange={setAlwaysShowBookmarks}
             >
-              Always Show Bookmarks Bar
+              <StoryText en="Always Show Bookmarks Bar" zh="始终显示书签栏" />
             </MenubarCheckboxItem>
           </MenubarGroup>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
-        <MenubarTrigger>Profiles</MenubarTrigger>
+        <MenubarTrigger>
+          <StoryText en="Profiles" zh="个人资料" />
+        </MenubarTrigger>
         <MenubarContent>
           <MenubarGroup>
-            <MenubarLabel>Switch Profile</MenubarLabel>
+            <MenubarLabel>
+              <StoryText en="Switch Profile" zh="切换资料" />
+            </MenubarLabel>
             <MenubarRadioGroup value={profile} onValueChange={setProfile}>
               <MenubarRadioItem value="andy">Andy</MenubarRadioItem>
               <MenubarRadioItem value="benoit">Benoit</MenubarRadioItem>
@@ -93,6 +112,7 @@ const meta = {
 } satisfies Meta<typeof Menubar>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

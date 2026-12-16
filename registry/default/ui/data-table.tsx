@@ -27,7 +27,7 @@ import {
   EyeOffIcon,
   SlidersHorizontalIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, isFunction, isString } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -331,6 +331,7 @@ function DataTable<TData, TValue>({
     if (!enableRowSelection) {
       return columns;
     }
+
     const selectionColumn: ColumnDef<TData, TValue> = {
       id: "select",
       header: ({ table }) => (
@@ -351,6 +352,7 @@ function DataTable<TData, TValue>({
       enableSorting: false,
       enableHiding: false,
     };
+
     return [selectionColumn, ...columns];
   }, [columns, enableRowSelection]);
 
@@ -365,7 +367,7 @@ function DataTable<TData, TValue>({
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: (updater) => {
-      const next = typeof updater === "function" ? updater(rowSelection) : updater;
+      const next = isFunction(updater) ? updater(rowSelection) : updater;
       setRowSelection(next);
       onRowSelectionChange?.(next);
     },
@@ -384,7 +386,7 @@ function DataTable<TData, TValue>({
     },
   });
 
-  const resolvedToolbar = typeof toolbar === "function" ? toolbar(table) : toolbar;
+  const resolvedToolbar = isFunction(toolbar) ? toolbar(table) : toolbar;
   const showToolbar = Boolean(searchKey || resolvedToolbar || enableColumnVisibility);
 
   return (
@@ -395,7 +397,11 @@ function DataTable<TData, TValue>({
             <Input
               placeholder={searchPlaceholder}
               aria-label={searchLabel ?? searchPlaceholder}
-              value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
+              value={(() => {
+                const rawFilter = table.getColumn(searchKey)?.getFilterValue();
+
+                return isString(rawFilter) ? rawFilter : "";
+              })()}
               onChange={(event) => table.getColumn(searchKey)?.setFilterValue(event.target.value)}
               className="max-w-sm"
             />

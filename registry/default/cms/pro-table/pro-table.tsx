@@ -48,7 +48,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, isBoolean, isFunction, isNumber, isString } from "@/lib/utils";
 import { useColumnSettings } from "./column-setting-store";
 import { ProTablePagination } from "./pagination";
 import { DEFAULT_PRO_TABLE_LABELS, useProTableConfig } from "./provider";
@@ -95,26 +95,25 @@ function CopyableCellValue({
   React.useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 1500);
+
     return () => window.clearTimeout(timer);
   }, [copied]);
 
   const handleCopy = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(value);
       }
+
       setCopied(true);
     } catch {
       // Clipboard may be unavailable in restricted contexts.
     }
   };
 
-  const tooltipText = copied
-    ? successLabel
-    : ellipsis
-      ? `${value} · ${hintLabel}`
-      : hintLabel;
+  const tooltipText = copied ? successLabel : ellipsis ? `${value} · ${hintLabel}` : hintLabel;
 
   return (
     <Tooltip>
@@ -151,6 +150,7 @@ function SortableColumnHeader<TData>({
   align?: ProTableAlign;
 }): React.JSX.Element {
   const sorted = column.getIsSorted();
+
   const justifyClass =
     align === "right" ? "justify-end" : align === "center" ? "justify-center" : "justify-start";
 
@@ -169,7 +169,10 @@ function SortableColumnHeader<TData>({
       ) : sorted === "desc" ? (
         <ArrowDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
       ) : (
-        <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <ChevronsUpDownIcon
+          className="size-3.5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
       )}
     </button>
   );
@@ -191,10 +194,7 @@ const DENSITY_HEAD_CLASS: Record<ProTableDensity, string> = {
  * Full-featured CMS ProTable powered by `@tanstack/react-table` v8, Jolio UI primitives,
  * `@/components/cms/search-form`, and `@/components/cms/row-action-bar`.
  */
-export function ProTable<
-  TData,
-  TParams extends SearchFormValues = SearchFormValues,
->({
+export function ProTable<TData, TParams extends SearchFormValues = SearchFormValues>({
   columns,
   data,
   loading,
@@ -242,6 +242,7 @@ export function ProTable<
   style,
 }: ProTableProps<TData, TParams>): React.JSX.Element {
   const providerConfig = useProTableConfig();
+
   const labels = React.useMemo<ProTableLabels>(
     () => ({
       ...DEFAULT_PRO_TABLE_LABELS,
@@ -255,6 +256,7 @@ export function ProTable<
   const pageSizeOptions = pageSizeOptionsProp ?? providerConfig.pageSizeOptions ?? [10, 20, 30, 50];
   const resolvedDefaultDensity = defaultDensity ?? providerConfig.density ?? "default";
   const defaultAlign: ProTableAlign = tableAlignProp ?? providerConfig.align ?? "left";
+
   const defaultHeaderAlign: ProTableAlign | undefined =
     tableHeaderAlignProp ?? providerConfig.headerAlign;
 
@@ -270,24 +272,33 @@ export function ProTable<
   );
 
   const hasSearchFields = derivedSearchFields.length > 0;
+
   const [searchVisible, setSearchVisible] = React.useState<boolean>(
     searchConfig?.defaultVisible ?? true,
   );
+
   const [searchFormResetNonce, setSearchFormResetNonce] = React.useState(0);
 
   const initialClientSearch = React.useMemo(() => {
     const initial = buildInitialValues(derivedSearchFields, searchConfig?.defaultValues);
+
     return cleanSearchValues(initial, derivedSearchFields, {
       omitEmpty: searchConfig?.omitEmpty ?? true,
       trim: searchConfig?.trim ?? true,
     });
-  }, [derivedSearchFields, searchConfig?.defaultValues, searchConfig?.omitEmpty, searchConfig?.trim]);
+  }, [
+    derivedSearchFields,
+    searchConfig?.defaultValues,
+    searchConfig?.omitEmpty,
+    searchConfig?.trim,
+  ]);
 
   const [internalSearchValues, setInternalSearchValues] =
     React.useState<Partial<TParams>>(initialClientSearch);
 
   const isManualFiltering =
     manualFilteringProp ?? Boolean(searchConfig?.onSearch && searchConfig?.values !== undefined);
+
   const isManualPagination = manualPaginationProp ?? Boolean(onPaginationChange);
   const isManualSorting = manualSortingProp ?? Boolean(onSortingChange);
 
@@ -335,6 +346,7 @@ export function ProTable<
   const handleDensityChange = React.useCallback(
     (nextDensity: ProTableDensity) => {
       onDensityChange?.(nextDensity);
+
       if (densityProp === undefined) {
         updateColumnSettings((prev) => ({
           ...prev,
@@ -351,12 +363,15 @@ export function ProTable<
     if (isManualFiltering) {
       return data;
     }
+
     if (searchConfig?.clientFilterFn) {
       return data.filter((row) => searchConfig.clientFilterFn!(row, activeClientFilters));
     }
+
     if (Object.keys(activeClientFilters).length === 0) {
       return data;
     }
+
     return data.filter((row) =>
       matchesClientSearchValues(row, activeClientFilters, derivedSearchFields),
     );
@@ -364,10 +379,12 @@ export function ProTable<
 
   const resolvedPagination = React.useMemo<ProTablePaginationState | false>(() => {
     if (paginationProp === false) return false;
+
     if (paginationProp) return paginationProp;
     const total = filteredData.length;
     const maxPage = Math.max(1, Math.ceil(total / internalPagination.pageSize));
     const clampedPage = Math.min(internalPagination.page, maxPage);
+
     return {
       page: clampedPage,
       pageSize: internalPagination.pageSize,
@@ -379,8 +396,10 @@ export function ProTable<
     (next: ProTablePaginationState) => {
       if (onPaginationChange) {
         onPaginationChange(next);
+
         return;
       }
+
       setInternalPagination((prev) => ({
         ...prev,
         page: next.page,
@@ -395,21 +414,20 @@ export function ProTable<
       const meta = col.meta;
       const titleText = getColumnTitle(col, id);
       const cellAlign: ProTableAlign = meta?.align ?? defaultAlign;
+
       const resolvedHeaderAlign: ProTableAlign =
         meta?.headerAlign ?? defaultHeaderAlign ?? cellAlign;
+
       const colEnum: ProTableEnumOption[] | undefined = enumMap.get(id);
       const enumLookup = colEnum ? new Map(colEnum.map((opt) => [opt.value, opt])) : null;
 
       const hasAccessor = "accessorKey" in col || "accessorFn" in col;
       const canSort = col.enableSorting ?? hasAccessor;
+
       const resolvedHeader =
-        canSort && (typeof col.header === "string" || col.header === undefined)
+        canSort && (isString(col.header) || col.header === undefined)
           ? ({ column }: { column: Column<TData, unknown> }) => (
-              <SortableColumnHeader
-                column={column}
-                title={titleText}
-                align={resolvedHeaderAlign}
-              />
+              <SortableColumnHeader column={column} title={titleText} align={resolvedHeaderAlign} />
             )
           : col.header;
 
@@ -418,14 +436,14 @@ export function ProTable<
       if (resolvedCell === undefined && meta?.rowActions) {
         const rowActionsMeta = meta.rowActions;
         resolvedCell = ({ row }) => {
-          const rowPinnedKeys =
-            typeof rowActionsMeta.pinnedKeys === "function"
-              ? rowActionsMeta.pinnedKeys(row.original)
-              : rowActionsMeta.pinnedKeys;
-          const rowOverflowKeys =
-            typeof rowActionsMeta.overflowKeys === "function"
-              ? rowActionsMeta.overflowKeys(row.original)
-              : rowActionsMeta.overflowKeys;
+          const rowPinnedKeys = isFunction(rowActionsMeta.pinnedKeys)
+            ? rowActionsMeta.pinnedKeys(row.original)
+            : rowActionsMeta.pinnedKeys;
+
+          const rowOverflowKeys = isFunction(rowActionsMeta.overflowKeys)
+            ? rowActionsMeta.overflowKeys(row.original)
+            : rowActionsMeta.overflowKeys;
+
           return (
             <RowActionBar<TData>
               context={row.original}
@@ -448,10 +466,11 @@ export function ProTable<
       ) {
         resolvedCell = ({ getValue }) => {
           const rawVal = getValue();
+
           const rawStr =
             rawVal === undefined || rawVal === null
               ? ""
-              : typeof rawVal === "string" || typeof rawVal === "number" || typeof rawVal === "boolean"
+              : isString(rawVal) || isNumber(rawVal) || isBoolean(rawVal)
                 ? String(rawVal)
                 : "";
 
@@ -494,6 +513,7 @@ export function ProTable<
         };
       }
 
+      // SAFETY: Enhanced header/cell properties preserve `ColumnDef<TData>` structure.
       return {
         ...col,
         id,
@@ -522,12 +542,14 @@ export function ProTable<
         header: () => <span className="sr-only">{labels.expandRow}</span>,
         cell: ({ row }) => {
           const canExpand = row.getCanExpand();
+
           if (!canExpand) return null;
           const isExpanded = row.getIsExpanded();
+
           return (
             <Button
               type="button"
-              variant="ghost"
+              variant="plain"
               size="icon-xs"
               aria-expanded={isExpanded}
               aria-label={isExpanded ? labels.collapseRow : labels.expandRow}
@@ -554,8 +576,7 @@ export function ProTable<
           <Checkbox
             checked={tableInstance.getIsAllPageRowsSelected()}
             indeterminate={
-              tableInstance.getIsSomePageRowsSelected() &&
-              !tableInstance.getIsAllPageRowsSelected()
+              tableInstance.getIsSomePageRowsSelected() && !tableInstance.getIsAllPageRowsSelected()
             }
             onCheckedChange={(value) => tableInstance.toggleAllPageRowsSelected(Boolean(value))}
             aria-label="Select all rows"
@@ -595,15 +616,17 @@ export function ProTable<
     columns: resolvedColumns,
     getRowId,
     getSubRows,
-    getRowCanExpand:
-      getRowCanExpand ?? (renderSubComponent ? () => true : undefined),
+    getRowCanExpand: getRowCanExpand ?? (renderSubComponent ? () => true : undefined),
     enableRowSelection,
     manualPagination: isManualPagination,
     manualSorting: isManualSorting,
     manualFiltering: true,
     pageCount:
       isManualPagination && resolvedPagination
-        ? Math.max(1, Math.ceil(resolvedPagination.total / Math.max(1, resolvedPagination.pageSize)))
+        ? Math.max(
+            1,
+            Math.ceil(resolvedPagination.total / Math.max(1, resolvedPagination.pageSize)),
+          )
         : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: isManualSorting ? undefined : getSortedRowModel(),
@@ -611,7 +634,8 @@ export function ProTable<
       !isManualPagination && resolvedPagination !== false ? getPaginationRowModel() : undefined,
     getExpandedRowModel: renderSubComponent || getSubRows ? getExpandedRowModel() : undefined,
     onSortingChange: (updater) => {
-      const next = typeof updater === "function" ? updater(resolvedSorting) : updater;
+      const next = isFunction(updater) ? updater(resolvedSorting) : updater;
+
       if (onSortingChange) {
         onSortingChange(next);
       } else {
@@ -621,29 +645,32 @@ export function ProTable<
     },
     onExpandedChange: setExpanded,
     onColumnVisibilityChange: (updater) => {
-      const next =
-        typeof updater === "function" ? updater(columnSettings.columnVisibility) : updater;
+      const next = isFunction(updater) ? updater(columnSettings.columnVisibility) : updater;
+
       updateColumnSettings((prev) => ({ ...prev, columnVisibility: next }));
     },
     onColumnOrderChange: (updater) => {
-      const next = typeof updater === "function" ? updater(columnSettings.columnOrder) : updater;
+      const next = isFunction(updater) ? updater(columnSettings.columnOrder) : updater;
       updateColumnSettings((prev) => ({ ...prev, columnOrder: next }));
     },
     onColumnPinningChange: (updater) => {
-      const next =
-        typeof updater === "function" ? updater(columnSettings.columnPinning) : updater;
+      const next = isFunction(updater) ? updater(columnSettings.columnPinning) : updater;
+
       updateColumnSettings((prev) => ({ ...prev, columnPinning: next }));
     },
     onRowSelectionChange: (updater) => {
-      const next = typeof updater === "function" ? updater(resolvedRowSelection) : updater;
+      const next = isFunction(updater) ? updater(resolvedRowSelection) : updater;
+
       if (rowSelectionProp === undefined) {
         setInternalRowSelection(next);
       }
+
       if (onRowSelectionChange) {
         const selectedRows = table
           .getRowModel()
           .rows.filter((row) => Boolean(next[row.id]))
           .map((row) => row.original);
+
         onRowSelectionChange(next, {
           selectedRows,
           selectedRowIds: Object.keys(next).filter((key) => Boolean(next[key])),
@@ -651,6 +678,7 @@ export function ProTable<
             if (rowSelectionProp === undefined) {
               setInternalRowSelection({});
             }
+
             onRowSelectionChange(
               {},
               {
@@ -675,6 +703,7 @@ export function ProTable<
   });
 
   const bodyRef = React.useRef<HTMLDivElement | null>(null);
+
   const [scrollEdges, setScrollEdges] = React.useState<{
     canScrollLeft: boolean;
     canScrollRight: boolean;
@@ -683,12 +712,15 @@ export function ProTable<
 
   React.useEffect(() => {
     const container = bodyRef.current?.querySelector<HTMLElement>('[data-slot="table-container"]');
+
     if (!container) return;
 
     const updateScrollEdges = () => {
       const canScrollLeft = container.scrollLeft > 1;
+
       const canScrollRight =
         container.scrollWidth - container.clientWidth - container.scrollLeft > 1;
+
       const containerWidth = Math.round(container.clientWidth);
       setScrollEdges((prev) => {
         if (
@@ -698,6 +730,7 @@ export function ProTable<
         ) {
           return prev;
         }
+
         return { canScrollLeft, canScrollRight, containerWidth };
       });
     };
@@ -706,6 +739,7 @@ export function ProTable<
     container.addEventListener("scroll", updateScrollEdges, { passive: true });
 
     let observer: ResizeObserver | undefined;
+
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(updateScrollEdges);
       observer.observe(container);
@@ -720,6 +754,7 @@ export function ProTable<
   const selectionContext = React.useMemo<ProTableSelectionContext<TData>>(() => {
     const selectedModel = table.getSelectedRowModel().rows;
     const selectedRows = selectedModel.map((r) => r.original);
+
     const selectedRowIds = Object.keys(resolvedRowSelection).filter((k) =>
       Boolean(resolvedRowSelection[k]),
     );
@@ -731,6 +766,7 @@ export function ProTable<
         if (rowSelectionProp === undefined) {
           setInternalRowSelection({});
         }
+
         onRowSelectionChange?.(
           {},
           {
@@ -748,9 +784,11 @@ export function ProTable<
       if (!isManualFiltering) {
         setInternalSearchValues(values);
       }
+
       if (!isManualPagination) {
         setInternalPagination((prev) => ({ ...prev, page: 1 }));
       }
+
       searchConfig?.onSearch?.(values);
     },
     [isManualFiltering, isManualPagination, searchConfig],
@@ -761,9 +799,11 @@ export function ProTable<
       if (!isManualFiltering) {
         setInternalSearchValues(values);
       }
+
       if (!isManualPagination) {
         setInternalPagination((prev) => ({ ...prev, page: 1 }));
       }
+
       searchConfig?.onReset?.(values);
     },
     [isManualFiltering, isManualPagination, searchConfig],
@@ -771,9 +811,11 @@ export function ProTable<
 
   const handleEmptyResetFilters = React.useCallback(() => {
     setInternalSearchValues({});
+
     if (!isManualPagination) {
       setInternalPagination((prev) => ({ ...prev, page: 1 }));
     }
+
     setSearchFormResetNonce((n) => n + 1);
     searchConfig?.onValuesChange?.({});
     searchConfig?.onReset?.({});
@@ -781,13 +823,14 @@ export function ProTable<
 
   const rows = table.getRowModel().rows;
   const visibleLeafColumnCount = Math.max(1, table.getVisibleLeafColumns().length);
+
   const hasActiveFilters = Object.values(activeClientFilters).some(
     (value) => !isEmptyFilterValue(value),
   );
+
   const hasError = error !== undefined && error !== null;
 
-  const resolvedMaxHeight =
-    typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
+  const resolvedMaxHeight = isNumber(maxHeight) ? `${maxHeight}px` : maxHeight;
 
   const {
     fields: _ignoredFields,
@@ -800,6 +843,7 @@ export function ProTable<
     loading: searchLoading,
     ...forwardedSearchProps
   } = searchConfig ?? {};
+
   void _ignoredFields;
   void _ignoredHidden;
   void _ignoredDefaultVisible;
@@ -867,6 +911,7 @@ export function ProTable<
             data-slot="pro-table-body"
             aria-busy={isLoading ? "true" : undefined}
             style={
+              // SAFETY: React.CSSProperties omits CSS custom properties used for bounded table scroll height.
               resolvedMaxHeight
                 ? ({ "--pro-table-max-h": resolvedMaxHeight } as React.CSSProperties)
                 : undefined
@@ -902,13 +947,17 @@ export function ProTable<
                     {headerGroup.headers.map((header) => {
                       const isSystemCol =
                         header.column.id === "__select__" || header.column.id === "__expand__";
+
                       const headerMeta = header.column.columnDef.meta;
+
                       const cellAlign: ProTableAlign = isSystemCol
                         ? "center"
                         : (headerMeta?.align ?? defaultAlign);
+
                       const headerAlign: ProTableAlign = isSystemCol
                         ? "center"
                         : (headerMeta?.headerAlign ?? defaultHeaderAlign ?? cellAlign);
+
                       return (
                         <TableHead
                           key={header.id}
@@ -939,7 +988,10 @@ export function ProTable<
               <TableBody>
                 {hasError ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={visibleLeafColumnCount} className="p-0 align-top whitespace-normal">
+                    <TableCell
+                      colSpan={visibleLeafColumnCount}
+                      className="p-0 align-top whitespace-normal"
+                    >
                       <div
                         style={
                           scrollEdges.containerWidth > 0
@@ -948,30 +1000,38 @@ export function ProTable<
                         }
                         className="sticky left-0 box-border min-w-0 overflow-hidden break-words whitespace-normal"
                       >
-                        {typeof errorState === "function" ? (
-                          errorState(error, onRefresh)
-                        ) : (
-                          errorState ?? (
-                            <Empty className="py-10">
-                              <EmptyHeader>
-                                <EmptyMedia variant="icon">
-                                  <AlertCircleIcon className="size-4 text-destructive" aria-hidden="true" />
-                                </EmptyMedia>
-                                <EmptyTitle>{labels.errorTitle}</EmptyTitle>
-                                <EmptyDescription>
-                                  {error instanceof Error ? error.message : labels.errorDescription}
-                                </EmptyDescription>
-                              </EmptyHeader>
-                              {onRefresh && (
-                                <EmptyContent>
-                                  <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
-                                    {labels.retry}
-                                  </Button>
-                                </EmptyContent>
-                              )}
-                            </Empty>
-                          )
-                        )}
+                        {isFunction(errorState)
+                          ? errorState(error, onRefresh)
+                          : (errorState ?? (
+                              <Empty className="py-10">
+                                <EmptyHeader>
+                                  <EmptyMedia variant="icon">
+                                    <AlertCircleIcon
+                                      className="size-4 text-destructive"
+                                      aria-hidden="true"
+                                    />
+                                  </EmptyMedia>
+                                  <EmptyTitle>{labels.errorTitle}</EmptyTitle>
+                                  <EmptyDescription>
+                                    {error instanceof Error
+                                      ? error.message
+                                      : labels.errorDescription}
+                                  </EmptyDescription>
+                                </EmptyHeader>
+                                {onRefresh && (
+                                  <EmptyContent>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={onRefresh}
+                                    >
+                                      {labels.retry}
+                                    </Button>
+                                  </EmptyContent>
+                                )}
+                              </Empty>
+                            ))}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -987,7 +1047,10 @@ export function ProTable<
                   ))
                 ) : rows.length === 0 ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={visibleLeafColumnCount} className="p-0 align-top whitespace-normal">
+                    <TableCell
+                      colSpan={visibleLeafColumnCount}
+                      className="p-0 align-top whitespace-normal"
+                    >
                       <div
                         style={
                           scrollEdges.containerWidth > 0
@@ -1032,9 +1095,11 @@ export function ProTable<
                         {row.getVisibleCells().map((cell) => {
                           const isSystemCol =
                             cell.column.id === "__select__" || cell.column.id === "__expand__";
+
                           const align: ProTableAlign = isSystemCol
                             ? "center"
                             : (cell.column.columnDef.meta?.align ?? defaultAlign);
+
                           return (
                             <TableCell
                               key={cell.id}

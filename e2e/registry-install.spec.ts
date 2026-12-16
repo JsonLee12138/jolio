@@ -10,7 +10,9 @@ const tscBin = path.join(jolioRoot, "node_modules", "typescript", "bin", "tsc");
 
 function getInstalledVersion(packageName: string): string {
   const pkgJsonPath = path.join(jolioRoot, "node_modules", packageName, "package.json");
+  // SAFETY: Installed package's `package.json` contains a semver `version` string.
   const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf8")) as { version: string };
+
   return pkg.version;
 }
 
@@ -145,6 +147,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     const calendarFile = path.join(consumerDir, "src", "components", "ui", "calendar.tsx");
     const dialogFile = path.join(consumerDir, "src", "components", "ui", "dialog.tsx");
     const datePickerFile = path.join(consumerDir, "src", "components", "ui", "date-picker.tsx");
+
     const dateTimePickerFile = path.join(
       consumerDir,
       "src",
@@ -152,6 +155,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
       "ui",
       "date-time-picker.tsx",
     );
+
     const dataTableFile = path.join(consumerDir, "src", "components", "ui", "data-table.tsx");
     const typographyFile = path.join(consumerDir, "src", "components", "ui", "typography.tsx");
     const bubbleFile = path.join(consumerDir, "src", "components", "ai", "bubble.tsx");
@@ -214,7 +218,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
     expect(dataTableSource).toContain('from "@/components/ui/table"');
     expect(typographySource).toContain("TypographyH1");
     expect(searchFormSource).toContain('import { Button } from "@/components/ui/button"');
-    expect(searchFormSource).toContain('import { cn } from "@/lib/utils"');
+    expect(searchFormSource).toMatch(/import \{[^}]*\bcn\b[^}]*\} from "@\/lib\/utils"/);
     expect(searchFormSource).toContain('from "./controls"');
     expect(dateLibSource).toContain('import dayjs, { type Dayjs } from "dayjs"');
     expect(utilsSource).toContain("export function cn(");
@@ -262,7 +266,7 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         '      <DateTimePicker aria-label="Launch timestamp" />',
         '      <DateTimeRangePicker aria-label="Maintenance window" />',
         '      <DataTable columns={columns} data={rows} searchKey="email" enableRowSelection />',
-        '      <Bubble><BubbleContent>AI group install verified</BubbleContent></Bubble>',
+        "      <Bubble><BubbleContent>AI group install verified</BubbleContent></Bubble>",
         '      <SearchForm fields={[{ name: "email", label: "Email", type: "input" }]} />',
         "      <Dialog>",
         '        <DialogTrigger render={<Button variant="outline" size="sm" className={cn("px-4")} />}>',

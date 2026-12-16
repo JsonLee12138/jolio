@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CommandIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Kbd",
@@ -18,6 +19,7 @@ const meta = {
 } satisfies Meta<typeof Kbd>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -52,7 +54,9 @@ export const InButton: Story = {
   render: () => (
     <Button variant="outline" className="gap-2">
       <SearchIcon data-icon="inline-start" />
-      <span>Search registry</span>
+      <span>
+        <StoryText en="Search registry" zh="搜索 Registry" />
+      </span>
       <KbdGroup className="ms-1">
         <Kbd className="text-foreground">⌘</Kbd>
         <Kbd className="text-foreground">K</Kbd>

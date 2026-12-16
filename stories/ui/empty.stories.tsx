@@ -9,6 +9,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Empty",
@@ -22,6 +23,7 @@ const meta = {
 } satisfies Meta<typeof Empty>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -31,15 +33,20 @@ export const Default: Story = {
         <EmptyMedia variant="icon">
           <InboxIcon />
         </EmptyMedia>
-        <EmptyTitle>No messages yet</EmptyTitle>
+        <EmptyTitle>
+          <StoryText en="No messages yet" zh="暂无消息" />
+        </EmptyTitle>
         <EmptyDescription>
-          When agents or collaborators send updates, they will appear in your inbox.
+          <StoryText
+            en="When agents or collaborators send updates, they will appear in your inbox."
+            zh="当智能体或协作者发送更新时，消息会显示在您的收件箱中。"
+          />
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button size="sm">
           <PlusIcon data-icon="inline-start" />
-          New thread
+          <StoryText en="New thread" zh="新建会话" />
         </Button>
       </EmptyContent>
     </Empty>
@@ -53,13 +60,15 @@ export const Minimal: Story = {
         <EmptyMedia>
           <FolderOpenIcon className="size-8 text-muted-foreground" />
         </EmptyMedia>
-        <EmptyTitle>No registry files found</EmptyTitle>
+        <EmptyTitle>
+          <StoryText en="No registry files found" zh="未找到注册表文件" />
+        </EmptyTitle>
         <EmptyDescription>
-          Adjust your search query or{" "}
+          <StoryText en="Adjust your search query or " zh="请调整搜索关键词或" />
           <a href="#reset" onClick={(e) => e.preventDefault()}>
-            reset filters
-          </a>{" "}
-          to view all 63 components.
+            <StoryText en="reset filters" zh="重置筛选条件" />
+          </a>
+          <StoryText en=" to view all 63 components." zh="，以查看全部 63 个组件。" />
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

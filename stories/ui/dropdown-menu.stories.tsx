@@ -19,6 +19,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { StoryText } from "../story-i18n";
 
 function DropdownMenuDemo() {
   const [showStatusBar, setShowStatusBar] = useState(true);
@@ -26,49 +27,69 @@ function DropdownMenuDemo() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>
+        <StoryText en="Open menu" zh="打开菜单" />
+      </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            <StoryText en="My Account" zh="我的账户" />
+          </DropdownMenuLabel>
           <DropdownMenuItem>
             <User />
-            Profile
+            <StoryText en="Profile" zh="个人资料" />
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <Settings />
-            Settings
+            <StoryText en="Settings" zh="设置" />
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            <StoryText en="Appearance" zh="外观" />
+          </DropdownMenuLabel>
           <DropdownMenuCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
-            Status Bar
+            <StoryText en="Status Bar" zh="状态栏" />
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            <StoryText en="Panel Position" zh="面板位置" />
+          </DropdownMenuLabel>
           <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
-            <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="top">
+              <StoryText en="Top" zh="顶部" />
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="bottom">
+              <StoryText en="Bottom" zh="底部" />
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="right">
+              <StoryText en="Right" zh="右侧" />
+            </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            <StoryText en="Invite users" zh="邀请成员" />
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
-            <DropdownMenuItem>Email</DropdownMenuItem>
-            <DropdownMenuItem>Copy invite link</DropdownMenuItem>
+            <DropdownMenuItem>
+              <StoryText en="Email" zh="邮件邀请" />
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <StoryText en="Copy invite link" zh="复制邀请链接" />
+            </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">
           <LogOut />
-          Log out
+          <StoryText en="Log out" zh="退出登录" />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -87,6 +108,7 @@ const meta = {
 } satisfies Meta<typeof DropdownMenu>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

@@ -8,6 +8,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/Carousel",
@@ -21,72 +22,91 @@ const meta = {
 } satisfies Meta<typeof Carousel>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
-    <div className="mx-auto w-full max-w-sm px-12">
-      <Carousel aria-label="Featured slides">
-        <CarouselContent>
-          {[1, 2, 3, 4].map((index) => (
-            <CarouselItem key={index}>
-              <Card>
-                <CardContent className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-3xl font-semibold">{index}</span>
-                </CardContent>
-              </Card>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
-    </div>
-  ),
+  render: function DefaultStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="mx-auto w-full max-w-sm px-12">
+        <Carousel aria-label={text("Featured slides", "精选轮播")}>
+          <CarouselContent>
+            {[1, 2, 3, 4].map((index) => (
+              <CarouselItem key={index}>
+                <Card>
+                  <CardContent className="flex aspect-square items-center justify-center p-6">
+                    <span className="text-3xl font-semibold">{index}</span>
+                  </CardContent>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </div>
+    );
+  },
 };
 
 export const MultiColumn: Story = {
-  render: () => (
-    <div className="mx-auto w-full max-w-md px-12">
-      <Carousel opts={{ align: "start" }} aria-label="Multi-column slides">
-        <CarouselContent>
-          {[1, 2, 3, 4, 5, 6].map((index) => (
-            <CarouselItem key={index} className="basis-1/3">
-              <Card>
-                <CardContent className="flex aspect-square items-center justify-center p-4">
-                  <span className="text-xl font-semibold">{index}</span>
-                </CardContent>
-              </Card>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
-    </div>
-  ),
+  render: function MultiColumnStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="mx-auto w-full max-w-md px-12">
+        <Carousel opts={{ align: "start" }} aria-label={text("Multi-column slides", "多列轮播")}>
+          <CarouselContent>
+            {[1, 2, 3, 4, 5, 6].map((index) => (
+              <CarouselItem key={index} className="basis-1/3">
+                <Card>
+                  <CardContent className="flex aspect-square items-center justify-center p-4">
+                    <span className="text-xl font-semibold">{index}</span>
+                  </CardContent>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </div>
+    );
+  },
 };
 
 export const Interactive: Story = {
-  render: () => (
-    <div className="mx-auto w-full max-w-sm px-12">
-      <Carousel aria-label="Interactive slides">
-        <CarouselContent>
-          {["Slide 1", "Slide 2", "Slide 3"].map((label) => (
-            <CarouselItem key={label}>
-              <Card>
-                <CardContent className="flex aspect-video items-center justify-center p-6">
-                  <span className="text-lg font-medium">{label}</span>
-                </CardContent>
-              </Card>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
-      </Carousel>
-    </div>
-  ),
+  render: function InteractiveStory() {
+    const { text } = useStoryLocale();
+
+    const slides = [
+      text("Slide 1", "幻灯片 1"),
+      text("Slide 2", "幻灯片 2"),
+      text("Slide 3", "幻灯片 3"),
+    ];
+
+    return (
+      <div className="mx-auto w-full max-w-sm px-12">
+        <Carousel aria-label={text("Interactive slides", "交互式轮播")}>
+          <CarouselContent>
+            {slides.map((label) => (
+              <CarouselItem key={label}>
+                <Card>
+                  <CardContent className="flex aspect-video items-center justify-center p-6">
+                    <span className="text-lg font-medium">{label}</span>
+                  </CardContent>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </div>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const prevButton = canvas.getByRole("button", { name: "Previous slide" });

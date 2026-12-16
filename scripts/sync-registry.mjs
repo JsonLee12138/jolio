@@ -61,7 +61,9 @@ const ANIMATE_UI_PRIMITIVE_MAP = [
  */
 function compareStrings(a, b) {
   if (a < b) return -1;
+
   if (a > b) return 1;
+
   return 0;
 }
 
@@ -76,9 +78,11 @@ function formatTitle(name) {
     .filter(Boolean)
     .map((segment) => {
       const lower = segment.toLowerCase();
+
       if (ACRONYMS.has(lower)) {
         return lower.toUpperCase();
       }
+
       return lower.charAt(0).toUpperCase() + lower.slice(1);
     })
     .join(" ");
@@ -103,9 +107,11 @@ function stripComments(source) {
       const quote = ch;
       out += ch;
       i += 1;
+
       while (i < len) {
         const cur = source[i];
         out += cur;
+
         if (cur === "\\") {
           if (i + 1 < len) {
             out += source[i + 1];
@@ -113,33 +119,41 @@ function stripComments(source) {
             continue;
           }
         }
+
         if (cur === quote) {
           i += 1;
           break;
         }
+
         i += 1;
       }
+
       continue;
     }
 
     // Single-line comment
     if (ch === "/" && next === "/") {
       i += 2;
+
       while (i < len && source[i] !== "\n") {
         i += 1;
       }
+
       continue;
     }
 
     // Multi-line comment
     if (ch === "/" && next === "*") {
       i += 2;
+
       while (i < len && !(source[i] === "*" && source[i + 1] === "/")) {
         if (source[i] === "\n") {
           out += "\n";
         }
+
         i += 1;
       }
+
       i += 2;
       continue;
     }
@@ -162,6 +176,7 @@ function extractSpecifiers(source) {
 
   // Side-effect imports: import "pkg";
   const sideEffectRe = /(?:^|[;\n])\s*import\s+["']([^"']+)["']/g;
+
   for (const match of cleaned.matchAll(sideEffectRe)) {
     if (match[1]) {
       specifiers.add(match[1]);
@@ -171,6 +186,7 @@ function extractSpecifiers(source) {
   // Static imports & re-exports with `from`: import ... from "pkg" / export ... from "pkg"
   const fromRe =
     /(?:^|[;\n])\s*(?:import|export)\s+(?:type\s+)?(?:[^;"']*?\s+from\s+)["']([^"']+)["']/g;
+
   for (const match of cleaned.matchAll(fromRe)) {
     if (match[1]) {
       specifiers.add(match[1]);
@@ -179,6 +195,7 @@ function extractSpecifiers(source) {
 
   // Static dynamic imports: import("pkg")
   const dynamicRe = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+
   for (const match of cleaned.matchAll(dynamicRe)) {
     if (match[1]) {
       specifiers.add(match[1]);
@@ -196,12 +213,16 @@ function extractSpecifiers(source) {
 function resolveExternalPackage(specifier) {
   if (specifier.startsWith("@")) {
     const parts = specifier.split("/");
+
     if (parts.length < 2) {
       throw new Error(`Invalid scoped package specifier: "${specifier}"`);
     }
+
     return `${parts[0]}/${parts[1]}`;
   }
+
   const [pkg] = specifier.split("/");
+
   return pkg;
 }
 
@@ -222,19 +243,24 @@ function collectSourceFiles(dirPath) {
 
   for (const entry of entries) {
     const fullPath = path.join(dirPath, entry.name);
+
     if (entry.isDirectory()) {
       results.push(...collectSourceFiles(fullPath));
       continue;
     }
+
     if (!entry.isFile()) {
       continue;
     }
+
     if (!/\.(ts|tsx)$/.test(entry.name)) {
       continue;
     }
+
     if (/\.(test|spec|stories)\.(ts|tsx)$/.test(entry.name)) {
       continue;
     }
+
     results.push(fullPath);
   }
 
@@ -249,6 +275,7 @@ function collectSourceFiles(dirPath) {
  */
 function resolveRelativeFile(fromFile, specifier) {
   const base = path.resolve(path.dirname(fromFile), specifier);
+
   const candidates = [
     base,
     `${base}.ts`,
@@ -256,11 +283,13 @@ function resolveRelativeFile(fromFile, specifier) {
     path.join(base, "index.ts"),
     path.join(base, "index.tsx"),
   ];
+
   for (const candidate of candidates) {
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
       return candidate;
     }
   }
+
   return null;
 }
 
@@ -278,56 +307,83 @@ function parseLocalAlias(specifier) {
     "@/components/cms/",
     "@/components/blocks/",
   ];
+
   for (const prefix of prefixes) {
     if (specifier.startsWith(prefix)) {
       const rest = specifier.slice(prefix.length).replace(/\.(ts|tsx)$/, "");
+
       return rest.split("/")[0] ?? null;
     }
   }
+
   return null;
+}
+
+function isStringValue(val) {
+  return String(val) === val;
+}
+
+function isObjectRecord(val) {
+  return Object.prototype.toString.call(val) === "[object Object]";
 }
 
 function formatJson(value, indent = 0, trailingComma = false) {
   const pad = "  ".repeat(indent);
+
   if (Array.isArray(value)) {
     if (value.length === 0) {
       return "[]";
     }
-    if (value.every((item) => typeof item === "string")) {
+
+    if (value.every(isStringValue)) {
       const inline = `[${value.map((item) => JSON.stringify(item)).join(", ")}]`;
+
       return inline;
     }
+
     const lines = value.map(
       (item, index) =>
         `${"  ".repeat(indent + 1)}${formatJson(item, indent + 1, index < value.length - 1)}${index < value.length - 1 ? "," : ""}`,
     );
+
     return `[\n${lines.join("\n")}\n${pad}]`;
   }
-  if (value !== null && typeof value === "object") {
+
+  if (isObjectRecord(value)) {
     const entries = Object.entries(value);
+
     if (entries.length === 0) {
       return "{}";
     }
+
     const lines = entries.map(([key, val], index) => {
       const comma = index < entries.length - 1 ? "," : "";
       const keyPrefix = `${"  ".repeat(indent + 1)}${JSON.stringify(key)}: `;
-      if (Array.isArray(val) && val.every((item) => typeof item === "string") && val.length > 0) {
+
+      if (Array.isArray(val) && val.every(isStringValue) && val.length > 0) {
         const inline = `[${val.map((item) => JSON.stringify(item)).join(", ")}]`;
         const fullLine = `${keyPrefix}${inline}${comma}`;
+
         if (fullLine.length <= 100) {
           return fullLine;
         }
+
         const multiLines = val.map(
           (item, i) =>
             `${"  ".repeat(indent + 2)}${JSON.stringify(item)}${i < val.length - 1 ? "," : ""}`,
         );
+
         return `${keyPrefix}[\n${multiLines.join("\n")}\n${"  ".repeat(indent + 1)}]${comma}`;
       }
+
       return `${keyPrefix}${formatJson(val, indent + 1, index < entries.length - 1)}${comma}`;
     });
+
     return `{\n${lines.join("\n")}\n${pad}}`;
   }
+
   void trailingComma;
+
   return JSON.stringify(value);
 }
 
@@ -368,6 +424,7 @@ function writeSitemap(discovered) {
   const entries = urls
     .map((url, index) => {
       const priority = index === 0 ? "1.0" : index <= 3 ? "0.9" : "0.8";
+
       return `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <priority>${priority}</priority>\n  </url>`;
     })
     .join("\n");
@@ -401,14 +458,18 @@ function discoverEntries(baseDir) {
 
   for (const entry of entries) {
     const fullPath = path.join(baseDir, entry.name);
+
     if (entry.isDirectory()) {
       const nestedFiles = collectSourceFiles(fullPath);
+
       if (nestedFiles.length === 0) {
         continue;
       }
+
       const mappedFiles = nestedFiles
         .map(toFileMeta)
         .sort((a, b) => compareStrings(a.relWithinDir, b.relWithinDir));
+
       items.push({
         name: entry.name,
         isDirectory: true,
@@ -437,6 +498,7 @@ function discoverEntries(baseDir) {
 
 function buildRegistry() {
   const themeCssPath = path.join(packageRoot, THEME_ITEM.files[0].path);
+
   if (!fs.existsSync(themeCssPath)) {
     throw new Error(`Missing required theme stylesheet: ${THEME_ITEM.files[0].path}`);
   }
@@ -451,6 +513,7 @@ function buildRegistry() {
   for (const { dir, type, category, targetPrefix } of SCAN_DIRS) {
     const baseDir = path.join(registryRoot, dir);
     const entries = discoverEntries(baseDir);
+
     for (const rawEntry of entries) {
       if (itemByName.has(rawEntry.name)) {
         const existing = itemByName.get(rawEntry.name);
@@ -466,8 +529,10 @@ function buildRegistry() {
         category,
         targetPrefix,
       };
+
       discovered.push(entry);
       itemByName.set(entry.name, entry);
+
       for (const f of entry.files) {
         ownerByFilePath.set(f.fullPath, entry.name);
       }
@@ -489,40 +554,54 @@ function buildRegistry() {
 
         if (specifier.startsWith(".")) {
           const resolved = resolveRelativeFile(fileMeta.fullPath, specifier);
+
           if (!resolved) {
             throw new Error(
               `Unresolved relative import "${specifier}" in "${fileMeta.relPath}". Use "@/..." registry aliases for local items.`,
             );
           }
-          if (entry.isDirectory && entry.dirPath && resolved.startsWith(`${entry.dirPath}${path.sep}`)) {
+
+          if (
+            entry.isDirectory &&
+            entry.dirPath &&
+            resolved.startsWith(`${entry.dirPath}${path.sep}`)
+          ) {
             continue;
           }
+
           const relToRegistry = path.relative(registryRoot, resolved).split(path.sep).join("/");
           const targetDir = relToRegistry.split("/")[0];
+
           if (targetDir !== entry.dir) {
             throw new Error(
               `Cross-directory relative import "${specifier}" in "${fileMeta.relPath}" crosses into "${targetDir}". Use "@/..." alias instead.`,
             );
           }
+
           const siblingOwner = ownerByFilePath.get(resolved);
+
           if (siblingOwner && siblingOwner !== entry.name) {
             throw new Error(
               `Relative import "${specifier}" in "${fileMeta.relPath}" targets registry item "${siblingOwner}". Use "@/..." alias instead.`,
             );
           }
+
           continue;
         }
 
         if (specifier.startsWith("@/")) {
           const targetName = parseLocalAlias(specifier);
+
           if (!targetName || !itemByName.has(targetName)) {
             throw new Error(
               `Unresolved local registry alias "${specifier}" in "${fileMeta.relPath}" (no matching item in registry/default/{lib,hooks,ui,ai,cms,blocks}).`,
             );
           }
+
           if (targetName !== entry.name) {
             registryDependencies.add(`@jolio/${targetName}`);
           }
+
           continue;
         }
 
@@ -535,13 +614,16 @@ function buildRegistry() {
               dependencies.add(underlyingPkg);
             }
           }
+
           continue;
         }
 
         const pkgName = resolveExternalPackage(specifier);
+
         if (EXCLUDED_EXTERNAL_PACKAGES.has(pkgName)) {
           continue;
         }
+
         dependencies.add(pkgName);
       }
     }
@@ -574,9 +656,11 @@ function buildRegistry() {
         path: fileMeta.relPath,
         type: entry.type,
       };
+
       if (entry.targetPrefix) {
         fileEntry.target = `${entry.targetPrefix}/${fileMeta.relWithinDir}`;
       }
+
       return fileEntry;
     });
 
@@ -584,14 +668,17 @@ function buildRegistry() {
   });
 
   const utilsItem = generatedItems.find((item) => item.name === "utils");
+
   const restItems = generatedItems
     .filter((item) => item.name !== "utils")
     .sort((a, b) => compareStrings(a.name, b.name));
 
   const items = [];
+
   if (utilsItem) {
     items.push(utilsItem);
   }
+
   items.push(THEME_ITEM);
   items.push(...restItems);
 

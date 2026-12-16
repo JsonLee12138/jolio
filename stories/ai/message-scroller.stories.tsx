@@ -14,14 +14,23 @@ import {
   MessageScrollerViewport,
   useMessageScroller,
 } from "@/components/ai/message-scroller";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const botAvatarSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231a6cc4'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffffff'/%3E%3C/svg%3E";
 
-const initialMessages = Array.from({ length: 10 }, (_, index) => ({
+interface DemoScrollerMessage {
+  id: string;
+  align: "start" | "end";
+  number: number;
+  kind: "initial" | "followup";
+}
+
+const initialMessages: DemoScrollerMessage[] = Array.from({ length: 10 }, (_, index) => ({
   id: `msg-${index + 1}`,
-  align: index % 2 === 0 ? ("start" as const) : ("end" as const),
-  text: `Message ${index + 1}: Checking registry build, component stories, and Chromium interaction coverage.`,
+  align: index % 2 === 0 ? "start" : "end",
+  number: index + 1,
+  kind: "initial",
 }));
 
 const meta = {
@@ -36,16 +45,19 @@ const meta = {
 } satisfies Meta<typeof MessageScroller>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
-function MessageScrollerList({
-  messages,
-}: {
-  messages: Array<{ id: string; align: "start" | "end"; text: string }>;
-}) {
+function MessageScrollerList({ messages }: { messages: DemoScrollerMessage[] }) {
+  const { text } = useStoryLocale();
+
   return (
     <MessageScroller>
-      <MessageScrollerViewport aria-label="Conversation messages" tabIndex={0} className="p-3">
+      <MessageScrollerViewport
+        aria-label={text("Conversation messages", "会话消息")}
+        tabIndex={0}
+        className="p-3"
+      >
         <MessageScrollerContent className="gap-3">
           {messages.map((item, idx) => (
             <MessageScrollerItem
@@ -57,7 +69,7 @@ function MessageScrollerList({
                 {item.align === "start" ? (
                   <MessageAvatar>
                     <Avatar size="sm">
-                      <AvatarImage src={botAvatarSvg} alt="Assistant" />
+                      <AvatarImage src={botAvatarSvg} alt={text("Assistant", "助手")} />
                       <AvatarFallback className="text-foreground">AI</AvatarFallback>
                     </Avatar>
                   </MessageAvatar>
@@ -67,7 +79,17 @@ function MessageScrollerList({
                     variant={item.align === "end" ? "default" : "secondary"}
                     align={item.align}
                   >
-                    <BubbleContent>{item.text}</BubbleContent>
+                    <BubbleContent>
+                      {item.kind === "initial"
+                        ? text(
+                            `Message ${item.number}: Checking registry build, component stories, and Chromium interaction coverage.`,
+                            `第 ${item.number} 条消息：正在检查注册表构建、组件故事和 Chromium 交互覆盖率。`,
+                          )
+                        : text(
+                            `Message ${item.number}: Appended follow-up response.`,
+                            `第 ${item.number} 条消息：已追加后续回复。`,
+                          )}
+                    </BubbleContent>
                   </Bubble>
                 </MessageContent>
               </Message>
@@ -101,10 +123,10 @@ function ScrollerControls({ onAppend }: { onAppend: () => void }) {
         size="sm"
         onClick={() => scrollToStart({ behavior: "instant" })}
       >
-        Scroll to top
+        <StoryText en="Scroll to top" zh="滚动到顶部" />
       </Button>
       <Button type="button" variant="outline" size="sm" onClick={onAppend}>
-        Append message
+        <StoryText en="Append message" zh="追加消息" />
       </Button>
     </div>
   );
@@ -119,7 +141,8 @@ function InteractiveMessageScrollerDemo() {
       {
         id: `msg-${prev.length + 1}`,
         align: "start",
-        text: `Message ${prev.length + 1}: Appended follow-up response.`,
+        number: prev.length + 1,
+        kind: "followup",
       },
     ]);
   };

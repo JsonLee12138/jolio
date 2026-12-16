@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn, isDataRecord, isNumber, isString } from "@/lib/utils";
 import * as RechartsPrimitive from "recharts";
 import type { TooltipValueType } from "recharts";
 
@@ -7,6 +7,7 @@ import type { TooltipValueType } from "recharts";
 const THEMES = { light: "", dark: ".dark" } as const;
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
+
 type TooltipNameType = number | string;
 
 export type ChartConfig = Record<
@@ -84,19 +85,22 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
+        __html: (["light", "dark"] as const)
+          .map((theme) => {
+            const prefix = THEMES[theme];
+
+            return `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ?? itemConfig.color;
+    const color = itemConfig.theme?.[theme] ?? itemConfig.color;
+
     return color ? `  --color-${key}: ${color};` : null;
   })
   .join("\n")}
 }
-`,
-          )
+`;
+          })
           .join("\n"),
       }}
     />
@@ -140,8 +144,9 @@ function ChartTooltipContent({
     const [item] = payload;
     const key = resolvePayloadKey(labelKey ?? item?.dataKey ?? item?.name);
     const itemConfig = getPayloadConfigFromPayload(config, item, key);
+
     const value =
-      !labelKey && typeof label === "string" ? (config[label]?.label ?? label) : itemConfig?.label;
+      !labelKey && isString(label) ? (config[label]?.label ?? label) : itemConfig?.label;
 
     if (labelFormatter) {
       return (
@@ -206,6 +211,7 @@ function ChartTooltipContent({
                             },
                           )}
                           style={
+                            // SAFETY: React.CSSProperties omits CSS custom properties used by chart indicator styles.
                             {
                               "--color-bg": indicatorColor,
                               "--color-border": indicatorColor,
@@ -228,9 +234,7 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
-                          {typeof item.value === "number"
-                            ? item.value.toLocaleString()
-                            : String(item.value)}
+                          {isNumber(item.value) ? item.value.toLocaleString() : String(item.value)}
                         </span>
                       )}
                     </div>
@@ -301,30 +305,40 @@ function ChartLegendContent({
   );
 }
 
-function resolvePayloadKey(rawKey: unknown): string {
-  return typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : "value";
+type ChartPayloadItem =
+  | NonNullable<
+      RechartsPrimitive.DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["payload"]
+    >[number]
+  | NonNullable<RechartsPrimitive.DefaultLegendContentProps["payload"]>[number];
+
+type ChartPayloadKeyInput =
+  | NonNullable<RechartsPrimitive.DefaultLegendContentProps["payload"]>[number]["dataKey"]
+  | string
+  | number
+  | undefined;
+
+function resolvePayloadKey(rawKey: ChartPayloadKeyInput): string {
+  return isString(rawKey) || isNumber(rawKey) ? String(rawKey) : "value";
 }
 
-function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key: string) {
-  if (typeof payload !== "object" || payload === null) {
+function getPayloadConfigFromPayload(
+  config: ChartConfig,
+  payload: ChartPayloadItem | undefined,
+  key: string,
+) {
+  if (!payload) {
     return undefined;
   }
 
-  const payloadPayload =
-    "payload" in payload && typeof payload.payload === "object" && payload.payload !== null
-      ? payload.payload
-      : undefined;
+  const directMatch = Object.entries(payload).find(([entryKey]) => entryKey === key)?.[1];
+  const nestedPayload = isDataRecord(payload.payload) ? payload.payload : undefined;
 
   let configLabelKey: string = key;
 
-  if (key in payload && typeof payload[key as keyof typeof payload] === "string") {
-    configLabelKey = payload[key as keyof typeof payload] as string;
-  } else if (
-    payloadPayload &&
-    key in payloadPayload &&
-    typeof payloadPayload[key as keyof typeof payloadPayload] === "string"
-  ) {
-    configLabelKey = payloadPayload[key as keyof typeof payloadPayload] as string;
+  if (isString(directMatch)) {
+    configLabelKey = directMatch;
+  } else if (nestedPayload && isString(nestedPayload[key])) {
+    configLabelKey = nestedPayload[key];
   }
 
   return configLabelKey in config ? config[configLabelKey] : config[key];

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "registry/default/ui/*.tsx",
+    "registry/default/ai/*.tsx",
+    "registry/default/cms/*/index.tsx",
+    "registry/default/hooks/*.ts",
+    "registry/default/lib/*.{ts,tsx}",
+    "scripts/*.{js,mjs,ts}",
+    "x18n.config.ts"
+  ]
+}

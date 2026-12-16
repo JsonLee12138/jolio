@@ -6,6 +6,7 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/NativeSelect",
@@ -19,45 +20,64 @@ const meta = {
 } satisfies Meta<typeof NativeSelect>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
     <div className="space-y-1.5">
-      <Label htmlFor="native-select-role">Member role</Label>
+      <Label htmlFor="native-select-role">
+        <StoryText en="Member role" zh="成员角色" />
+      </Label>
       <NativeSelect id="native-select-role" defaultValue="editor">
-        <NativeSelectOption value="viewer">Viewer</NativeSelectOption>
-        <NativeSelectOption value="editor">Editor</NativeSelectOption>
-        <NativeSelectOption value="admin">Admin</NativeSelectOption>
+        <NativeSelectOption value="viewer">
+          <StoryText en="Viewer" zh="访客" />
+        </NativeSelectOption>
+        <NativeSelectOption value="editor">
+          <StoryText en="Editor" zh="编辑者" />
+        </NativeSelectOption>
+        <NativeSelectOption value="admin">
+          <StoryText en="Admin" zh="管理员" />
+        </NativeSelectOption>
       </NativeSelect>
     </div>
   ),
 };
 
 export const GroupedAndSizes: Story = {
-  render: () => (
-    <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="native-select-sm">Small grouped select</Label>
-        <NativeSelect id="native-select-sm" size="sm" defaultValue="vite">
-          <NativeSelectOptGroup label="Build Tools">
-            <NativeSelectOption value="vite">Vite+</NativeSelectOption>
-            <NativeSelectOption value="rolldown">Rolldown</NativeSelectOption>
-          </NativeSelectOptGroup>
-          <NativeSelectOptGroup label="Testing">
-            <NativeSelectOption value="vitest">Vitest</NativeSelectOption>
-            <NativeSelectOption value="playwright">Playwright</NativeSelectOption>
-          </NativeSelectOptGroup>
-        </NativeSelect>
+  render: function GroupedNativeSelect() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="native-select-sm">
+            <StoryText en="Small grouped select" zh="小尺寸分组选择" />
+          </Label>
+          <NativeSelect id="native-select-sm" size="sm" defaultValue="vite">
+            <NativeSelectOptGroup label={text("Build Tools", "构建工具")}>
+              <NativeSelectOption value="vite">Vite+</NativeSelectOption>
+              <NativeSelectOption value="rolldown">Rolldown</NativeSelectOption>
+            </NativeSelectOptGroup>
+            <NativeSelectOptGroup label={text("Testing", "测试工具")}>
+              <NativeSelectOption value="vitest">Vitest</NativeSelectOption>
+              <NativeSelectOption value="playwright">Playwright</NativeSelectOption>
+            </NativeSelectOptGroup>
+          </NativeSelect>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="native-select-disabled">
+            <StoryText en="Disabled select" zh="禁用选择" />
+          </Label>
+          <NativeSelect id="native-select-disabled" defaultValue="locked" disabled>
+            <NativeSelectOption value="locked">
+              <StoryText en="Locked option" zh="锁定选项" />
+            </NativeSelectOption>
+          </NativeSelect>
+        </div>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="native-select-disabled">Disabled select</Label>
-        <NativeSelect id="native-select-disabled" defaultValue="locked" disabled>
-          <NativeSelectOption value="locked">Locked option</NativeSelectOption>
-        </NativeSelect>
-      </div>
-    </div>
-  ),
+    );
+  },
 };
 
 export const Interactive: Story = {
@@ -66,11 +86,19 @@ export const Interactive: Story = {
   },
   render: (args) => (
     <div className="space-y-1.5">
-      <Label htmlFor="native-select-interactive">Deployment target</Label>
+      <Label htmlFor="native-select-interactive">
+        <StoryText en="Deployment target" zh="部署环境" />
+      </Label>
       <NativeSelect id="native-select-interactive" defaultValue="preview" {...args}>
-        <NativeSelectOption value="preview">Preview</NativeSelectOption>
-        <NativeSelectOption value="staging">Staging</NativeSelectOption>
-        <NativeSelectOption value="production">Production</NativeSelectOption>
+        <NativeSelectOption value="preview">
+          <StoryText en="Preview" zh="预览环境" />
+        </NativeSelectOption>
+        <NativeSelectOption value="staging">
+          <StoryText en="Staging" zh="预发布环境" />
+        </NativeSelectOption>
+        <NativeSelectOption value="production">
+          <StoryText en="Production" zh="生产环境" />
+        </NativeSelectOption>
       </NativeSelect>
     </div>
   ),

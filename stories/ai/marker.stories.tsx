@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CheckCircle2Icon, ClockIcon, GitCommitHorizontalIcon } from "lucide-react";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ai/marker";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "AI/Marker",
@@ -23,6 +24,7 @@ const meta = {
 } satisfies Meta<typeof Marker>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -32,9 +34,9 @@ export const Default: Story = {
         <CheckCircle2Icon />
       </MarkerIcon>
       <MarkerContent>
-        Registry synced ·{" "}
+        <StoryText en="Registry synced · " zh="注册表已同步 · " />
         <a href="#details" onClick={(e) => e.preventDefault()}>
-          View manifest
+          <StoryText en="View manifest" zh="查看清单" />
         </a>
       </MarkerContent>
     </Marker>
@@ -48,21 +50,27 @@ export const AllVariants: Story = {
         <MarkerIcon>
           <GitCommitHorizontalIcon />
         </MarkerIcon>
-        <MarkerContent>Default timeline marker</MarkerContent>
+        <MarkerContent>
+          <StoryText en="Default timeline marker" zh="默认时间线标记" />
+        </MarkerContent>
       </Marker>
 
       <Marker variant="separator">
         <MarkerIcon>
           <ClockIcon />
         </MarkerIcon>
-        <MarkerContent>Today · 14:30</MarkerContent>
+        <MarkerContent>
+          <StoryText en="Today · 14:30" zh="今天 · 14:30" />
+        </MarkerContent>
       </Marker>
 
       <Marker variant="border">
         <MarkerIcon>
           <CheckCircle2Icon />
         </MarkerIcon>
-        <MarkerContent>Section border marker</MarkerContent>
+        <MarkerContent>
+          <StoryText en="Section border marker" zh="区块边框标记" />
+        </MarkerContent>
       </Marker>
     </div>
   ),

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Checkbox",
@@ -15,13 +16,16 @@ const meta = {
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Checkbox id="terms-default" />
-      <Label htmlFor="terms-default">Accept terms and conditions</Label>
+      <Label htmlFor="terms-default">
+        <StoryText en="Accept terms and conditions" zh="同意服务条款与隐私协议" />
+      </Label>
     </div>
   ),
 };
@@ -31,23 +35,33 @@ export const States: Story = {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Checkbox id="cb-unchecked" />
-        <Label htmlFor="cb-unchecked">Unchecked option</Label>
+        <Label htmlFor="cb-unchecked">
+          <StoryText en="Unchecked option" zh="未选中项" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="cb-checked" defaultChecked />
-        <Label htmlFor="cb-checked">Checked by default</Label>
+        <Label htmlFor="cb-checked">
+          <StoryText en="Checked by default" zh="默认选中" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="cb-indeterminate" indeterminate />
-        <Label htmlFor="cb-indeterminate">Indeterminate selection</Label>
+        <Label htmlFor="cb-indeterminate">
+          <StoryText en="Indeterminate selection" zh="半选状态" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="cb-invalid" aria-invalid="true" />
-        <Label htmlFor="cb-invalid">Invalid selection</Label>
+        <Label htmlFor="cb-invalid">
+          <StoryText en="Invalid selection" zh="校验失败" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="cb-disabled" disabled />
-        <Label htmlFor="cb-disabled">Disabled option</Label>
+        <Label htmlFor="cb-disabled">
+          <StoryText en="Disabled option" zh="禁用选项" />
+        </Label>
       </div>
     </div>
   ),
@@ -61,11 +75,15 @@ export const Interactive: Story = {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Checkbox id="cb-interactive" {...args} />
-        <Label htmlFor="cb-interactive">Email release notes</Label>
+        <Label htmlFor="cb-interactive">
+          <StoryText en="Email release notes" zh="通过邮件接收更新说明" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="cb-locked" disabled />
-        <Label htmlFor="cb-locked">Locked policy</Label>
+        <Label htmlFor="cb-locked">
+          <StoryText en="Locked policy" zh="锁定策略" />
+        </Label>
       </div>
     </div>
   ),

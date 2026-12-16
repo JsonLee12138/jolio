@@ -3,6 +3,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StoryText, useStoryLocale } from "../story-i18n";
+
+function requireElement(el: Element | null, label = "element"): HTMLElement {
+  if (!(el instanceof HTMLElement)) {
+    throw new Error(`Expected ${label} to be an HTMLElement`);
+  }
+
+  return el;
+}
 
 const meta = {
   title: "UI/Input",
@@ -21,6 +30,7 @@ const meta = {
 } satisfies Meta<typeof Input>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -28,41 +38,66 @@ export const Default: Story = {
     type: "email",
     placeholder: "you@example.com",
   },
-  render: (args) => (
-    <div className="w-full max-w-xs space-y-1.5">
-      <Label htmlFor="input-default">Email address</Label>
-      <Input id="input-default" {...args} />
-    </div>
-  ),
+  render: function DefaultInput(args) {
+    const { text } = useStoryLocale();
+
+    const placeholder =
+      args.placeholder === "Enter value..."
+        ? text("Enter value...", "请输入内容...")
+        : args.placeholder;
+
+    return (
+      <div className="w-full max-w-xs space-y-1.5">
+        <Label htmlFor="input-default">
+          <StoryText en="Email address" zh="邮箱地址" />
+        </Label>
+        <Input id="input-default" {...args} placeholder={placeholder} />
+      </div>
+    );
+  },
 };
 
 export const States: Story = {
-  render: () => (
-    <div className="w-full max-w-xs space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="input-filled">Workspace name</Label>
-        <Input id="input-filled" defaultValue="jolio-ui" />
+  render: function InputStates() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="w-full max-w-xs space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="input-filled">
+            <StoryText en="Workspace name" zh="工作区名称" />
+          </Label>
+          <Input id="input-filled" defaultValue="jolio-ui" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="input-invalid">
+            <StoryText en="Invalid input" zh="无效输入" />
+          </Label>
+          <Input id="input-invalid" defaultValue="bad@" aria-invalid="true" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="input-disabled">
+            <StoryText en="Disabled input" zh="禁用输入" />
+          </Label>
+          <Input id="input-disabled" defaultValue={text("Read only", "只读内容")} disabled />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="input-file">
+            <StoryText en="Attachment" zh="附件" />
+          </Label>
+          <Input id="input-file" type="file" />
+        </div>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="input-invalid">Invalid input</Label>
-        <Input id="input-invalid" defaultValue="bad@" aria-invalid="true" />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="input-disabled">Disabled input</Label>
-        <Input id="input-disabled" defaultValue="Read only" disabled />
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="input-file">Attachment</Label>
-        <Input id="input-file" type="file" />
-      </div>
-    </div>
-  ),
+    );
+  },
 };
 
 export const Interactive: Story = {
   render: () => (
     <div className="w-full max-w-xs space-y-1.5">
-      <Label htmlFor="input-interactive">Repository name</Label>
+      <Label htmlFor="input-interactive">
+        <StoryText en="Repository name" zh="仓库名称" />
+      </Label>
       <Input id="input-interactive" placeholder="v-esm-single" />
     </div>
   ),
@@ -83,28 +118,37 @@ function ClearableInputsDemo({
 }: {
   onUncontrolledClear: () => void;
   onControlledClear: () => void;
-  onBaseValueChange: (value: string, details: unknown) => void;
+  onBaseValueChange: NonNullable<React.ComponentProps<typeof Input>["onValueChange"]>;
 }) {
-  const [controlledValue, setControlledValue] = React.useState("Initial controlled");
+  const { text } = useStoryLocale();
+
+  const [controlledValue, setControlledValue] = React.useState(() =>
+    text("Initial controlled", "初始受控值"),
+  );
+
   const [numericValue, setNumericValue] = React.useState<string | number>(0);
   const forwardedRef = React.useRef<HTMLInputElement | null>(null);
 
   return (
     <div className="w-full max-w-xs space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-uncontrolled">Uncontrolled clearable</Label>
+        <Label htmlFor="input-clear-uncontrolled">
+          <StoryText en="Uncontrolled clearable" zh="非受控可清空" />
+        </Label>
         <Input
           ref={forwardedRef}
           id="input-clear-uncontrolled"
           clearable
-          placeholder="Type to search..."
+          placeholder={text("Type to search...", "输入以搜索...")}
           onClear={onUncontrolledClear}
           onValueChange={(nextValue, details) => onBaseValueChange(nextValue, details)}
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-controlled">Controlled clearable</Label>
+        <Label htmlFor="input-clear-controlled">
+          <StoryText en="Controlled clearable" zh="受控可清空" />
+        </Label>
         <Input
           id="input-clear-controlled"
           clearable
@@ -115,7 +159,9 @@ function ClearableInputsDemo({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-zero">Numeric zero value</Label>
+        <Label htmlFor="input-clear-zero">
+          <StoryText en="Numeric zero value" zh="数值 0" />
+        </Label>
         <Input
           id="input-clear-zero"
           type="number"
@@ -126,12 +172,16 @@ function ClearableInputsDemo({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-search">Search input</Label>
+        <Label htmlFor="input-clear-search">
+          <StoryText en="Search input" zh="搜索输入框" />
+        </Label>
         <Input id="input-clear-search" type="search" clearable defaultValue="tokens" />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-sidebar">Sidebar override</Label>
+        <Label htmlFor="input-clear-sidebar">
+          <StoryText en="Sidebar override" zh="侧边栏覆盖" />
+        </Label>
         <Input
           id="input-clear-sidebar"
           clearable
@@ -142,34 +192,58 @@ function ClearableInputsDemo({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-disabled">Disabled clearable</Label>
-        <Input id="input-clear-disabled" clearable disabled defaultValue="Locked value" />
+        <Label htmlFor="input-clear-disabled">
+          <StoryText en="Disabled clearable" zh="禁用可清空" />
+        </Label>
+        <Input
+          id="input-clear-disabled"
+          clearable
+          disabled
+          defaultValue={text("Locked value", "锁定值")}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-readonly">Read-only clearable</Label>
-        <Input id="input-clear-readonly" clearable readOnly defaultValue="Read-only value" />
+        <Label htmlFor="input-clear-readonly">
+          <StoryText en="Read-only clearable" zh="只读可清空" />
+        </Label>
+        <Input
+          id="input-clear-readonly"
+          clearable
+          readOnly
+          defaultValue={text("Read-only value", "只读值")}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-clear-file">File non-clearable</Label>
+        <Label htmlFor="input-clear-file">
+          <StoryText en="File non-clearable" zh="文件不可清空" />
+        </Label>
         <Input id="input-clear-file" type="file" clearable />
       </div>
 
       <form className="space-y-2">
         <div className="space-y-1.5">
-          <Label htmlFor="input-clear-form-default">Form reset with default</Label>
+          <Label htmlFor="input-clear-form-default">
+            <StoryText en="Form reset with default" zh="带默认值的表单重置" />
+          </Label>
           <Input id="input-clear-form-default" clearable defaultValue="initial" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="input-clear-form-empty">Form reset empty</Label>
-          <Input id="input-clear-form-empty" clearable placeholder="Temp note" />
+          <Label htmlFor="input-clear-form-empty">
+            <StoryText en="Form reset empty" zh="空表单重置" />
+          </Label>
+          <Input
+            id="input-clear-form-empty"
+            clearable
+            placeholder={text("Temp note", "临时备注")}
+          />
         </div>
         <button
           type="reset"
           className="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted"
         >
-          Reset form
+          <StoryText en="Reset form" zh="重置表单" />
         </button>
       </form>
     </div>
@@ -196,7 +270,12 @@ export const Clearable: Story = {
 
     // 1. Uncontrolled clearable: stays mounted across empty <-> non-empty transitions, restores focus
     const uncontrolled = canvas.getByLabelText("Uncontrolled clearable");
-    const uncontrolledWrapper = uncontrolled.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const uncontrolledWrapper = requireElement(
+      uncontrolled.closest('[data-slot="input-wrapper"]'),
+      "uncontrolled input-wrapper",
+    );
+
     await expect(uncontrolledWrapper).not.toBeNull();
     await expect(
       within(uncontrolledWrapper).queryByRole("button", { name: "Clear input" }),
@@ -210,6 +289,7 @@ export const Clearable: Story = {
     const clearUncontrolledBtn = within(uncontrolledWrapper).getByRole("button", {
       name: "Clear input",
     });
+
     await userEvent.click(clearUncontrolledBtn);
 
     await expect(uncontrolled).toHaveValue("");
@@ -226,11 +306,18 @@ export const Clearable: Story = {
 
     // 2. Controlled clearable
     const controlled = canvas.getByLabelText("Controlled clearable");
-    const controlledWrapper = controlled.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const controlledWrapper = requireElement(
+      controlled.closest('[data-slot="input-wrapper"]'),
+      "controlled input-wrapper",
+    );
+
     await expect(controlled).toHaveValue("Initial controlled");
+
     const clearControlledBtn = within(controlledWrapper).getByRole("button", {
       name: "Clear input",
     });
+
     await userEvent.click(clearControlledBtn);
     await expect(controlled).toHaveValue("");
     await expect(controlled).toHaveFocus();
@@ -241,7 +328,12 @@ export const Clearable: Story = {
 
     // 3. Numeric value={0} is treated as non-empty
     const zeroInput = canvas.getByLabelText("Numeric zero value");
-    const zeroWrapper = zeroInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const zeroWrapper = requireElement(
+      zeroInput.closest('[data-slot="input-wrapper"]'),
+      "numeric zero input-wrapper",
+    );
+
     await expect(zeroInput).toHaveValue(0);
     const clearZeroBtn = within(zeroWrapper).getByRole("button", { name: "Clear input" });
     await userEvent.click(clearZeroBtn);
@@ -253,31 +345,42 @@ export const Clearable: Story = {
 
     // 5. Disabled, readOnly, and file types never render clear button
     const disabledInput = canvas.getByLabelText("Disabled clearable");
-    const disabledWrapper = disabledInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
-    await expect(
-      within(disabledWrapper).queryByRole("button", { name: "Clear input" }),
-    ).toBeNull();
+
+    const disabledWrapper = requireElement(
+      disabledInput.closest('[data-slot="input-wrapper"]'),
+      "disabled input-wrapper",
+    );
+
+    await expect(within(disabledWrapper).queryByRole("button", { name: "Clear input" })).toBeNull();
 
     const readOnlyInput = canvas.getByLabelText("Read-only clearable");
-    const readOnlyWrapper = readOnlyInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
-    await expect(
-      within(readOnlyWrapper).queryByRole("button", { name: "Clear input" }),
-    ).toBeNull();
+
+    const readOnlyWrapper = requireElement(
+      readOnlyInput.closest('[data-slot="input-wrapper"]'),
+      "readonly input-wrapper",
+    );
+
+    await expect(within(readOnlyWrapper).queryByRole("button", { name: "Clear input" })).toBeNull();
 
     const fileInput = canvas.getByLabelText("File non-clearable");
     await expect(fileInput.closest('[data-slot="input-wrapper"]')).toBeNull();
 
     // 6. Form reset restores defaultValue and syncs clear button state via microtask
     const formDefaultInput = canvas.getByLabelText("Form reset with default");
-    const formDefaultWrapper = formDefaultInput.closest(
-      '[data-slot="input-wrapper"]',
-    ) as HTMLElement;
-    const formEmptyInput = canvas.getByLabelText("Form reset empty");
-    const formEmptyWrapper = formEmptyInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
 
-    await userEvent.click(
-      within(formDefaultWrapper).getByRole("button", { name: "Clear input" }),
+    const formDefaultWrapper = requireElement(
+      formDefaultInput.closest('[data-slot="input-wrapper"]'),
+      "form default input-wrapper",
     );
+
+    const formEmptyInput = canvas.getByLabelText("Form reset empty");
+
+    const formEmptyWrapper = requireElement(
+      formEmptyInput.closest('[data-slot="input-wrapper"]'),
+      "form empty input-wrapper",
+    );
+
+    await userEvent.click(within(formDefaultWrapper).getByRole("button", { name: "Clear input" }));
     await expect(formDefaultInput).toHaveValue("");
     await expect(
       within(formDefaultWrapper).queryByRole("button", { name: "Clear input" }),
@@ -310,27 +413,34 @@ const clearableCallbacks = {
 };
 
 function PasswordInputsDemo() {
+  const { text } = useStoryLocale();
   const [toggleDisabled, setToggleDisabled] = React.useState(false);
 
   return (
     <div className="w-full max-w-xs space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="input-password-basic">Password</Label>
+        <Label htmlFor="input-password-basic">
+          <StoryText en="Password" zh="密码" />
+        </Label>
         <Input id="input-password-basic" type="password" defaultValue="s3cr3t" />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-password-clearable">Password with clearable</Label>
+        <Label htmlFor="input-password-clearable">
+          <StoryText en="Password with clearable" zh="可清空密码" />
+        </Label>
         <Input
           id="input-password-clearable"
           type="password"
           clearable
-          placeholder="Enter password..."
+          placeholder={text("Enter password...", "输入密码...")}
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-password-readonly">Read-only password</Label>
+        <Label htmlFor="input-password-readonly">
+          <StoryText en="Read-only password" zh="只读密码" />
+        </Label>
         <Input
           id="input-password-readonly"
           type="password"
@@ -341,7 +451,9 @@ function PasswordInputsDemo() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="input-password-disabled">Disabled password</Label>
+        <Label htmlFor="input-password-disabled">
+          <StoryText en="Disabled password" zh="禁用密码" />
+        </Label>
         <Input
           id="input-password-disabled"
           type="password"
@@ -353,20 +465,24 @@ function PasswordInputsDemo() {
 
       <form className="space-y-2">
         <div className="space-y-1.5">
-          <Label htmlFor="input-password-form">Form reset password</Label>
+          <Label htmlFor="input-password-form">
+            <StoryText en="Form reset password" zh="表单重置密码" />
+          </Label>
           <Input id="input-password-form" type="password" defaultValue="reset-me" />
         </div>
         <button
           type="reset"
           className="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted"
         >
-          Reset password form
+          <StoryText en="Reset password form" zh="重置密码表单" />
         </button>
       </form>
 
       <div className="space-y-2">
         <div className="space-y-1.5">
-          <Label htmlFor="input-password-toggle-disable">Dynamic disabled password</Label>
+          <Label htmlFor="input-password-toggle-disable">
+            <StoryText en="Dynamic disabled password" zh="动态禁用密码" />
+          </Label>
           <Input
             id="input-password-toggle-disable"
             type="password"
@@ -379,7 +495,11 @@ function PasswordInputsDemo() {
           onClick={() => setToggleDisabled((prev) => !prev)}
           className="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-muted"
         >
-          {toggleDisabled ? "Enable password input" : "Disable password input"}
+          {toggleDisabled ? (
+            <StoryText en="Enable password input" zh="启用密码输入" />
+          ) : (
+            <StoryText en="Disable password input" zh="禁用密码输入" />
+          )}
         </button>
       </div>
     </div>
@@ -393,7 +513,12 @@ export const Password: Story = {
 
     // 1. Basic password toggle
     const basicInput = canvas.getByLabelText("Password");
-    const basicWrapper = basicInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const basicWrapper = requireElement(
+      basicInput.closest('[data-slot="input-wrapper"]'),
+      "basic password input-wrapper",
+    );
+
     await expect(basicInput).toHaveAttribute("type", "password");
 
     const basicToggle = within(basicWrapper).getByRole("button", { name: "Show password" });
@@ -410,10 +535,13 @@ export const Password: Story = {
 
     // 2. Combined clearable + password toggle ([Clear] [Toggle])
     const combinedInput = canvas.getByLabelText("Password with clearable");
-    const combinedWrapper = combinedInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
-    await expect(
-      within(combinedWrapper).queryByRole("button", { name: "Clear input" }),
-    ).toBeNull();
+
+    const combinedWrapper = requireElement(
+      combinedInput.closest('[data-slot="input-wrapper"]'),
+      "combined password input-wrapper",
+    );
+
+    await expect(within(combinedWrapper).queryByRole("button", { name: "Clear input" })).toBeNull();
     await expect(
       within(combinedWrapper).getByRole("button", { name: "Show password" }),
     ).toBeVisible();
@@ -431,31 +559,42 @@ export const Password: Story = {
     await userEvent.click(actionsButtons[0]);
     await expect(combinedInput).toHaveValue("");
     await expect(combinedInput).toHaveFocus();
-    await expect(
-      within(combinedWrapper).queryByRole("button", { name: "Clear input" }),
-    ).toBeNull();
+    await expect(within(combinedWrapper).queryByRole("button", { name: "Clear input" })).toBeNull();
     await expect(
       within(combinedWrapper).getByRole("button", { name: "Hide password" }),
     ).toBeVisible();
 
     // 3. Read-only password hides clear button but keeps toggle usable
     const readOnlyInput = canvas.getByLabelText("Read-only password");
-    const readOnlyWrapper = readOnlyInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
-    await expect(
-      within(readOnlyWrapper).queryByRole("button", { name: "Clear input" }),
-    ).toBeNull();
+
+    const readOnlyWrapper = requireElement(
+      readOnlyInput.closest('[data-slot="input-wrapper"]'),
+      "readonly password input-wrapper",
+    );
+
+    await expect(within(readOnlyWrapper).queryByRole("button", { name: "Clear input" })).toBeNull();
     const readOnlyToggle = within(readOnlyWrapper).getByRole("button", { name: "Show password" });
     await userEvent.click(readOnlyToggle);
     await expect(readOnlyInput).toHaveAttribute("type", "text");
 
     // 4. Disabled password hides both clear and toggle buttons
     const disabledInput = canvas.getByLabelText("Disabled password");
-    const disabledWrapper = disabledInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const disabledWrapper = requireElement(
+      disabledInput.closest('[data-slot="input-wrapper"]'),
+      "disabled password input-wrapper",
+    );
+
     await expect(within(disabledWrapper).queryAllByRole("button")).toHaveLength(0);
 
     // 5. Form reset resets showPassword to false
     const formInput = canvas.getByLabelText("Form reset password");
-    const formWrapper = formInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const formWrapper = requireElement(
+      formInput.closest('[data-slot="input-wrapper"]'),
+      "form reset password input-wrapper",
+    );
+
     const formToggle = within(formWrapper).getByRole("button", { name: "Show password" });
     await userEvent.click(formToggle);
     await expect(formInput).toHaveAttribute("type", "text");
@@ -465,7 +604,12 @@ export const Password: Story = {
 
     // 6. Toggling disabled resets showPassword to false even after re-enabling
     const dynamicInput = canvas.getByLabelText("Dynamic disabled password");
-    const dynamicWrapper = dynamicInput.closest('[data-slot="input-wrapper"]') as HTMLElement;
+
+    const dynamicWrapper = requireElement(
+      dynamicInput.closest('[data-slot="input-wrapper"]'),
+      "dynamic password input-wrapper",
+    );
+
     await userEvent.click(within(dynamicWrapper).getByRole("button", { name: "Show password" }));
     await expect(dynamicInput).toHaveAttribute("type", "text");
 

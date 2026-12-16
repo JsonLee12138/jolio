@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@animate-ui/react/primitives/base-ui";
-import { cn } from "@/lib/utils";
+import { cn, isNumber, isString } from "@/lib/utils";
 
+import { buttonVariants } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
+import { tagRemoveVariants, tagVariants } from "@/components/ui/tag";
+import { ChevronDownIcon, CheckIcon, XIcon } from "lucide-react";
 
 const Combobox = ComboboxPrimitive.Root;
 
@@ -32,7 +34,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" aria-hidden="true" />
+      <ChevronDownIcon className="pointer-events-none size-4" aria-hidden="true" />
     </ComboboxPrimitive.Trigger>
   );
 }
@@ -57,11 +59,14 @@ function ComboboxClear({
       aria-label={ariaLabelProp ?? ariaLabel ?? "Clear selection"}
       tabIndex={tabIndex}
       className={cn(
-        "inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-transparent text-muted-foreground/70 transition-colors hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none group-has-[input:disabled]/input-group:hidden group-has-[input[readonly]]/input-group:hidden",
+        buttonVariants({ variant: "plain", size: "icon-xs" }),
+        "size-5 rounded-sm focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-3.5",
+        "group-has-[input:disabled]/input-group:hidden group-has-[input[readonly]]/input-group:hidden",
         className,
       )}
       onClick={(event) => {
         onClick?.(event);
+
         if (
           event.defaultPrevented ||
           props.disabled ||
@@ -71,6 +76,7 @@ function ComboboxClear({
         ) {
           return;
         }
+
         event.stopPropagation();
         onClear?.();
       }}
@@ -98,25 +104,66 @@ function ComboboxInput({
   onClear?: () => void;
   clearIcon?: React.ReactNode;
 }) {
+  const [isHovered, setIsHovered] = React.useState(false);
   const isClearable = Boolean(clearable ?? showClear);
   const disabledProps = disabled !== undefined ? { disabled } : {};
 
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup
+      data-hovered={showTrigger && isClearable && isHovered ? "true" : undefined}
+      onPointerEnter={
+        showTrigger && isClearable
+          ? (event) => {
+              if (event.pointerType !== "touch") {
+                setIsHovered(true);
+              }
+            }
+          : undefined
+      }
+      onPointerLeave={
+        showTrigger && isClearable
+          ? () => {
+              setIsHovered(false);
+            }
+          : undefined
+      }
+      className={cn("w-auto", className)}
+    >
       <ComboboxPrimitive.Input render={<InputGroupInput />} {...disabledProps} {...props} />
       <InputGroupAddon align="inline-end">
-        {showTrigger && (
-          <InputGroupButton
-            size="icon-xs"
-            variant="ghost"
-            render={<ComboboxTrigger />}
-            data-slot="input-group-button"
-            className="group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
-            {...disabledProps}
-          />
-        )}
-        {isClearable && (
-          <ComboboxClear {...disabledProps} onClear={onClear} clearIcon={clearIcon} />
+        {showTrigger && isClearable ? (
+          <div className="relative inline-flex size-5 shrink-0 items-center justify-center">
+            <InputGroupButton
+              size="icon-xs"
+              variant="plain"
+              render={<ComboboxTrigger />}
+              data-slot="input-group-button"
+              className="size-5 rounded-sm transition-opacity group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-hover/input-group:pointer-events-none group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-hover/input-group:opacity-0 group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-focus-within/input-group:pointer-events-none group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-focus-within/input-group:opacity-0 group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-data-[hovered=true]/input-group:pointer-events-none group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:group-data-[hovered=true]/input-group:opacity-0 group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:[@media(hover:none)]:pointer-events-none group-has-[input:not(:disabled):not([readonly])]/input-group:group-has-data-[slot=combobox-clear]/input-group:[@media(hover:none)]:opacity-0 data-pressed:bg-transparent"
+              {...disabledProps}
+            />
+            <ComboboxClear
+              {...disabledProps}
+              onClear={onClear}
+              clearIcon={clearIcon}
+              className="pointer-events-none absolute inset-0 opacity-0 group-hover/input-group:pointer-events-auto group-hover/input-group:opacity-100 group-focus-within/input-group:pointer-events-auto group-focus-within/input-group:opacity-100 group-data-[hovered=true]/input-group:pointer-events-auto group-data-[hovered=true]/input-group:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+            />
+          </div>
+        ) : (
+          <>
+            {showTrigger && (
+              <InputGroupButton
+                size="icon-xs"
+                variant="plain"
+                render={<ComboboxTrigger />}
+                data-slot="input-group-button"
+                className="size-5 rounded-sm data-pressed:bg-transparent"
+                {...disabledProps}
+              />
+            )}
+            {isClearable && (
+              <ComboboxClear {...disabledProps} onClear={onClear} clearIcon={clearIcon} />
+            )}
+          </>
         )}
       </InputGroupAddon>
       {children}
@@ -267,10 +314,9 @@ function ComboboxChip({
   showRemove?: boolean;
 }) {
   const [isHovered, setIsHovered] = React.useState(false);
+
   const removeLabel =
-    typeof children === "string" || typeof children === "number"
-      ? `Remove ${children}`
-      : "Remove item";
+    isString(children) || isNumber(children) ? `Remove ${children}` : "Remove item";
 
   return (
     <ComboboxPrimitive.Chip
@@ -284,6 +330,7 @@ function ComboboxChip({
       }
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
+
         if (event.pointerType !== "touch") {
           setIsHovered(true);
         }
@@ -293,7 +340,8 @@ function ComboboxChip({
         setIsHovered(false);
       }}
       className={cn(
-        "group/combobox-chip relative flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 overflow-hidden rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        tagVariants({ variant: "default", size: "sm" }),
+        "group/combobox-chip",
         className,
       )}
       {...props}
@@ -302,7 +350,7 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           aria-label={removeLabel}
-          className="pointer-events-none invisible absolute inset-y-0 right-0 inline-flex items-center justify-end rounded-r-sm bg-linear-to-l from-muted from-65% via-muted/90 via-80% to-transparent pr-1 pl-3 text-muted-foreground/75 opacity-0 transition-[opacity,visibility,color] duration-150 hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset group-hover/combobox-chip:pointer-events-auto group-hover/combobox-chip:visible group-hover/combobox-chip:opacity-100 group-focus-within/combobox-chip:pointer-events-auto group-focus-within/combobox-chip:visible group-focus-within/combobox-chip:opacity-100 group-data-[hovered=true]/combobox-chip:pointer-events-auto group-data-[hovered=true]/combobox-chip:visible group-data-[hovered=true]/combobox-chip:opacity-100 group-aria-disabled/combobox-chip:hidden! group-aria-readonly/combobox-chip:hidden! group-data-[readonly=true]/combobox-chip:hidden! aria-disabled:hidden!"
+          className={tagRemoveVariants({ variant: "default" })}
           data-slot="combobox-chip-remove"
         >
           <XIcon className="pointer-events-none size-3" aria-hidden="true" />

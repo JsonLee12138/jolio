@@ -9,6 +9,7 @@ function AspectRatio({
     <div
       data-slot="aspect-ratio"
       style={
+        // SAFETY: Tailwind CSS custom property `--ratio` is not modeled in React.CSSProperties.
         {
           "--ratio": ratio,
         } as React.CSSProperties

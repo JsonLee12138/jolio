@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, Underline } from "lucide-react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/ToggleGroup",
@@ -21,65 +22,82 @@ const meta = {
 } satisfies Meta<typeof ToggleGroup>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: (args) => (
-    <ToggleGroup defaultValue={["left"]} aria-label="Text alignment" {...args}>
-      <ToggleGroupItem value="left" aria-label="Align left">
-        <AlignLeft />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="center" aria-label="Align center">
-        <AlignCenter />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="right" aria-label="Align right">
-        <AlignRight />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
+  render: function DefaultToggleGroup(args) {
+    const { text } = useStoryLocale();
+
+    return (
+      <ToggleGroup
+        defaultValue={["left"]}
+        aria-label={text("Text alignment", "文本对齐")}
+        {...args}
+      >
+        <ToggleGroupItem value="left" aria-label={text("Align left", "左对齐")}>
+          <AlignLeft />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="center" aria-label={text("Align center", "居中对齐")}>
+          <AlignCenter />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label={text("Align right", "右对齐")}>
+          <AlignRight />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    );
+  },
 };
 
 export const Multiple: Story = {
-  render: () => (
-    <ToggleGroup
-      multiple
-      variant="outline"
-      spacing={0}
-      defaultValue={["bold", "italic"]}
-      aria-label="Text formatting"
-    >
-      <ToggleGroupItem value="bold" aria-label="Toggle bold">
-        <Bold />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Toggle italic">
-        <Italic />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Toggle underline">
-        <Underline />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
+  render: function MultipleToggleGroup() {
+    const { text } = useStoryLocale();
+
+    return (
+      <ToggleGroup
+        multiple
+        variant="outline"
+        spacing={0}
+        defaultValue={["bold", "italic"]}
+        aria-label={text("Text formatting", "文本格式")}
+      >
+        <ToggleGroupItem value="bold" aria-label={text("Toggle bold", "切换粗体")}>
+          <Bold />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label={text("Toggle italic", "切换斜体")}>
+          <Italic />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label={text("Toggle underline", "切换下划线")}>
+          <Underline />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    );
+  },
 };
 
 export const Vertical: Story = {
-  render: () => (
-    <ToggleGroup
-      orientation="vertical"
-      variant="outline"
-      defaultValue={["center"]}
-      aria-label="Vertical alignment"
-    >
-      <ToggleGroupItem value="left" aria-label="Align left">
-        <AlignLeft />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="center" aria-label="Align center">
-        <AlignCenter />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="right" aria-label="Align right">
-        <AlignRight />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
+  render: function VerticalToggleGroup() {
+    const { text } = useStoryLocale();
+
+    return (
+      <ToggleGroup
+        orientation="vertical"
+        variant="outline"
+        defaultValue={["center"]}
+        aria-label={text("Vertical alignment", "垂直对齐")}
+      >
+        <ToggleGroupItem value="left" aria-label={text("Align left", "左对齐")}>
+          <AlignLeft />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="center" aria-label={text("Align center", "居中对齐")}>
+          <AlignCenter />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="right" aria-label={text("Align right", "右对齐")}>
+          <AlignRight />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    );
+  },
 };
 
 export const Interactive: Story = {
@@ -88,19 +106,23 @@ export const Interactive: Story = {
     variant: "outline",
     onValueChange: fn(),
   },
-  render: (args) => (
-    <ToggleGroup aria-label="Formatting options" {...args}>
-      <ToggleGroupItem value="bold" aria-label="Bold">
-        <Bold />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="Italic">
-        <Italic />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="underline" aria-label="Underline">
-        <Underline />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  ),
+  render: function InteractiveToggleGroup(args) {
+    const { text } = useStoryLocale();
+
+    return (
+      <ToggleGroup aria-label={text("Formatting options", "格式选项")} {...args}>
+        <ToggleGroupItem value="bold" aria-label={text("Bold", "粗体")}>
+          <Bold />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label={text("Italic", "斜体")}>
+          <Italic />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label={text("Underline", "下划线")}>
+          <Underline />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const boldButton = canvas.getByRole("button", { name: "Bold" });

@@ -49,6 +49,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-fileupload--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-prodescriptions--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-promodal--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-protable--docs</loc>
     <priority>0.8</priority>
   </url>
@@ -57,7 +69,15 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-schemaform--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-searchform--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/cms-treeselect--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>
@@ -273,6 +293,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-tag--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-textarea--docs</loc>
     <priority>0.8</priority>
   </url>
@@ -290,6 +314,10 @@
   </url>
   <url>
     <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-tooltip--docs</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://jolio.jsonlee12138.com/?path=/docs/ui-tree--docs</loc>
     <priority>0.8</priority>
   </url>
   <url>

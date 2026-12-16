@@ -40,12 +40,15 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc -b --noEmit",
     "lint": "vp lint",
-    "check": "vp check"
+    "check": "vp check",
+    "i18n:check": "x18n check",
+    "ci": "vp check && knip && vp test --run"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
     "@base-ui/react": "^1.8.0",
     "@shadcn/react": "^0.3.1",
+    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -60,9 +63,11 @@
     "react-resizable-panels": "^4.27.0",
     "recharts": "3.8.0",
     "shiki": "^4.6.0",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@buildkitgg/oxlint-plugin-anti-slop": "^0.1.0",
     "@playwright/test": "1.65.1",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/addon-docs": "10.6.9",
@@ -74,6 +79,8 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
     "@vitest/browser-playwright": "4.1.11",
+    "@x18n/cli": "^0.2.0",
+    "knip": "^6.56.0",
     "shadcn": "4.23.1",
     "storybook": "10.6.9",
     "tailwindcss": "^4.3.3",

@@ -289,7 +289,7 @@
       "title": "Combobox",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/input-group", "@jolio/utils"],
+      "registryDependencies": ["@jolio/button", "@jolio/input-group", "@jolio/tag", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/combobox.tsx",
@@ -352,6 +352,7 @@
       "type": "registry:lib",
       "title": "Date",
       "dependencies": ["dayjs"],
+      "registryDependencies": ["@jolio/utils"],
       "files": [
         {
           "path": "registry/default/lib/date.ts",
@@ -484,6 +485,42 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:component",
+      "title": "File Upload",
+      "categories": ["cms"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/dialog",
+        "@jolio/progress",
+        "@jolio/spinner",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/file-upload/file-upload.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/file-upload/file-upload.tsx"
+        },
+        {
+          "path": "registry/default/cms/file-upload/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/file-upload/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/file-upload/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/file-upload/types.ts"
+        },
+        {
+          "path": "registry/default/cms/file-upload/utils.ts",
+          "type": "registry:component",
+          "target": "@components/cms/file-upload/utils.ts"
+        }
+      ]
+    },
+    {
       "name": "highlighter",
       "type": "registry:lib",
       "title": "Highlighter",
@@ -515,7 +552,7 @@
       "title": "Input",
       "categories": ["ui"],
       "dependencies": ["@base-ui/react", "lucide-react"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/input.tsx",
@@ -655,7 +692,7 @@
       "title": "Native Select",
       "categories": ["ui"],
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/native-select.tsx",
@@ -708,6 +745,73 @@
         {
           "path": "registry/default/ui/popover.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pro-descriptions",
+      "type": "registry:component",
+      "title": "Pro Descriptions",
+      "categories": ["cms"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@jolio/badge", "@jolio/skeleton", "@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/cms/pro-descriptions/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-descriptions/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-descriptions/pro-descriptions.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-descriptions/pro-descriptions.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-descriptions/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-descriptions/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "pro-modal",
+      "type": "registry:component",
+      "title": "Pro Modal",
+      "categories": ["cms"],
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": [
+        "@jolio/alert-dialog",
+        "@jolio/button",
+        "@jolio/dialog",
+        "@jolio/sheet",
+        "@jolio/spinner",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/pro-modal/confirm-dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-modal/confirm-dialog.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-modal/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-modal/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-modal/pro-modal.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/pro-modal/pro-modal.tsx"
+        },
+        {
+          "path": "registry/default/cms/pro-modal/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-modal/types.ts"
+        },
+        {
+          "path": "registry/default/cms/pro-modal/use-modal.ts",
+          "type": "registry:component",
+          "target": "@components/cms/pro-modal/use-modal.ts"
         }
       ]
     },
@@ -878,6 +982,79 @@
       ]
     },
     {
+      "name": "schema-form",
+      "type": "registry:component",
+      "title": "Schema Form",
+      "categories": ["cms"],
+      "dependencies": ["@tanstack/react-form", "lucide-react", "zod"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/card",
+        "@jolio/checkbox",
+        "@jolio/collapsible",
+        "@jolio/combobox",
+        "@jolio/date",
+        "@jolio/date-picker",
+        "@jolio/date-time-picker",
+        "@jolio/field",
+        "@jolio/file-upload",
+        "@jolio/input",
+        "@jolio/label",
+        "@jolio/radio-group",
+        "@jolio/select",
+        "@jolio/slider",
+        "@jolio/spinner",
+        "@jolio/switch",
+        "@jolio/textarea",
+        "@jolio/tooltip",
+        "@jolio/tree",
+        "@jolio/tree-select",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/schema-form/define-widget.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/define-widget.tsx"
+        },
+        {
+          "path": "registry/default/cms/schema-form/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/schema-form/provider.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/provider.tsx"
+        },
+        {
+          "path": "registry/default/cms/schema-form/schema-form.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/schema-form.tsx"
+        },
+        {
+          "path": "registry/default/cms/schema-form/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/types.ts"
+        },
+        {
+          "path": "registry/default/cms/schema-form/use-schema-form.ts",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/use-schema-form.ts"
+        },
+        {
+          "path": "registry/default/cms/schema-form/utils.ts",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/utils.ts"
+        },
+        {
+          "path": "registry/default/cms/schema-form/widgets.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/schema-form/widgets.tsx"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll Area",
@@ -941,7 +1118,7 @@
       "title": "Select",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/button", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/select.tsx",
@@ -1083,6 +1260,20 @@
       ]
     },
     {
+      "name": "tag",
+      "type": "registry:ui",
+      "title": "Tag",
+      "categories": ["ui"],
+      "dependencies": ["class-variance-authority", "lucide-react"],
+      "registryDependencies": ["@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/tag.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
@@ -1163,6 +1354,53 @@
           "path": "registry/default/ai/trace.tsx",
           "type": "registry:component",
           "target": "@components/ai/trace.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "categories": ["ui"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/tree.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree-select",
+      "type": "registry:component",
+      "title": "Tree Select",
+      "categories": ["cms"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/input",
+        "@jolio/popover",
+        "@jolio/scroll-area",
+        "@jolio/tag",
+        "@jolio/tree",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/cms/tree-select/index.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/tree-select/index.tsx"
+        },
+        {
+          "path": "registry/default/cms/tree-select/tree-select.tsx",
+          "type": "registry:component",
+          "target": "@components/cms/tree-select/tree-select.tsx"
+        },
+        {
+          "path": "registry/default/cms/tree-select/types.ts",
+          "type": "registry:component",
+          "target": "@components/cms/tree-select/types.ts"
         }
       ]
     },

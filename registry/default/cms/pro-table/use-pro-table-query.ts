@@ -3,9 +3,12 @@
 import * as React from "react";
 import type { SortingState } from "@tanstack/react-table";
 import type { SearchFormValues } from "@/components/cms/search-form";
+import { isDataRecord, isFunction, isString } from "@/lib/utils";
 import type {
+  ProTableError,
   ProTablePaginationState,
   ProTableQueryResult,
+  ProTableRequestParams,
   QueryKeyLike,
   SetParamsOptions,
   UseProTableQueryOptions,
@@ -13,6 +16,14 @@ import type {
   UseProTableQueryResult,
   UseQueryLikeResult,
 } from "./types";
+
+function normalizeCaughtError(cause: unknown): ProTableError {
+  if (cause instanceof Error || isDataRecord(cause) || isString(cause)) {
+    return cause;
+  }
+
+  return String(cause);
+}
 
 const DEFAULT_PAGINATION: ProTablePaginationState = {
   page: 1,
@@ -24,7 +35,7 @@ function serializeQueryKey(queryKey: QueryKeyLike): string {
   try {
     return JSON.stringify(queryKey);
   } catch {
-    return String(queryKey);
+    return "__unserializable_query_key__";
   }
 }
 
@@ -39,13 +50,15 @@ function useStandaloneQuery<TData, TQueryFnData>({
   queryFn: () => Promise<TQueryFnData>;
   enabled?: boolean;
   keepPreviousData?: boolean;
-  placeholderData?: unknown;
+  placeholderData?:
+    | TQueryFnData
+    | ((previousData: TQueryFnData | undefined) => TQueryFnData | undefined);
   select?: (data: TQueryFnData) => TData;
 }): UseQueryLikeResult<TData> {
   const [data, setData] = React.useState<TData | undefined>(undefined);
   const [isLoading, setIsLoading] = React.useState<boolean>(enabled);
   const [isFetching, setIsFetching] = React.useState<boolean>(enabled);
-  const [error, setError] = React.useState<unknown>(undefined);
+  const [error, setError] = React.useState<ProTableError>(undefined);
   const [refreshTick, setRefreshTick] = React.useState(0);
 
   const requestSeqRef = React.useRef(0);
@@ -61,18 +74,27 @@ function useStandaloneQuery<TData, TQueryFnData>({
     requestSeqRef.current = seq;
     setIsFetching(true);
     setError(undefined);
+
     if (!keepPreviousData) {
       setData(undefined);
     }
 
     try {
       const raw = await queryFnRef.current();
+
       if (requestSeqRef.current !== seq) return;
-      const mapped = selectRef.current ? selectRef.current(raw) : (raw as unknown as TData);
+
+      interface QueryResultSlot {
+        value: TQueryFnData | TData;
+      }
+
+      const resultSlot: QueryResultSlot = { value: raw };
+      // SAFETY: `selectRef.current` transforms `TQueryFnData` to `TData`; when omitted, callers align `TQueryFnData = TData`.
+      const mapped = selectRef.current ? selectRef.current(raw) : (resultSlot.value as TData);
       setData(mapped);
-    } catch (err) {
+    } catch (cause) {
       if (requestSeqRef.current !== seq) return;
-      setError(err);
+      setError(normalizeCaughtError(cause));
     } finally {
       if (requestSeqRef.current === seq) {
         setIsLoading(false);
@@ -85,8 +107,10 @@ function useStandaloneQuery<TData, TQueryFnData>({
     if (!enabled) {
       setIsLoading(false);
       setIsFetching(false);
+
       return;
     }
+
     void execute();
   }, [enabled, execute, serializedKey, refreshTick]);
 
@@ -117,6 +141,7 @@ export function useProTableQuery<
 >(
   options: UseProTableQueryOptions<TItem, TParams, TQueryFnData>,
 ): UseProTableQueryResult<TItem, TParams> {
+  // SAFETY: Union of `UseProTableQueryOptionsSimple` and `UseProTableQueryOptionsWithTransform` shares runtime option shape.
   const {
     useQuery,
     queryKey,
@@ -130,31 +155,37 @@ export function useProTableQuery<
     resultTransform,
     syncPaginationFromResult = true,
   } = options as UseProTableQueryOptionsBase<TItem, TParams, TQueryFnData> & {
-    queryFn: (params: Record<string, unknown>) => Promise<TQueryFnData>;
+    queryFn: (params: ProTableRequestParams) => Promise<TQueryFnData>;
     resultTransform?: ((data: TQueryFnData) => ProTableQueryResult<TItem>) | undefined;
   };
 
   const [params, setParamsState] = React.useState<Partial<TParams>>(() => initialParams ?? {});
+
   const [searchValues, setSearchValues] = React.useState<Partial<TParams>>(
     () => initialParams ?? {},
   );
+
   const [pagination, setPaginationState] = React.useState<ProTablePaginationState>(() => ({
     ...DEFAULT_PAGINATION,
     ...initialPagination,
   }));
+
   const [sorting, setSortingState] = React.useState<SortingState>(() => initialSorting);
 
   const latestParamsRef = React.useRef(params);
   latestParamsRef.current = params;
 
-  const requestParams = React.useMemo<Record<string, unknown>>(() => {
+  const requestParams = React.useMemo<ProTableRequestParams>(() => {
+    // SAFETY: Spread search `params` values conform to `SearchFormValues` within `ProTableRequestParams`.
     const base = {
       ...params,
       page: pagination.page,
       pageSize: pagination.pageSize,
       sorting,
     } as Partial<TParams> & { page: number; pageSize: number; sorting: SortingState };
-    return paramsTransform ? paramsTransform(base, pagination) : base;
+
+    // SAFETY: `base` contains `page`, `pageSize`, `sorting`, and `SearchFormValues` entries matching `ProTableRequestParams`.
+    return paramsTransform ? paramsTransform(base, pagination) : (base as ProTableRequestParams);
   }, [pagination, params, paramsTransform, sorting]);
 
   const finalQueryKey = React.useMemo<QueryKeyLike>(
@@ -163,6 +194,7 @@ export function useProTableQuery<
   );
 
   const useQueryHook = useQuery ?? useStandaloneQuery;
+
   const query = useQueryHook({
     queryKey: finalQueryKey,
     queryFn: () => queryFn(requestParams),
@@ -187,11 +219,13 @@ export function useProTableQuery<
 
   React.useEffect(() => {
     if (!syncPaginationFromResult || !result) return;
+
     if (lastSyncedResultRef.current === result) return;
     lastSyncedResultRef.current = result;
 
     const nextPage = result.page;
     const nextPageSize = result.pageSize;
+
     if (nextPage === undefined && nextPageSize === undefined) {
       return;
     }
@@ -199,9 +233,11 @@ export function useProTableQuery<
     setPaginationState((prev) => {
       const resolvedPage = nextPage ?? prev.page;
       const resolvedPageSize = nextPageSize ?? prev.pageSize;
+
       if (prev.page === resolvedPage && prev.pageSize === resolvedPageSize) {
         return prev;
       }
+
       return {
         ...prev,
         page: resolvedPage,
@@ -212,11 +248,9 @@ export function useProTableQuery<
 
   const setPagination = React.useCallback(
     (
-      next:
-        | ProTablePaginationState
-        | ((prev: ProTablePaginationState) => ProTablePaginationState),
+      next: ProTablePaginationState | ((prev: ProTablePaginationState) => ProTablePaginationState),
     ) => {
-      setPaginationState((prev) => (typeof next === "function" ? next(prev) : next));
+      setPaginationState((prev) => (isFunction(next) ? next(prev) : next));
     },
     [],
   );
@@ -227,7 +261,7 @@ export function useProTableQuery<
 
   const setSorting = React.useCallback(
     (next: SortingState | ((prev: SortingState) => SortingState)) => {
-      setSortingState((prev) => (typeof next === "function" ? next(prev) : next));
+      setSortingState((prev) => (isFunction(next) ? next(prev) : next));
       setPaginationState((prev) => (prev.page === 1 ? prev : { ...prev, page: 1 }));
     },
     [],
@@ -243,10 +277,11 @@ export function useProTableQuery<
       next: Partial<TParams> | ((prev: Partial<TParams>) => Partial<TParams>),
       { resetPage = true }: SetParamsOptions = {},
     ) => {
-      const nextParams = typeof next === "function" ? next(latestParamsRef.current) : next;
+      const nextParams = isFunction(next) ? next(latestParamsRef.current) : next;
       latestParamsRef.current = nextParams;
       setParamsState(nextParams);
       setSearchValues(nextParams);
+
       if (resetPage) {
         setPaginationState((prev) => (prev.page === 1 ? prev : { ...prev, page: 1 }));
       }
@@ -267,8 +302,8 @@ export function useProTableQuery<
 
   const handleReset = React.useCallback(
     (resetValues: Partial<TParams>) => {
-      const nextParams =
-        Object.keys(resetValues).length > 0 ? resetValues : (initialParams ?? {});
+      const nextParams = Object.keys(resetValues).length > 0 ? resetValues : (initialParams ?? {});
+
       latestParamsRef.current = nextParams;
       setParamsState(nextParams);
       setSearchValues(nextParams);

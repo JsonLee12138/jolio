@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable, DataTableColumnHeader } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
 import { dayjs } from "@/lib/date";
+import { isString } from "@/lib/utils";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 type ArticleFilterValues = {
   keyword?: string;
@@ -23,77 +25,89 @@ type ArticleFilterValues = {
   featuredOnly?: boolean;
 };
 
-const STATUS_OPTIONS: SearchFieldOption[] = [
-  { label: "Draft", value: "draft" },
-  { label: "In Review", value: "review" },
-  { label: "Published", value: "published" },
-  { label: "Archived", value: "archived" },
-];
+function getStatusOptions(isZh: boolean): SearchFieldOption[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
 
-const TAG_OPTIONS: SearchFieldOption[] = [
-  { label: "Release Notes", value: "release" },
-  { label: "Engineering", value: "engineering" },
-  { label: "Design System", value: "design-system" },
-  { label: "Announcement", value: "announcement" },
-  { label: "Tutorial", value: "tutorial" },
-];
+  return [
+    { label: t("Draft", "草稿"), value: "draft" },
+    { label: t("In Review", "审核中"), value: "review" },
+    { label: t("Published", "已发布"), value: "published" },
+    { label: t("Archived", "已归档"), value: "archived" },
+  ];
+}
 
-const DEFAULT_FIELDS: SearchFieldConfig<ArticleFilterValues>[] = [
-  {
-    name: "keyword",
-    label: "Keyword",
-    type: "input",
-    placeholder: "Search title or slug...",
-    tooltip: "Supports title, slug, or author handle.",
-  },
-  {
-    name: "status",
-    label: "Status",
-    type: "select",
-    options: STATUS_OPTIONS,
-    placeholder: "All statuses",
-    allLabel: "All statuses",
-  },
-  {
-    name: "tags",
-    label: "Tags",
-    type: "combobox",
-    multiple: true,
-    options: TAG_OPTIONS,
-    placeholder: "Filter by tags...",
-  },
-  {
-    name: "createdAt",
-    label: "Created Date",
-    type: "date-range",
-    valueFormat: "YYYY-MM-DD",
-    shortcuts: [
-      {
-        text: "Last 7 days",
-        value: () => [dayjs().subtract(6, "day"), dayjs()],
-      },
-      {
-        text: "This month",
-        value: () => [dayjs().startOf("month"), dayjs().endOf("month")],
-      },
-    ],
-  },
-  {
-    name: "views",
-    label: "Views Range",
-    type: "number-range",
-    min: 0,
-    startPlaceholder: "Min views",
-    endPlaceholder: "Max views",
-  },
-  {
-    name: "featuredOnly",
-    label: "Featured",
-    type: "switch",
-    checkedLabel: "Featured only",
-    uncheckedLabel: "All articles",
-  },
-];
+function getTagOptions(isZh: boolean): SearchFieldOption[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  return [
+    { label: t("Release Notes", "发布说明"), value: "release" },
+    { label: t("Engineering", "工程技术"), value: "engineering" },
+    { label: t("Design System", "设计系统"), value: "design-system" },
+    { label: t("Announcement", "公告"), value: "announcement" },
+    { label: t("Tutorial", "教程"), value: "tutorial" },
+  ];
+}
+
+function getDefaultFields(isZh: boolean): SearchFieldConfig<ArticleFilterValues>[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  return [
+    {
+      name: "keyword",
+      label: t("Keyword", "关键词"),
+      type: "input",
+      placeholder: t("Search title or slug...", "搜索标题或标识..."),
+      tooltip: t("Supports title, slug, or author handle.", "支持标题、标识或作者用户名。"),
+    },
+    {
+      name: "status",
+      label: t("Status", "状态"),
+      type: "select",
+      options: getStatusOptions(isZh),
+      placeholder: t("All statuses", "全部状态"),
+      allLabel: t("All statuses", "全部状态"),
+    },
+    {
+      name: "tags",
+      label: t("Tags", "标签"),
+      type: "combobox",
+      multiple: true,
+      options: getTagOptions(isZh),
+      placeholder: t("Filter by tags...", "按标签筛选..."),
+    },
+    {
+      name: "createdAt",
+      label: t("Created Date", "创建日期"),
+      type: "date-range",
+      valueFormat: "YYYY-MM-DD",
+      shortcuts: [
+        {
+          text: t("Last 7 days", "最近 7 天"),
+          value: () => [dayjs().subtract(6, "day"), dayjs()],
+        },
+        {
+          text: t("This month", "本月"),
+          value: () => [dayjs().startOf("month"), dayjs().endOf("month")],
+        },
+      ],
+    },
+    {
+      name: "views",
+      label: t("Views Range", "浏览量范围"),
+      type: "number-range",
+      min: 0,
+      startPlaceholder: t("Min views", "最小浏览量"),
+      endPlaceholder: t("Max views", "最大浏览量"),
+    },
+    {
+      name: "featuredOnly",
+      label: t("Featured", "精选"),
+      type: "switch",
+      checkedLabel: t("Featured only", "仅看精选"),
+      uncheckedLabel: t("All articles", "全部文章"),
+    },
+  ];
+}
 
 const meta = {
   title: "CMS/SearchForm",
@@ -107,23 +121,27 @@ const meta = {
 } satisfies Meta<typeof SearchForm>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 function DefaultSearchDemo() {
+  const { locale, isZh } = useStoryLocale();
   const [submitted, setSubmitted] = React.useState<Partial<ArticleFilterValues>>({});
+  const fields = React.useMemo(() => getDefaultFields(isZh), [isZh]);
 
   return (
     <div className="space-y-4">
       <SearchForm<ArticleFilterValues>
-        fields={DEFAULT_FIELDS}
+        key={locale}
+        fields={fields}
         onSearch={(values) => setSubmitted(values)}
         onReset={(values) => setSubmitted(values)}
       />
       <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
-        <div className="mb-1 font-medium text-muted-foreground">Submitted Query Params</div>
-        <pre className="overflow-x-auto text-foreground">
-          {JSON.stringify(submitted, null, 2)}
-        </pre>
+        <div className="mb-1 font-medium text-muted-foreground">
+          <StoryText en="Submitted Query Params" zh="已提交的查询参数" />
+        </div>
+        <pre className="overflow-x-auto text-foreground">{JSON.stringify(submitted, null, 2)}</pre>
       </div>
     </div>
   );
@@ -134,14 +152,19 @@ export const Default: Story = {
 };
 
 export const InlineLabels: Story = {
-  render: () => (
-    <SearchForm<ArticleFilterValues>
-      fields={DEFAULT_FIELDS}
-      labelLayout="inline"
-      labelWidth={84}
-      defaultCollapsed={false}
-    />
-  ),
+  render: function InlineLabelsStory() {
+    const { locale, isZh } = useStoryLocale();
+
+    return (
+      <SearchForm<ArticleFilterValues>
+        key={locale}
+        fields={getDefaultFields(isZh)}
+        labelLayout="inline"
+        labelWidth={84}
+        defaultCollapsed={false}
+      />
+    );
+  },
 };
 
 type AllTypesValues = {
@@ -159,124 +182,140 @@ type AllTypesValues = {
   customToken?: string;
 };
 
-const ALL_TYPES_FIELDS: SearchFieldConfig<AllTypesValues>[] = [
-  {
-    name: "title",
-    label: "Title",
-    type: "input",
-    order: 1,
-    tooltip: "Highest priority via order=1",
-  },
-  {
-    name: "category",
-    label: "Category (Async)",
-    type: "select",
-    order: 2,
-    fieldNames: { label: "name", value: "slug" },
-    options: () =>
-      Promise.resolve([
-        { label: "", value: "", name: "Product News", slug: "news" },
-        { label: "", value: "", name: "Engineering Blog", slug: "eng" },
-        { label: "", value: "", name: "Changelog", slug: "changelog" },
-      ]),
-  },
-  {
-    name: "reviewer",
-    label: "Reviewer",
-    type: "combobox",
-    order: 3,
-    options: [
-      { label: "Ada Lovelace", value: "ada" },
-      { label: "Grace Hopper", value: "grace" },
-      { label: "Alan Turing", value: "alan" },
-    ],
-  },
-  {
-    name: "labels",
-    label: "Labels",
-    type: "combobox",
-    multiple: true,
-    order: 4,
-    options: TAG_OPTIONS,
-  },
-  {
-    name: "priority",
-    label: "Priority",
-    type: "number",
-    min: 1,
-    max: 10,
-    order: 5,
-  },
-  {
-    name: "scoreRange",
-    label: "Score Range",
-    type: "number-range",
-    min: 0,
-    max: 100,
-    order: 6,
-  },
-  {
-    name: "publishDate",
-    label: "Publish Date",
-    type: "date",
-    valueFormat: "YYYY-MM-DD",
-    order: 7,
-  },
-  {
-    name: "publishWindow",
-    label: "Publish Window",
-    type: "date-range",
-    valueFormat: "YYYY-MM-DD",
-    span: 2,
-    order: 8,
-  },
-  {
-    name: "scheduledAt",
-    label: "Scheduled Time",
-    type: "datetime",
-    valueFormat: "YYYY-MM-DD HH:mm:ss",
-    order: 9,
-  },
-  {
-    name: "maintenanceWindow",
-    label: "Maintenance",
-    type: "datetime-range",
-    valueFormat: "YYYY-MM-DD HH:mm:ss",
-    span: 2,
-    order: 10,
-  },
-  {
-    name: "urgentOnly",
-    label: "Urgent",
-    type: "switch",
-    checkedLabel: "Urgent only",
-    uncheckedLabel: "All",
-    order: 11,
-  },
-  {
-    name: "customToken",
-    label: "Custom Slug",
-    type: "custom",
-    order: 12,
-    render: ({ id, value, onChange, placeholder, disabled }) => (
-      <Input
-        id={id}
-        value={typeof value === "string" ? value : ""}
-        placeholder={placeholder || "prefix/custom-slug"}
-        disabled={disabled}
-        clearable
-        onChange={(e) => onChange(e.target.value)}
-        onClear={() => onChange("")}
-      />
-    ),
-  },
-];
+function getAllTypesFields(isZh: boolean): SearchFieldConfig<AllTypesValues>[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  return [
+    {
+      name: "title",
+      label: t("Title", "标题"),
+      type: "input",
+      order: 1,
+      tooltip: t("Highest priority via order=1", "通过 order=1 设置最高优先级"),
+    },
+    {
+      name: "category",
+      label: t("Category (Async)", "分类（异步）"),
+      type: "select",
+      order: 2,
+      fieldNames: { label: "name", value: "slug" },
+      options: () =>
+        Promise.resolve([
+          { label: "", value: "", name: t("Product News", "产品动态"), slug: "news" },
+          { label: "", value: "", name: t("Engineering Blog", "工程博客"), slug: "eng" },
+          { label: "", value: "", name: t("Changelog", "更新日志"), slug: "changelog" },
+        ]),
+    },
+    {
+      name: "reviewer",
+      label: t("Reviewer", "审核人"),
+      type: "combobox",
+      order: 3,
+      options: [
+        { label: "Ada Lovelace", value: "ada" },
+        { label: "Grace Hopper", value: "grace" },
+        { label: "Alan Turing", value: "alan" },
+      ],
+    },
+    {
+      name: "labels",
+      label: t("Labels", "标签"),
+      type: "combobox",
+      multiple: true,
+      order: 4,
+      options: getTagOptions(isZh),
+    },
+    {
+      name: "priority",
+      label: t("Priority", "优先级"),
+      type: "number",
+      min: 1,
+      max: 10,
+      order: 5,
+    },
+    {
+      name: "scoreRange",
+      label: t("Score Range", "评分范围"),
+      type: "number-range",
+      min: 0,
+      max: 100,
+      order: 6,
+    },
+    {
+      name: "publishDate",
+      label: t("Publish Date", "发布日期"),
+      type: "date",
+      valueFormat: "YYYY-MM-DD",
+      order: 7,
+    },
+    {
+      name: "publishWindow",
+      label: t("Publish Window", "发布窗口期"),
+      type: "date-range",
+      valueFormat: "YYYY-MM-DD",
+      span: 2,
+      order: 8,
+    },
+    {
+      name: "scheduledAt",
+      label: t("Scheduled Time", "定时发布时间"),
+      type: "datetime",
+      valueFormat: "YYYY-MM-DD HH:mm:ss",
+      order: 9,
+    },
+    {
+      name: "maintenanceWindow",
+      label: t("Maintenance", "维护窗口"),
+      type: "datetime-range",
+      valueFormat: "YYYY-MM-DD HH:mm:ss",
+      span: 2,
+      order: 10,
+    },
+    {
+      name: "urgentOnly",
+      label: t("Urgent", "紧急"),
+      type: "switch",
+      checkedLabel: t("Urgent only", "仅看紧急"),
+      uncheckedLabel: t("All", "全部"),
+      order: 11,
+    },
+    {
+      name: "customToken",
+      label: t("Custom Slug", "自定义标识"),
+      type: "custom",
+      order: 12,
+      render: ({ id, value, onChange, placeholder, disabled }) => (
+        <Input
+          id={id}
+          value={isString(value) ? value : ""}
+          placeholder={placeholder || t("prefix/custom-slug", "前缀/自定义标识")}
+          disabled={disabled}
+          clearable
+          onChange={(e) => onChange(e.target.value)}
+          onClear={() => onChange("")}
+        />
+      ),
+    },
+  ];
+}
 
 export const AllFieldTypes: Story = {
-  render: () => <SearchForm<AllTypesValues> fields={ALL_TYPES_FIELDS} defaultCollapsed={false} />,
+  render: function AllFieldTypesStory() {
+    const { locale, isZh } = useStoryLocale();
+
+    return (
+      <SearchForm<AllTypesValues>
+        key={locale}
+        fields={getAllTypesFields(isZh)}
+        defaultCollapsed={false}
+      />
+    );
+  },
 };
 
 function ComposableDemo() {
+  const { text } = useStoryLocale();
+
   const [values, setValues] = React.useState<{ query: string; owner: string; region: string }>({
     query: "",
     owner: "",
@@ -286,41 +325,42 @@ function ComposableDemo() {
   return (
     <SearchForm
       values={values}
+      // SAFETY: `ComposableDemo` binds all field values matching its controlled `{ query, owner, region }` shape.
       onValuesChange={(next) => setValues(next as typeof values)}
       onSearch={() => undefined}
       onReset={() => setValues({ query: "", owner: "", region: "" })}
     >
       <SearchFormItem
-        label="Search Query"
+        label={text("Search Query", "搜索查询")}
         htmlFor="composable-query"
-        tooltip="Composed directly via JSX children"
+        tooltip={text("Composed directly via JSX children", "直接通过 JSX 子元素组合")}
         active={values.query.trim().length > 0}
       >
         <Input
           id="composable-query"
           clearable
-          placeholder="Search records..."
+          placeholder={text("Search records...", "搜索记录...")}
           value={values.query}
           onChange={(e) => setValues((prev) => ({ ...prev, query: e.target.value }))}
           onClear={() => setValues((prev) => ({ ...prev, query: "" }))}
         />
       </SearchFormItem>
       <SearchFormItem
-        label="Owner"
+        label={text("Owner", "负责人")}
         htmlFor="composable-owner"
         active={values.owner.trim().length > 0}
       >
         <Input
           id="composable-owner"
           clearable
-          placeholder="Owner name"
+          placeholder={text("Owner name", "负责人姓名")}
           value={values.owner}
           onChange={(e) => setValues((prev) => ({ ...prev, owner: e.target.value }))}
           onClear={() => setValues((prev) => ({ ...prev, owner: "" }))}
         />
       </SearchFormItem>
       <SearchFormItem
-        label="Region"
+        label={text("Region", "区域")}
         htmlFor="composable-region"
         active={values.region.trim().length > 0}
       >
@@ -350,80 +390,105 @@ type CmsArticleRow = {
   views: number;
 };
 
-const SAMPLE_ARTICLES: CmsArticleRow[] = [
-  {
-    id: "art-1",
-    title: "Designing Accessible Form Controls",
-    status: "published",
-    author: "Alice Chen",
-    views: 1840,
-  },
-  {
-    id: "art-2",
-    title: "Migrating to Tailwind CSS v4 Tokens",
-    status: "published",
-    author: "Bob Miller",
-    views: 920,
-  },
-  {
-    id: "art-3",
-    title: "Q4 Registry Distribution Roadmap",
-    status: "draft",
-    author: "Alice Chen",
-    views: 110,
-  },
-  {
-    id: "art-4",
-    title: "Legacy Grid Layout Deprecation Guide",
-    status: "archived",
-    author: "Clara Lin",
-    views: 430,
-  },
-];
+function getSampleArticles(isZh: boolean): CmsArticleRow[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
 
-const ARTICLE_COLUMNS: ColumnDef<CmsArticleRow>[] = [
-  {
-    accessorKey: "title",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Title" />,
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => {
-      const status = row.getValue<CmsArticleRow["status"]>("status");
-      const variant =
-        status === "published" ? "default" : status === "draft" ? "secondary" : "outline";
-      return (
-        <Badge variant={variant} className="capitalize">
-          {status}
-        </Badge>
-      );
+  return [
+    {
+      id: "art-1",
+      title: t("Designing Accessible Form Controls", "设计无障碍表单控件"),
+      status: "published",
+      author: "Alice Chen",
+      views: 1840,
     },
-  },
-  {
-    accessorKey: "author",
-    header: "Author",
-  },
-  {
-    accessorKey: "views",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Views" className="justify-end" />
-    ),
-    cell: ({ row }) => (
-      <div className="text-right font-medium">{row.getValue<number>("views")}</div>
-    ),
-  },
-];
+    {
+      id: "art-2",
+      title: t("Migrating to Tailwind CSS v4 Tokens", "迁移到 Tailwind CSS v4 Token"),
+      status: "published",
+      author: "Bob Miller",
+      views: 920,
+    },
+    {
+      id: "art-3",
+      title: t("Q4 Registry Distribution Roadmap", "第四季度注册表分发路线图"),
+      status: "draft",
+      author: "Alice Chen",
+      views: 110,
+    },
+    {
+      id: "art-4",
+      title: t("Legacy Grid Layout Deprecation Guide", "旧版网格布局弃用指南"),
+      status: "archived",
+      author: "Clara Lin",
+      views: 430,
+    },
+  ];
+}
+
+function getArticleColumns(isZh: boolean): ColumnDef<CmsArticleRow>[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  const statusLabels: Record<CmsArticleRow["status"], string> = {
+    published: t("published", "已发布"),
+    draft: t("draft", "草稿"),
+    archived: t("archived", "已归档"),
+  };
+
+  return [
+    {
+      accessorKey: "title",
+      header: ({ column }) => <DataTableColumnHeader column={column} title={t("Title", "标题")} />,
+    },
+    {
+      accessorKey: "status",
+      header: t("Status", "状态"),
+      cell: ({ row }) => {
+        const status = row.getValue<CmsArticleRow["status"]>("status");
+
+        const variant =
+          status === "published" ? "default" : status === "draft" ? "secondary" : "outline";
+
+        return (
+          <Badge variant={variant} className="capitalize">
+            {statusLabels[status]}
+          </Badge>
+        );
+      },
+    },
+    {
+      accessorKey: "author",
+      header: t("Author", "作者"),
+    },
+    {
+      accessorKey: "views",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={t("Views", "浏览量")}
+          className="justify-end"
+        />
+      ),
+      cell: ({ row }) => (
+        <div className="text-right font-medium">{row.getValue<number>("views")}</div>
+      ),
+    },
+  ];
+}
 
 function WithDataTableDemo() {
+  const { locale, isZh, text } = useStoryLocale();
+
   const [filters, setFilters] = React.useState<{
     keyword?: string;
     status?: string;
     author?: string;
   }>({});
 
+  const articles = React.useMemo(() => getSampleArticles(isZh), [isZh]);
+  const columns = React.useMemo(() => getArticleColumns(isZh), [isZh]);
+
   const filteredData = React.useMemo(() => {
-    return SAMPLE_ARTICLES.filter((row) => {
+    return articles.filter((row) => {
       if (
         filters.keyword &&
         !row.title.toLowerCase().includes(filters.keyword.toLowerCase()) &&
@@ -431,37 +496,46 @@ function WithDataTableDemo() {
       ) {
         return false;
       }
+
       if (filters.status && row.status !== filters.status) {
         return false;
       }
+
       if (filters.author && !row.author.toLowerCase().includes(filters.author.toLowerCase())) {
         return false;
       }
+
       return true;
     });
-  }, [filters]);
+  }, [articles, filters]);
 
   return (
     <div className="space-y-4">
       <SearchForm
+        key={locale}
         fields={[
-          { name: "keyword", label: "Keyword", type: "input", placeholder: "Title or author..." },
+          {
+            name: "keyword",
+            label: text("Keyword", "关键词"),
+            type: "input",
+            placeholder: text("Title or author...", "标题或作者..."),
+          },
           {
             name: "status",
-            label: "Status",
+            label: text("Status", "状态"),
             type: "select",
             options: [
-              { label: "Published", value: "published" },
-              { label: "Draft", value: "draft" },
-              { label: "Archived", value: "archived" },
+              { label: text("Published", "已发布"), value: "published" },
+              { label: text("Draft", "草稿"), value: "draft" },
+              { label: text("Archived", "已归档"), value: "archived" },
             ],
           },
-          { name: "author", label: "Author", type: "input" },
+          { name: "author", label: text("Author", "作者"), type: "input" },
         ]}
         onSearch={(next) => setFilters(next)}
         onReset={(next) => setFilters(next)}
       />
-      <DataTable columns={ARTICLE_COLUMNS} data={filteredData} initialPageSize={5} />
+      <DataTable columns={columns} data={filteredData} initialPageSize={5} />
     </div>
   );
 }
@@ -478,39 +552,58 @@ type InteractiveValues = {
   minViews?: number;
 };
 
-const INTERACTIVE_FIELDS: SearchFieldConfig<InteractiveValues>[] = [
-  { name: "keyword", label: "Keyword", type: "input", placeholder: "Search keyword" },
-  {
-    name: "status",
-    label: "Status",
-    type: "select",
-    defaultValue: "published",
-    options: STATUS_OPTIONS,
-  },
-  {
-    name: "category",
-    label: "Category",
-    type: "select",
-    options: [
-      { label: "News", value: "news" },
-      { label: "Guides", value: "guides" },
-    ],
-  },
-  { name: "author", label: "Author", type: "input", placeholder: "Author name" },
-  { name: "minViews", label: "Min Views", type: "number", placeholder: "0" },
-];
+function getInteractiveFields(isZh: boolean): SearchFieldConfig<InteractiveValues>[] {
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  return [
+    {
+      name: "keyword",
+      label: t("Keyword", "关键词"),
+      type: "input",
+      placeholder: t("Search keyword", "输入关键词搜索"),
+    },
+    {
+      name: "status",
+      label: t("Status", "状态"),
+      type: "select",
+      defaultValue: "published",
+      options: getStatusOptions(isZh),
+    },
+    {
+      name: "category",
+      label: t("Category", "分类"),
+      type: "select",
+      options: [
+        { label: t("News", "新闻"), value: "news" },
+        { label: t("Guides", "指南"), value: "guides" },
+      ],
+    },
+    {
+      name: "author",
+      label: t("Author", "作者"),
+      type: "input",
+      placeholder: t("Author name", "作者姓名"),
+    },
+    { name: "minViews", label: t("Min Views", "最小浏览量"), type: "number", placeholder: "0" },
+  ];
+}
 
 const interactiveSearchSpy = fn();
 const interactiveResetSpy = fn();
 
 export const Interactive: Story = {
-  render: () => (
-    <SearchForm<InteractiveValues>
-      fields={INTERACTIVE_FIELDS}
-      onSearch={interactiveSearchSpy}
-      onReset={interactiveResetSpy}
-    />
-  ),
+  render: function InteractiveStory() {
+    const { locale, isZh } = useStoryLocale();
+
+    return (
+      <SearchForm<InteractiveValues>
+        key={locale}
+        fields={getInteractiveFields(isZh)}
+        onSearch={interactiveSearchSpy}
+        onReset={interactiveResetSpy}
+      />
+    );
+  },
   play: async ({ canvasElement }) => {
     interactiveSearchSpy.mockClear();
     interactiveResetSpy.mockClear();
@@ -530,6 +623,7 @@ export const Interactive: Story = {
     await expect(Math.abs(searchRect.top - expandRect.top)).toBeLessThanOrEqual(2);
 
     const minViewsHidden = canvas.queryByLabelText("Min Views");
+
     if (minViewsHidden) {
       await expect(minViewsHidden).not.toBeVisible();
     }

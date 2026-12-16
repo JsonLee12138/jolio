@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/Textarea",
@@ -19,57 +20,97 @@ const meta = {
 } satisfies Meta<typeof Textarea>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: (args) => (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="textarea-notes">Workspace notes</Label>
-      <Textarea id="textarea-notes" {...args} />
-    </div>
-  ),
+  render: function DefaultTextarea(args) {
+    const { text } = useStoryLocale();
+
+    const placeholder =
+      args.placeholder === "Write release notes..."
+        ? text("Write release notes...", "编写发布说明...")
+        : args.placeholder;
+
+    return (
+      <div className="grid w-full max-w-sm gap-2">
+        <Label htmlFor="textarea-notes">
+          <StoryText en="Workspace notes" zh="工作区备注" />
+        </Label>
+        <Textarea id="textarea-notes" {...args} placeholder={placeholder} />
+      </div>
+    );
+  },
 };
 
 export const Disabled: Story = {
-  render: () => (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="textarea-disabled">Archived summary</Label>
-      <Textarea
-        id="textarea-disabled"
-        disabled
-        defaultValue="This release summary is locked and read-only."
-      />
-    </div>
-  ),
+  render: function DisabledTextarea() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="grid w-full max-w-sm gap-2">
+        <Label htmlFor="textarea-disabled">
+          <StoryText en="Archived summary" zh="已归档摘要" />
+        </Label>
+        <Textarea
+          id="textarea-disabled"
+          disabled
+          defaultValue={text(
+            "This release summary is locked and read-only.",
+            "此发布摘要已锁定，仅支持只读。",
+          )}
+        />
+      </div>
+    );
+  },
 };
 
 export const Invalid: Story = {
-  render: () => (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="textarea-invalid">Rejection reason</Label>
-      <Textarea
-        id="textarea-invalid"
-        aria-invalid={true}
-        aria-describedby="textarea-invalid-hint"
-        placeholder="Explain why this change needs revisions..."
-      />
-      <p id="textarea-invalid-hint" className="text-xs text-destructive">
-        Please enter at least 10 characters.
-      </p>
-    </div>
-  ),
+  render: function InvalidTextarea() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="grid w-full max-w-sm gap-2">
+        <Label htmlFor="textarea-invalid">
+          <StoryText en="Rejection reason" zh="驳回原因" />
+        </Label>
+        <Textarea
+          id="textarea-invalid"
+          aria-invalid={true}
+          aria-describedby="textarea-invalid-hint"
+          placeholder={text(
+            "Explain why this change needs revisions...",
+            "请说明此变更需要修改的原因...",
+          )}
+        />
+        <p id="textarea-invalid-hint" className="text-xs text-destructive">
+          <StoryText en="Please enter at least 10 characters." zh="请至少输入 10 个字符。" />
+        </p>
+      </div>
+    );
+  },
 };
 
 export const Interactive: Story = {
   args: {
     onChange: fn(),
   },
-  render: (args) => (
-    <div className="grid w-full max-w-sm gap-2">
-      <Label htmlFor="textarea-interactive">Feedback</Label>
-      <Textarea id="textarea-interactive" placeholder="Share feedback..." {...args} />
-    </div>
-  ),
+  render: function InteractiveTextarea(args) {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="grid w-full max-w-sm gap-2">
+        <Label htmlFor="textarea-interactive">
+          <StoryText en="Feedback" zh="意见反馈" />
+        </Label>
+        <Textarea
+          id="textarea-interactive"
+          placeholder={text("Share feedback...", "分享您的反馈...")}
+          {...args}
+        />
+      </div>
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const textarea = canvas.getByLabelText("Feedback");

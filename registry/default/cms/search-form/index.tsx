@@ -12,18 +12,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn, isNumber, isString } from "@/lib/utils";
 import { SchemaFieldControl } from "./controls";
 import type {
   SearchFormActionsProps,
   SearchFormActionsRenderContext,
   SearchFormBreakPoint,
+  SearchFormFieldValue,
   SearchFormItemProps,
   SearchFormLabelLayout,
   SearchFormProps,
@@ -71,9 +67,11 @@ const SearchFormItemIndexContext = React.createContext<number>(-1);
 
 function useSearchFormContext(): SearchFormContextValue {
   const ctx = React.useContext(SearchFormContext);
+
   if (!ctx) {
     throw new Error("SearchFormItem and SearchFormActions must be rendered inside SearchForm.");
   }
+
   return ctx;
 }
 
@@ -122,7 +120,7 @@ const SearchFormItem = React.memo(function SearchFormItem({
   const labelWidthStyle: React.CSSProperties | undefined =
     ctx.labelLayout === "inline" && ctx.labelWidth !== undefined
       ? {
-          width: typeof ctx.labelWidth === "number" ? `${ctx.labelWidth}px` : ctx.labelWidth,
+          width: isNumber(ctx.labelWidth) ? `${ctx.labelWidth}px` : ctx.labelWidth,
         }
       : undefined;
 
@@ -164,7 +162,7 @@ const SearchFormItem = React.memo(function SearchFormItem({
                 render={
                   <button
                     type="button"
-                    aria-label={typeof label === "string" ? `Info for ${label}` : "Field info"}
+                    aria-label={isString(label) ? `Info for ${label}` : "Field info"}
                     className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   />
                 }
@@ -220,53 +218,52 @@ function SearchFormActions({
       )}
       {...props}
     >
-      {children ??
-        ctx.renderActions?.(actionContext) ?? (
-          <>
-            <Button type="submit" disabled={ctx.disabled || ctx.loading} className="shrink-0">
-              {ctx.loading ? (
-                <Spinner aria-hidden="true" role={undefined} className="size-3.5" />
-              ) : (
-                <SearchIcon data-icon="inline-start" aria-hidden="true" />
-              )}
-              <span>{ctx.searchLabel}</span>
+      {children ?? ctx.renderActions?.(actionContext) ?? (
+        <>
+          <Button type="submit" disabled={ctx.disabled || ctx.loading} className="shrink-0">
+            {ctx.loading ? (
+              <Spinner aria-hidden="true" role={undefined} className="size-3.5" />
+            ) : (
+              <SearchIcon data-icon="inline-start" aria-hidden="true" />
+            )}
+            <span>{ctx.searchLabel}</span>
+          </Button>
+          {ctx.showReset && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={ctx.disabled || ctx.loading}
+              onClick={ctx.onResetForm}
+              className="shrink-0"
+            >
+              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+              <span>{ctx.resetLabel}</span>
             </Button>
-            {ctx.showReset && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={ctx.disabled || ctx.loading}
-                onClick={ctx.onResetForm}
-                className="shrink-0"
-              >
-                <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
-                <span>{ctx.resetLabel}</span>
-              </Button>
-            )}
-            {ctx.showCollapse && (
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={!ctx.collapsed}
-                disabled={ctx.disabled}
-                onClick={ctx.toggleCollapsed}
-                className="shrink-0 px-2 text-primary hover:text-primary"
-              >
-                <span>{ctx.collapsed ? ctx.expandLabel : ctx.collapseLabel}</span>
-                {ctx.collapsed && ctx.hiddenActiveCount > 0 && (
-                  <Badge variant="secondary" className="h-4 px-1.5 text-[11px] leading-none">
-                    +{ctx.hiddenActiveCount}
-                  </Badge>
-                )}
-                {ctx.collapsed ? (
-                  <ChevronDownIcon data-icon="inline-end" aria-hidden="true" />
-                ) : (
-                  <ChevronUpIcon data-icon="inline-end" aria-hidden="true" />
-                )}
-              </Button>
-            )}
-          </>
-        )}
+          )}
+          {ctx.showCollapse && (
+            <Button
+              type="button"
+              variant="plain"
+              aria-expanded={!ctx.collapsed}
+              disabled={ctx.disabled}
+              onClick={ctx.toggleCollapsed}
+              className="shrink-0 px-2 text-primary hover:text-primary"
+            >
+              <span>{ctx.collapsed ? ctx.expandLabel : ctx.collapseLabel}</span>
+              {ctx.collapsed && ctx.hiddenActiveCount > 0 && (
+                <Badge variant="secondary" className="h-4 px-1.5 text-[11px] leading-none">
+                  +{ctx.hiddenActiveCount}
+                </Badge>
+              )}
+              {ctx.collapsed ? (
+                <ChevronDownIcon data-icon="inline-end" aria-hidden="true" />
+              ) : (
+                <ChevronUpIcon data-icon="inline-end" aria-hidden="true" />
+              )}
+            </Button>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -308,6 +305,7 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
 }: SearchFormProps<TValues>): React.JSX.Element {
   const formRef = React.useRef<HTMLFormElement | null>(null);
   const instanceId = React.useId();
+
   const [layoutMeasure, setLayoutMeasure] = React.useState<{
     breakPoint: SearchFormBreakPoint;
     containerWidth: number;
@@ -315,6 +313,7 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
 
   React.useLayoutEffect(() => {
     const el = formRef.current;
+
     if (!el) return;
 
     let rafId = 0;
@@ -331,6 +330,7 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
         ) {
           return prev;
         }
+
         return { breakPoint: nextBp, containerWidth: roundedWidth };
       });
     };
@@ -345,17 +345,20 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
+
       rafId = requestAnimationFrame(() => {
         rafId = 0;
         commitWidth(el.clientWidth);
       });
     });
+
     observer.observe(el);
 
     return () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
+
       observer.disconnect();
     };
   }, []);
@@ -369,7 +372,9 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
       .sort((a, b) => {
         const orderA = a.field.order ?? Number.MAX_SAFE_INTEGER;
         const orderB = b.field.order ?? Number.MAX_SAFE_INTEGER;
+
         if (orderA !== orderB) return orderA - orderB;
+
         return a.originalIndex - b.originalIndex;
       })
       .map(({ field }) => field);
@@ -381,9 +386,11 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
   );
 
   const isControlled = valuesProp !== undefined;
+
   const [uncontrolledValues, setUncontrolledValues] = React.useState<Partial<TValues>>(
     () => initialValues,
   );
+
   const currentValues = isControlled ? valuesProp : uncontrolledValues;
   const latestValuesRef = React.useRef<Partial<TValues>>(currentValues);
   React.useLayoutEffect(() => {
@@ -401,22 +408,28 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
 
   const toggleCollapsed = React.useCallback(() => {
     const next = !collapsed;
+
     if (!next) {
       setHasExpandedOnce(true);
     }
+
     if (!isCollapsedControlled) {
       setUncontrolledCollapsed(next);
     }
+
     onCollapsedChange?.(next);
   }, [collapsed, isCollapsedControlled, onCollapsedChange]);
 
   const setFieldValue = React.useCallback(
-    <K extends keyof TValues & string>(name: K, value: unknown) => {
+    <K extends keyof TValues & string>(name: K, value: SearchFormFieldValue) => {
+      // SAFETY: Dynamic field key update preserves existing `Partial<TValues>` entries.
       const next = { ...latestValuesRef.current, [name]: value } as Partial<TValues>;
       latestValuesRef.current = next;
+
       if (!isControlled) {
         setUncontrolledValues(next);
       }
+
       onValuesChange?.(next);
     },
     [isControlled, onValuesChange],
@@ -424,6 +437,7 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     if (disabled || loading) return;
     const cleaned = cleanSearchValues(latestValuesRef.current, orderedFields, { omitEmpty, trim });
     onSearch?.(cleaned);
@@ -432,9 +446,11 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
   const handleReset = React.useCallback(() => {
     if (disabled || loading) return;
     latestValuesRef.current = initialValues;
+
     if (!isControlled) {
       setUncontrolledValues(initialValues);
     }
+
     onValuesChange?.(initialValues);
     const cleaned = cleanSearchValues(initialValues, orderedFields, { omitEmpty, trim });
     onReset?.(cleaned);
@@ -459,15 +475,21 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
 
     for (const child of childArray) {
       if (!React.isValidElement(child)) continue;
+
       if (child.type === SearchFormActions) {
         explicitActions = true;
+        // SAFETY: `child.type === SearchFormActions` guarantees `child.props` matches `SearchFormActionsProps`.
         const actionProps = child.props as SearchFormActionsProps;
-        if (typeof actionProps.span === "number") {
+
+        if (isNumber(actionProps.span)) {
           resolvedActionsSpan = actionProps.span;
         }
+
         continue;
       }
+
       if (child.type === SearchFormItem) {
+        // SAFETY: `child.type === SearchFormItem` guarantees `child.props` matches `SearchFormItemProps`.
         const itemProps = child.props as SearchFormItemProps;
         specs.push({
           span: itemProps.span,
@@ -594,9 +616,12 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
       assignedIndex: number | null;
       child: React.ReactNode;
     }> = [];
+
     let cursor = orderedFields.length;
+
     for (let rawIdx = 0; rawIdx < childArray.length; rawIdx += 1) {
       const child = childArray[rawIdx];
+
       if (React.isValidElement(child) && child.type === SearchFormItem) {
         entries.push({
           key: child.key ?? `composable-${rawIdx}`,
@@ -612,6 +637,7 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
         });
       }
     }
+
     return entries;
   }, [childArray, orderedFields.length]);
 
@@ -640,8 +666,10 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
               const fieldId = `${instanceId}-${field.name}`;
               const labelId = `${fieldId}-label`;
               const htmlFor = field.type === "select" ? undefined : fieldId;
+
               const isCollapsedItem =
                 effectiveCollapsed && cutoffIndex !== -1 && index >= cutoffIndex;
+
               const shouldMountControl = !isCollapsedItem || hasExpandedOnce;
 
               if (!shouldMountControl) {
@@ -689,9 +717,8 @@ function SearchForm<TValues extends SearchFormValues = SearchFormValues>({
               ),
             )}
 
-            {!hasExplicitActionsChild && (orderedFields.length > 0 || composableSpecs.length > 0) && (
-              <SearchFormActions />
-            )}
+            {!hasExplicitActionsChild &&
+              (orderedFields.length > 0 || composableSpecs.length > 0) && <SearchFormActions />}
           </div>
         </form>
       </SearchFormContext.Provider>

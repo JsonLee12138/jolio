@@ -42,24 +42,18 @@ export function RowActionBar<TContext = unknown>({
   renderOverflowItem,
   className,
 }: RowActionBarProps<TContext>): React.JSX.Element {
-  const {
-    rootRef,
-    measureRef,
-    sortedItems,
-    visibleItems,
-    overflowItems,
-    showOverflow,
-  } = useRowActionBar({
-    items,
-    overflowStrategy,
-    showCount,
-    minVisible,
-    pinnedKeys,
-    overflowKeys,
-    measureTarget,
-    minContainerWidth,
-    moreIcon,
-  });
+  const { rootRef, measureRef, sortedItems, visibleItems, overflowItems, showOverflow } =
+    useRowActionBar({
+      items,
+      overflowStrategy,
+      showCount,
+      minVisible,
+      pinnedKeys,
+      overflowKeys,
+      measureTarget,
+      minContainerWidth,
+      moreIcon,
+    });
 
   const handleActionClick = (
     event: React.MouseEvent<HTMLElement>,
@@ -68,6 +62,7 @@ export function RowActionBar<TContext = unknown>({
     if (item.stopPropagation !== false) {
       event.stopPropagation();
     }
+
     item.onClick?.(context);
   };
 
@@ -131,6 +126,7 @@ export function RowActionBar<TContext = unknown>({
                       if (item.stopPropagation !== false) {
                         event.stopPropagation();
                       }
+
                       item.onClick?.(context);
                     }}
                   >

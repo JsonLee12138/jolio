@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isFunction, isString } from "@/lib/utils";
 import type {
   RowActionItem,
   RowActionMeasureTarget,
@@ -21,15 +22,24 @@ type ActionItemInternal<TContext> = RowActionItem<TContext> & { __index: number 
 function areWidthsEqual(next: Record<string, number>, prev: Record<string, number>): boolean {
   const nextKeys = Object.keys(next);
   const prevKeys = Object.keys(prev);
+
   if (nextKeys.length !== prevKeys.length) {
     return false;
   }
+
   for (const key of nextKeys) {
     if (next[key] !== prev[key]) {
       return false;
     }
   }
+
   return true;
+}
+
+function isElementRef(
+  target: RowActionMeasureTarget | undefined,
+): target is React.RefObject<HTMLElement | null> {
+  return typeof target === "object" && target !== null && "current" in target;
 }
 
 function resolveMeasureTarget(
@@ -37,15 +47,19 @@ function resolveMeasureTarget(
   root: HTMLDivElement | null,
 ): HTMLElement | null {
   if (!root) return null;
-  if (typeof measureTarget === "function") {
+
+  if (isFunction(measureTarget)) {
     return measureTarget() ?? root;
   }
-  if (measureTarget && typeof measureTarget === "object" && "current" in measureTarget) {
+
+  if (isElementRef(measureTarget)) {
     return measureTarget.current ?? root;
   }
+
   if (measureTarget === "self" || !measureTarget) {
     return root;
   }
+
   return measureTarget;
 }
 
@@ -57,8 +71,10 @@ function useMeasureTargetWidth(
 
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
+
     if (!root) return;
     const target = resolveMeasureTarget(measureTarget, root);
+
     if (!target) return;
 
     let rafId = 0;
@@ -78,17 +94,20 @@ function useMeasureTargetWidth(
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
+
       rafId = requestAnimationFrame(() => {
         rafId = 0;
         commitWidth();
       });
     });
+
     observer.observe(target);
 
     return () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
+
       observer.disconnect();
     };
   }, [measureTarget, rootRef]);
@@ -123,8 +142,8 @@ export function useRowActionBar<TContext = unknown>(
     rootRef,
     overflowStrategy === "width" ? measureTarget : undefined,
   );
-  const effectiveWidth =
-    measuredWidth !== null ? Math.max(measuredWidth, minContainerWidth) : null;
+
+  const effectiveWidth = measuredWidth !== null ? Math.max(measuredWidth, minContainerWidth) : null;
 
   const [itemWidths, setItemWidths] = React.useState<Record<string, number>>({});
   const [triggerWidth, setTriggerWidth] = React.useState<number>(0);
@@ -132,7 +151,7 @@ export function useRowActionBar<TContext = unknown>(
   const measureKey = React.useMemo(
     () =>
       items
-        .map((item) => (typeof item.label === "string" ? `${item.key}:${item.label}` : item.key))
+        .map((item) => (isString(item.label) ? `${item.key}:${item.label}` : item.key))
         .join("|"),
     [items],
   );
@@ -140,12 +159,14 @@ export function useRowActionBar<TContext = unknown>(
   useIsomorphicLayoutEffect(() => {
     if (overflowStrategy !== "width") return;
     const measureEl = measureRef.current;
+
     if (!measureEl) return;
 
     const nextWidths: Record<string, number> = {};
     const nodes = measureEl.querySelectorAll<HTMLElement>("[data-action-key]");
     nodes.forEach((node) => {
       const key = node.dataset.actionKey;
+
       if (!key) return;
       nextWidths[key] = Math.ceil(node.getBoundingClientRect().width);
     });
@@ -163,7 +184,9 @@ export function useRowActionBar<TContext = unknown>(
       .filter((item) => item.show !== false)
       .sort((a, b) => {
         const weightDiff = (b.weight ?? 0) - (a.weight ?? 0);
+
         if (weightDiff !== 0) return weightDiff;
+
         return a.__index - b.__index;
       });
   }, [items]);
@@ -177,10 +200,7 @@ export function useRowActionBar<TContext = unknown>(
   );
 
   const canUseWidth =
-    overflowStrategy === "width" &&
-    effectiveWidth !== null &&
-    hasAllWidths &&
-    triggerWidth > 0;
+    overflowStrategy === "width" && effectiveWidth !== null && hasAllWidths && triggerWidth > 0;
 
   const { visibleItems, overflowItems, showOverflow } = React.useMemo(() => {
     if (sortedItems.length === 0) {
@@ -191,38 +211,50 @@ export function useRowActionBar<TContext = unknown>(
     const safeMinVisible = Math.max(minVisible, 0);
 
     const pinnedItems = sortedItems.filter((item) => pinnedKeySet.has(item.key));
+
     const normalItems = sortedItems.filter(
       (item) => !pinnedKeySet.has(item.key) && !overflowKeySet.has(item.key),
     );
+
     const hasForcedOverflow = sortedItems.some(
       (item) => !pinnedKeySet.has(item.key) && overflowKeySet.has(item.key),
     );
 
     if (!canUseWidth) {
       const visibleKeys = new Set<string>();
+
       for (const item of pinnedItems) {
         visibleKeys.add(item.key);
       }
 
       let normalIdx = 0;
-      while (normalIdx < normalItems.length && visibleKeys.size < pinnedItems.length + safeShowCount) {
+
+      while (
+        normalIdx < normalItems.length &&
+        visibleKeys.size < pinnedItems.length + safeShowCount
+      ) {
         const candidate = normalItems[normalIdx];
+
         if (candidate) {
           visibleKeys.add(candidate.key);
         }
+
         normalIdx += 1;
       }
 
       while (normalIdx < normalItems.length && visibleKeys.size < safeMinVisible) {
         const candidate = normalItems[normalIdx];
+
         if (candidate) {
           visibleKeys.add(candidate.key);
         }
+
         normalIdx += 1;
       }
 
       const visibleOrdered = sortedItems.filter((item) => visibleKeys.has(item.key));
       const overflowOrdered = sortedItems.filter((item) => !visibleKeys.has(item.key));
+
       return {
         visibleItems: visibleOrdered,
         overflowItems: overflowOrdered,
@@ -232,6 +264,7 @@ export function useRowActionBar<TContext = unknown>(
 
     const getWidth = (item: ActionItemInternal<TContext>) => itemWidths[item.key] ?? 0;
     const totalCount = pinnedItems.length + normalItems.length;
+
     const totalWidthNoTrigger =
       pinnedItems.reduce((sum, item) => sum + getWidth(item), 0) +
       normalItems.reduce((sum, item) => sum + getWidth(item), 0) +
@@ -253,15 +286,17 @@ export function useRowActionBar<TContext = unknown>(
       const itemWidth = getWidth(item);
       const nextUsedWidth = visibleCount === 0 ? itemWidth : usedWidth + DEFAULT_GAP_PX + itemWidth;
       const nextCount = visibleCount + 1;
-      const totalWithTrigger =
-        nextUsedWidth + triggerWidth + (nextCount > 0 ? DEFAULT_GAP_PX : 0);
+
+      const totalWithTrigger = nextUsedWidth + triggerWidth + (nextCount > 0 ? DEFAULT_GAP_PX : 0);
 
       if (force || totalWithTrigger <= effectiveWidth) {
         visibleKeys.add(item.key);
         usedWidth = nextUsedWidth;
         visibleCount = nextCount;
+
         return true;
       }
+
       return false;
     };
 
@@ -270,6 +305,7 @@ export function useRowActionBar<TContext = unknown>(
     }
 
     const overflowCandidates: Array<ActionItemInternal<TContext>> = [];
+
     for (const item of normalItems) {
       if (!canAddItem(item)) {
         overflowCandidates.push(item);

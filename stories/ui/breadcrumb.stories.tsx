@@ -9,6 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Breadcrumb",
@@ -22,6 +23,7 @@ const meta = {
 } satisfies Meta<typeof Breadcrumb>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -29,15 +31,21 @@ export const Default: Story = {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+          <BreadcrumbLink href="#home">
+            <StoryText en="Home" zh="首页" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#components">Components</BreadcrumbLink>
+          <BreadcrumbLink href="#components">
+            <StoryText en="Components" zh="组件" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+          <BreadcrumbPage>
+            <StoryText en="Breadcrumb" zh="面包屑" />
+          </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -49,7 +57,9 @@ export const WithEllipsis: Story = {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+          <BreadcrumbLink href="#home">
+            <StoryText en="Home" zh="首页" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -57,11 +67,15 @@ export const WithEllipsis: Story = {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#components">Components</BreadcrumbLink>
+          <BreadcrumbLink href="#components">
+            <StoryText en="Components" zh="组件" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Navigation</BreadcrumbPage>
+          <BreadcrumbPage>
+            <StoryText en="Navigation" zh="导航" />
+          </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -73,19 +87,25 @@ export const CustomSeparator: Story = {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#docs">Docs</BreadcrumbLink>
+          <BreadcrumbLink href="#docs">
+            <StoryText en="Docs" zh="文档" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>
           <Slash />
         </BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#registry">Registry</BreadcrumbLink>
+          <BreadcrumbLink href="#registry">
+            <StoryText en="Registry" zh="注册表" />
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>
           <Slash />
         </BreadcrumbSeparator>
         <BreadcrumbItem>
-          <BreadcrumbPage>UI</BreadcrumbPage>
+          <BreadcrumbPage>
+            <StoryText en="UI" zh="UI 组件" />
+          </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

@@ -20,6 +20,7 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@/components/ai/attachment";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const previewImageSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='10' fill='%231a6cc4'/%3E%3Ccircle cx='28' cy='28' r='8' fill='%23ffffff'/%3E%3Cpath d='M12 62l18-20 12 12 10-12 16 20H12z' fill='%23ffffff'/%3E%3C/svg%3E";
@@ -55,10 +56,13 @@ const meta = {
 } satisfies Meta<typeof Attachment>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  render: (args) => (
+function DefaultAttachmentDemo(args: React.ComponentProps<typeof Attachment>) {
+  const { text } = useStoryLocale();
+
+  return (
     <Attachment {...args} className="max-w-xs">
       <AttachmentMedia variant="icon">
         <FileTextIcon />
@@ -70,16 +74,24 @@ export const Default: Story = {
         </AttachmentDescription>
       </AttachmentContent>
       <AttachmentActions>
-        <AttachmentAction aria-label="Remove architecture-spec.md">
+        <AttachmentAction
+          aria-label={text("Remove architecture-spec.md", "移除 architecture-spec.md")}
+        >
           <XIcon />
         </AttachmentAction>
       </AttachmentActions>
     </Attachment>
-  ),
+  );
+}
+
+export const Default: Story = {
+  render: (args) => <DefaultAttachmentDemo {...args} />,
 };
 
-export const States: Story = {
-  render: () => (
+function AttachmentStatesDemo() {
+  const { text } = useStoryLocale();
+
+  return (
     <div className="flex flex-wrap gap-3">
       <Attachment state="idle" className="w-56">
         <AttachmentMedia variant="icon">
@@ -87,7 +99,9 @@ export const States: Story = {
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>draft-notes.txt</AttachmentTitle>
-          <AttachmentDescription>Queued</AttachmentDescription>
+          <AttachmentDescription>
+            <StoryText en="Queued" zh="排队中" />
+          </AttachmentDescription>
         </AttachmentContent>
       </Attachment>
 
@@ -97,7 +111,9 @@ export const States: Story = {
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>bundle-report.json</AttachmentTitle>
-          <AttachmentDescription>Uploading 64%</AttachmentDescription>
+          <AttachmentDescription>
+            <StoryText en="Uploading 64%" zh="上传中 64%" />
+          </AttachmentDescription>
         </AttachmentContent>
       </Attachment>
 
@@ -107,7 +123,9 @@ export const States: Story = {
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>screenshot.svg</AttachmentTitle>
-          <AttachmentDescription>Indexing</AttachmentDescription>
+          <AttachmentDescription>
+            <StoryText en="Indexing" zh="索引中" />
+          </AttachmentDescription>
         </AttachmentContent>
       </Attachment>
 
@@ -118,32 +136,40 @@ export const States: Story = {
         <AttachmentContent>
           <AttachmentTitle>oversized.zip</AttachmentTitle>
           <AttachmentDescription className="group-data-[state=error]/attachment:text-destructive">
-            Exceeds 25 MB limit
+            <StoryText en="Exceeds 25 MB limit" zh="超出 25 MB 限制" />
           </AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="Retry oversized.zip upload">
+          <AttachmentAction
+            aria-label={text("Retry oversized.zip upload", "重试上传 oversized.zip")}
+          >
             <RotateCwIcon />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
     </div>
-  ),
+  );
+}
+
+export const States: Story = {
+  render: () => <AttachmentStatesDemo />,
 };
 
-export const GroupAndVertical: Story = {
-  render: () => (
+function AttachmentGroupVerticalDemo() {
+  const { text } = useStoryLocale();
+
+  return (
     <AttachmentGroup className="max-w-lg">
       <Attachment orientation="vertical">
         <AttachmentMedia variant="image">
-          <img src={previewImageSvg} alt="UI snapshot preview" />
+          <img src={previewImageSvg} alt={text("UI snapshot preview", "UI 快照预览")} />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>snapshot.svg</AttachmentTitle>
           <AttachmentDescription>12 KB</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="Delete snapshot.svg">
+          <AttachmentAction aria-label={text("Delete snapshot.svg", "删除 snapshot.svg")}>
             <Trash2Icon />
           </AttachmentAction>
         </AttachmentActions>
@@ -158,7 +184,7 @@ export const GroupAndVertical: Story = {
           <AttachmentDescription>4.8 KB</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="Delete tokens.json">
+          <AttachmentAction aria-label={text("Delete tokens.json", "删除 tokens.json")}>
             <Trash2Icon />
           </AttachmentAction>
         </AttachmentActions>
@@ -174,17 +200,22 @@ export const GroupAndVertical: Story = {
         </AttachmentContent>
       </Attachment>
     </AttachmentGroup>
-  ),
+  );
+}
+
+export const GroupAndVertical: Story = {
+  render: () => <AttachmentGroupVerticalDemo />,
 };
 
 function InteractiveAttachmentDemo() {
+  const { text } = useStoryLocale();
   const [previewCount, setPreviewCount] = React.useState(0);
   const [removed, setRemoved] = React.useState(false);
 
   if (removed) {
     return (
       <p data-testid="attachment-removed" className="text-sm text-muted-foreground">
-        Attachment removed
+        <StoryText en="Attachment removed" zh="附件已移除" />
       </p>
     );
   }
@@ -193,24 +224,27 @@ function InteractiveAttachmentDemo() {
     <div className="flex flex-col items-start gap-2">
       <Attachment className="w-64">
         <AttachmentTrigger
-          aria-label="Preview design-tokens.pdf"
+          aria-label={text("Preview design-tokens.pdf", "预览 design-tokens.pdf")}
           onClick={() => setPreviewCount((count) => count + 1)}
         />
         <AttachmentMedia variant="image">
-          <img src={previewImageSvg} alt="Design tokens cover" />
+          <img src={previewImageSvg} alt={text("Design tokens cover", "设计令牌封面")} />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>design-tokens.pdf</AttachmentTitle>
           <AttachmentDescription>420 KB</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="Remove design-tokens.pdf" onClick={() => setRemoved(true)}>
+          <AttachmentAction
+            aria-label={text("Remove design-tokens.pdf", "移除 design-tokens.pdf")}
+            onClick={() => setRemoved(true)}
+          >
             <XIcon />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <p data-testid="preview-count" className="text-xs text-muted-foreground" aria-live="polite">
-        Previews opened: {previewCount}
+        {text(`Previews opened: ${previewCount}`, `已打开预览：${previewCount}`)}
       </p>
     </div>
   );

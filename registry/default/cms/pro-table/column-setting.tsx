@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, isString } from "@/lib/utils";
 import type { ProTableLabels } from "./types";
 
 export interface ProTableColumnSettingProps<TData> {
@@ -33,17 +33,23 @@ export interface ProTableColumnSettingProps<TData> {
 
 function getConfigurableTitle<TData>(column: Column<TData, unknown>): string {
   const metaTitle = column.columnDef.meta?.title;
+
   if (metaTitle) return metaTitle;
-  if (typeof column.columnDef.header === "string" && column.columnDef.header.trim().length > 0) {
+
+  if (isString(column.columnDef.header) && column.columnDef.header.trim().length > 0) {
     return column.columnDef.header;
   }
+
   return column.id;
 }
 
 function isConfigurableColumn<TData>(column: Column<TData, unknown>): boolean {
   if (column.id === "__select__" || column.id === "__expand__") return false;
+
   if (column.columnDef.meta?.hideInTable) return false;
+
   if (column.columnDef.meta?.hideInSetting) return false;
+
   return column.getCanHide();
 }
 
@@ -62,34 +68,42 @@ export function ProTableColumnSetting<TData>({
 
   const orderedLeafIds = React.useMemo(() => {
     const rawIds = allLeafColumns.map((col) => col.id);
+
     if (columnOrder.length === 0) return rawIds;
     const rawSet = new Set(rawIds);
     const ordered = columnOrder.filter((id) => rawSet.has(id));
     const orderedSet = new Set(ordered);
+
     for (const id of rawIds) {
       if (!orderedSet.has(id)) {
         ordered.push(id);
       }
     }
+
     return ordered;
   }, [allLeafColumns, columnOrder]);
 
   const columnById = React.useMemo(() => {
     const map = new Map<string, Column<TData, unknown>>();
+
     for (const col of allLeafColumns) {
       map.set(col.id, col);
     }
+
     return map;
   }, [allLeafColumns]);
 
   const configurableColumns = React.useMemo(() => {
     const list: Column<TData, unknown>[] = [];
+
     for (const id of orderedLeafIds) {
       const col = columnById.get(id);
+
       if (col && isConfigurableColumn(col)) {
         list.push(col);
       }
     }
+
     return list;
   }, [columnById, orderedLeafIds]);
 
@@ -100,22 +114,27 @@ export function ProTableColumnSetting<TData>({
 
   const handleToggleAll = (checked: boolean) => {
     const nextVisibility = { ...table.getState().columnVisibility };
+
     for (const col of configurableColumns) {
       nextVisibility[col.id] = checked;
     }
+
     table.setColumnVisibility(nextVisibility);
   };
 
   const handleMove = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
+
     if (targetIndex < 0 || targetIndex >= configurableColumns.length) return;
     const currentCol = configurableColumns[index];
     const targetCol = configurableColumns[targetIndex];
+
     if (!currentCol || !targetCol) return;
 
     const nextOrder = [...orderedLeafIds];
     const posA = nextOrder.indexOf(currentCol.id);
     const posB = nextOrder.indexOf(targetCol.id);
+
     if (posA === -1 || posB === -1) return;
     nextOrder[posA] = targetCol.id;
     nextOrder[posB] = currentCol.id;
@@ -125,6 +144,7 @@ export function ProTableColumnSetting<TData>({
   const handleTogglePin = (columnId: string, side: "left" | "right") => {
     const left = (columnPinning.left ?? []).filter((id) => id !== columnId);
     const right = (columnPinning.right ?? []).filter((id) => id !== columnId);
+
     const isAlreadyPinnedOnSide =
       side === "left"
         ? (columnPinning.left ?? []).includes(columnId)

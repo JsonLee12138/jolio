@@ -14,33 +14,43 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 function CommandDialogDemo() {
   const [open, setOpen] = useState(false);
+  const { text } = useStoryLocale();
 
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
-        Open command palette
+        <StoryText en="Open command palette" zh="打开命令面板" />
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command label="Search palette commands">
-          <CommandInput placeholder="Type a command..." />
-          <CommandList aria-label="Palette command results">
-            <CommandEmpty>No commands found.</CommandEmpty>
-            <CommandGroup heading="Workspace">
+        <Command label={text("Search palette commands", "搜索命令面板指令")}>
+          <CommandInput placeholder={text("Type a command...", "输入命令...")} />
+          <CommandList aria-label={text("Palette command results", "命令面板搜索结果")}>
+            <CommandEmpty>
+              <StoryText en="No commands found." zh="未找到匹配命令。" />
+            </CommandEmpty>
+            <CommandGroup heading={text("Workspace", "工作区")}>
               <CommandItem>
                 <Calendar />
-                <span>Calendar</span>
+                <span>
+                  <StoryText en="Calendar" zh="日历" />
+                </span>
               </CommandItem>
               <CommandItem>
                 <CreditCard />
-                <span>Billing</span>
+                <span>
+                  <StoryText en="Billing" zh="账单" />
+                </span>
                 <CommandShortcut>⌘B</CommandShortcut>
               </CommandItem>
               <CommandItem>
                 <Settings />
-                <span>Settings</span>
+                <span>
+                  <StoryText en="Settings" zh="设置" />
+                </span>
                 <CommandShortcut>⌘S</CommandShortcut>
               </CommandItem>
             </CommandGroup>
@@ -63,76 +73,113 @@ const meta = {
 } satisfies Meta<typeof Command>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
-    <Command label="Search commands" className="max-w-md rounded-lg border shadow-md">
-      <CommandInput placeholder="Type a command or search..." />
-      <CommandList aria-label="Command suggestions">
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>
-            <Calendar />
-            <span>Calendar</span>
-          </CommandItem>
-          <CommandItem>
-            <Smile />
-            <span>Search Emoji</span>
-          </CommandItem>
-          <CommandItem disabled>
-            <Calculator />
-            <span>Calculator</span>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-      <CommandSeparator />
-      <CommandList aria-label="Command settings">
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            <User />
-            <span>Profile</span>
-            <CommandShortcut>⌘P</CommandShortcut>
-          </CommandItem>
-          <CommandItem>
-            <CreditCard />
-            <span>Billing</span>
-            <CommandShortcut>⌘B</CommandShortcut>
-          </CommandItem>
-          <CommandItem>
-            <Settings />
-            <span>Settings</span>
-            <CommandShortcut>⌘S</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>
-  ),
+  render: function DefaultStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <Command
+        label={text("Search commands", "搜索命令")}
+        className="max-w-md rounded-lg border shadow-md"
+      >
+        <CommandInput placeholder={text("Type a command or search...", "输入命令或搜索...")} />
+        <CommandList aria-label={text("Command suggestions", "命令建议")}>
+          <CommandEmpty>
+            <StoryText en="No results found." zh="未找到结果。" />
+          </CommandEmpty>
+          <CommandGroup heading={text("Suggestions", "推荐")}>
+            <CommandItem>
+              <Calendar />
+              <span>
+                <StoryText en="Calendar" zh="日历" />
+              </span>
+            </CommandItem>
+            <CommandItem>
+              <Smile />
+              <span>
+                <StoryText en="Search Emoji" zh="搜索表情" />
+              </span>
+            </CommandItem>
+            <CommandItem disabled>
+              <Calculator />
+              <span>
+                <StoryText en="Calculator" zh="计算器" />
+              </span>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+        <CommandSeparator />
+        <CommandList aria-label={text("Command settings", "命令设置")}>
+          <CommandGroup heading={text("Settings", "设置")}>
+            <CommandItem>
+              <User />
+              <span>
+                <StoryText en="Profile" zh="个人资料" />
+              </span>
+              <CommandShortcut>⌘P</CommandShortcut>
+            </CommandItem>
+            <CommandItem>
+              <CreditCard />
+              <span>
+                <StoryText en="Billing" zh="账单" />
+              </span>
+              <CommandShortcut>⌘B</CommandShortcut>
+            </CommandItem>
+            <CommandItem>
+              <Settings />
+              <span>
+                <StoryText en="Settings" zh="设置" />
+              </span>
+              <CommandShortcut>⌘S</CommandShortcut>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    );
+  },
 };
 
 export const Interactive: Story = {
-  render: () => (
-    <Command label="Filter commands" className="max-w-md rounded-lg border shadow-md">
-      <CommandInput placeholder="Filter commands..." />
-      <CommandList aria-label="Filtered command options">
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Navigation">
-          <CommandItem>
-            <Calendar />
-            <span>Calendar</span>
-          </CommandItem>
-          <CommandItem>
-            <CreditCard />
-            <span>Billing</span>
-          </CommandItem>
-          <CommandItem>
-            <Settings />
-            <span>Settings</span>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>
-  ),
+  render: function InteractiveStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <Command
+        label={text("Filter commands", "筛选命令")}
+        className="max-w-md rounded-lg border shadow-md"
+      >
+        <CommandInput placeholder={text("Filter commands...", "筛选命令...")} />
+        <CommandList aria-label={text("Filtered command options", "筛选后的命令选项")}>
+          <CommandEmpty>
+            <StoryText en="No results found." zh="未找到结果。" />
+          </CommandEmpty>
+          <CommandGroup heading={text("Navigation", "导航")}>
+            <CommandItem>
+              <Calendar />
+              <span>
+                <StoryText en="Calendar" zh="日历" />
+              </span>
+            </CommandItem>
+            <CommandItem>
+              <CreditCard />
+              <span>
+                <StoryText en="Billing" zh="账单" />
+              </span>
+            </CommandItem>
+            <CommandItem>
+              <Settings />
+              <span>
+                <StoryText en="Settings" zh="设置" />
+              </span>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("combobox", { name: "Filter commands" });

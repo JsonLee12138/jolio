@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Combobox,
   ComboboxChip,
@@ -26,30 +27,56 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { DateLike } from "@/lib/date";
-import { cn } from "@/lib/utils";
+import { cn, isFunction, isNumber, isString } from "@/lib/utils";
+import { dayjs, type DateLike } from "@/lib/date";
 import type {
   SearchFieldConfig,
   SearchFieldNames,
   SearchFieldOption,
   SearchFieldOptionsSource,
+  SearchFormAtom,
+  SearchFormFieldValue,
   SearchFormValues,
 } from "./types";
 import { normalizeOptions, toScalarString } from "./utils";
 
+interface ResolvedFieldOptionsResult {
+  options: SearchFieldOption[];
+  loading: boolean;
+}
+
+function toDateLike(val: SearchFormFieldValue): DateLike | null {
+  if (isString(val) || isNumber(val) || val instanceof Date || dayjs.isDayjs(val)) {
+    return val;
+  }
+
+  return null;
+}
+
+function toDateRangeTuple(val: SearchFormFieldValue): [DateLike | null, DateLike | null] | null {
+  if (!Array.isArray(val)) {
+    return null;
+  }
+
+  const items: ReadonlyArray<SearchFormAtom> = val;
+
+  return [toDateLike(items[0]), toDateLike(items[1])];
+}
+
 function useResolvedFieldOptions(
   source: SearchFieldOptionsSource | undefined,
   fieldNames?: SearchFieldNames,
-): { options: SearchFieldOption[]; loading: boolean } {
+): ResolvedFieldOptionsResult {
   const [resolvedAsync, setResolvedAsync] = React.useState<{
     source: SearchFieldOptionsSource;
     items: ReadonlyArray<SearchFieldOption>;
   } | null>(null);
 
   React.useEffect(() => {
-    if (typeof source !== "function") {
+    if (!isFunction(source)) {
       return;
     }
+
     let cancelled = false;
     Promise.resolve(source())
       .then((res) => {
@@ -68,7 +95,7 @@ function useResolvedFieldOptions(
     };
   }, [source]);
 
-  const isAsync = typeof source === "function";
+  const isAsync = isFunction(source);
   const loading = isAsync && resolvedAsync?.source !== source;
 
   const options = React.useMemo(() => {
@@ -77,6 +104,7 @@ function useResolvedFieldOptions(
         ? resolvedAsync.items
         : []
       : (source ?? []);
+
     return normalizeOptions(raw, fieldNames);
   }, [isAsync, source, resolvedAsync, fieldNames]);
 
@@ -101,10 +129,11 @@ function MultiComboboxControl({
   options: ReadonlyArray<SearchFieldOption>;
   loadingOptions: boolean;
   disabled: boolean;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: SearchFormFieldValue;
+  onChange: (value: SearchFormFieldValue) => void;
 }): React.JSX.Element {
   const anchor = useComboboxAnchor();
+
   const selectedIds = React.useMemo(
     () => (Array.isArray(value) ? value.map(toScalarString) : []),
     [value],
@@ -112,9 +141,11 @@ function MultiComboboxControl({
 
   const optionByValue = React.useMemo(() => {
     const map = new Map<string, SearchFieldOption>();
+
     for (const opt of options) {
       map.set(opt.value, opt);
     }
+
     return map;
   }, [options]);
 
@@ -186,14 +217,15 @@ function SingleComboboxControl({
   loadingOptions: boolean;
   clearable: boolean;
   disabled: boolean;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: SearchFormFieldValue;
+  onChange: (value: SearchFormFieldValue) => void;
 }): React.JSX.Element {
   const rawScalar = toScalarString(value);
   const stringValue = rawScalar.length > 0 ? rawScalar : null;
 
   const selectedOption = React.useMemo(() => {
     if (!stringValue) return null;
+
     return (
       options.find((opt) => opt.value === stringValue) ?? {
         label: stringValue,
@@ -255,12 +287,13 @@ function SelectFieldControl({
   loadingOptions: boolean;
   clearable: boolean;
   disabled: boolean;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: SearchFormFieldValue;
+  onChange: (value: SearchFormFieldValue) => void;
 }): React.JSX.Element {
   const rawSelectScalar = toScalarString(value);
   const stringValue = rawSelectScalar.length > 0 ? rawSelectScalar : null;
   const showSelectClear = Boolean(clearable && stringValue !== null && !disabled);
+
   const selectItems = React.useMemo(
     () => [
       ...(allLabel ? [{ value: "", label: allLabel }] : []),
@@ -270,7 +303,7 @@ function SelectFieldControl({
   );
 
   return (
-    <div className="relative flex w-full items-center">
+    <div className="group/clearable relative flex w-full items-center">
       <Select
         items={selectItems}
         disabled={disabled}
@@ -280,7 +313,11 @@ function SelectFieldControl({
         <SelectTrigger
           id={fieldId}
           aria-labelledby={labelId}
-          className={cn("w-full", showSelectClear && "pr-12")}
+          className={cn(
+            "w-full",
+            showSelectClear &&
+              "[&>[data-slot=select-trigger-icon]]:transition-opacity group-hover/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 group-focus-within/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 [@media(hover:none)]:[&>[data-slot=select-trigger-icon]]:opacity-0",
+          )}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
@@ -300,15 +337,17 @@ function SelectFieldControl({
         </SelectContent>
       </Select>
       {showSelectClear && (
-        <button
+        <Button
           type="button"
+          variant="plain"
+          size="icon-xs"
           data-slot="search-form-select-clear"
           aria-label={`Clear ${label}`}
           onClick={() => onChange(undefined)}
-          className="absolute top-1/2 right-7 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm bg-transparent text-muted-foreground/70 transition-colors hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+          className="pointer-events-none absolute inset-y-0 right-2 z-10 my-auto size-5 rounded-sm opacity-0 focus-visible:ring-1 group-hover/clearable:pointer-events-auto group-hover/clearable:opacity-100 group-focus-within/clearable:pointer-events-auto group-focus-within/clearable:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [&_svg:not([class*='size-'])]:size-3.5"
         >
-          <XIcon className="size-3.5" aria-hidden="true" />
-        </button>
+          <XIcon aria-hidden="true" />
+        </Button>
       )}
     </div>
   );
@@ -318,11 +357,11 @@ export interface SchemaFieldRendererProps<TValues extends SearchFormValues> {
   field: SearchFieldConfig<TValues>;
   fieldId: string;
   labelId: string;
-  value: unknown;
+  value: SearchFormFieldValue;
   values?: Partial<TValues>;
   formDisabled: boolean;
-  onFieldChange: (name: Extract<keyof TValues, string>, value: unknown) => void;
-  setFieldValue: <K extends keyof TValues & string>(name: K, value: unknown) => void;
+  onFieldChange: (name: Extract<keyof TValues, string>, value: SearchFormFieldValue) => void;
+  setFieldValue: <K extends keyof TValues & string>(name: K, value: SearchFormFieldValue) => void;
 }
 
 function SchemaFieldControlInner<TValues extends SearchFormValues>({
@@ -336,25 +375,30 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
   setFieldValue,
 }: SchemaFieldRendererProps<TValues>): React.JSX.Element {
   const onChange = React.useCallback(
-    (nextValue: unknown) => onFieldChange(field.name, nextValue),
+    (nextValue: SearchFormFieldValue) => onFieldChange(field.name, nextValue),
     [onFieldChange, field.name],
   );
+
   const disabled = Boolean(formDisabled || field.disabled);
   const clearable = field.clearable ?? field.defaultValue === undefined;
+
   const defaultPlaceholder =
     field.type === "input" || field.type === "number"
       ? `Enter ${field.label.toLowerCase()}`
       : `Select ${field.label.toLowerCase()}`;
+
   const placeholder = field.placeholder ?? defaultPlaceholder;
 
   const optionsSource =
     field.type === "select" || field.type === "combobox" || field.type === "custom"
       ? field.options
       : undefined;
+
   const fieldNames =
     field.type === "select" || field.type === "combobox" || field.type === "custom"
       ? field.fieldNames
       : undefined;
+
   const { options, loading: loadingOptions } = useResolvedFieldOptions(optionsSource, fieldNames);
 
   switch (field.type) {
@@ -399,12 +443,15 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
       const tuple = Array.isArray(value) ? value : [undefined, undefined];
       const startVal = tuple[0] !== undefined && tuple[0] !== null ? String(tuple[0]) : "";
       const endVal = tuple[1] !== undefined && tuple[1] !== null ? String(tuple[1]) : "";
+
       const updateBound = (index: 0 | 1, raw: string) => {
         const parsed = raw === "" ? undefined : Number(raw);
+
         const next: [number | undefined, number | undefined] = [
-          index === 0 ? parsed : (tuple[0] as number | undefined),
-          index === 1 ? parsed : (tuple[1] as number | undefined),
+          index === 0 ? parsed : isNumber(tuple[0]) ? tuple[0] : undefined,
+          index === 1 ? parsed : isNumber(tuple[1]) ? tuple[1] : undefined,
         ];
+
         onChange(next[0] === undefined && next[1] === undefined ? undefined : next);
       };
 
@@ -479,6 +526,7 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
           />
         );
       }
+
       return (
         <SingleComboboxControl
           fieldId={fieldId}
@@ -506,8 +554,9 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
         clearable,
         disabled,
         className: "w-full",
-        value: (value as DateLike | null | undefined) ?? null,
+        value: toDateLike(value),
       };
+
       return field.valueFormat ? (
         <DatePicker
           {...baseProps}
@@ -531,8 +580,9 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
         clearable,
         disabled,
         className: "w-full",
-        value: (value as readonly [DateLike | null, DateLike | null] | null | undefined) ?? null,
+        value: toDateRangeTuple(value),
       };
+
       return field.valueFormat ? (
         <DateRangePicker
           {...baseProps}
@@ -554,8 +604,9 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
         clearable,
         disabled,
         className: "w-full",
-        value: (value as DateLike | null | undefined) ?? null,
+        value: toDateLike(value),
       };
+
       return field.valueFormat ? (
         <DateTimePicker
           {...baseProps}
@@ -578,8 +629,9 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
         clearable,
         disabled,
         className: "w-full",
-        value: (value as readonly [DateLike | null, DateLike | null] | null | undefined) ?? null,
+        value: toDateRangeTuple(value),
       };
+
       return field.valueFormat ? (
         <DateTimeRangePicker
           {...baseProps}
@@ -593,6 +645,7 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
 
     case "switch": {
       const checked = Boolean(value);
+
       return (
         <div className="flex h-8 items-center gap-2">
           <Switch
@@ -632,6 +685,7 @@ function SchemaFieldControlInner<TValues extends SearchFormValues>({
   }
 }
 
+// SAFETY: `React.memo` preserves the generic call signature of `SchemaFieldControlInner`.
 export const SchemaFieldControl = React.memo(
   SchemaFieldControlInner,
 ) as typeof SchemaFieldControlInner;

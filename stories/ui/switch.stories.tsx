@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Switch",
@@ -15,13 +16,16 @@ const meta = {
 } satisfies Meta<typeof Switch>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Switch id="switch-airplane" />
-      <Label htmlFor="switch-airplane">Airplane mode</Label>
+      <Label htmlFor="switch-airplane">
+        <StoryText en="Airplane mode" zh="飞行模式" />
+      </Label>
     </div>
   ),
 };
@@ -31,15 +35,21 @@ export const SizesAndStates: Story = {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Switch id="switch-sm" size="sm" defaultChecked />
-        <Label htmlFor="switch-sm">Compact switch (checked)</Label>
+        <Label htmlFor="switch-sm">
+          <StoryText en="Compact switch (checked)" zh="紧凑开关（已开启）" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Switch id="switch-default" size="default" defaultChecked />
-        <Label htmlFor="switch-default">Default switch (checked)</Label>
+        <Label htmlFor="switch-default">
+          <StoryText en="Default switch (checked)" zh="默认开关（已开启）" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Switch id="switch-disabled" disabled />
-        <Label htmlFor="switch-disabled">Disabled switch</Label>
+        <Label htmlFor="switch-disabled">
+          <StoryText en="Disabled switch" zh="禁用开关" />
+        </Label>
       </div>
     </div>
   ),
@@ -53,11 +63,15 @@ export const Interactive: Story = {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Switch id="switch-interactive" {...args} />
-        <Label htmlFor="switch-interactive">Auto-sync registry</Label>
+        <Label htmlFor="switch-interactive">
+          <StoryText en="Auto-sync registry" zh="自动同步 Registry" />
+        </Label>
       </div>
       <div className="flex items-center gap-2">
         <Switch id="switch-locked" disabled />
-        <Label htmlFor="switch-locked">Managed by policy</Label>
+        <Label htmlFor="switch-locked">
+          <StoryText en="Managed by policy" zh="由策略托管" />
+        </Label>
       </div>
     </div>
   ),

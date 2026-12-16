@@ -10,6 +10,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/Pagination",
@@ -23,6 +24,7 @@ const meta = {
 } satisfies Meta<typeof Pagination>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -59,6 +61,7 @@ export const Default: Story = {
 };
 
 function PaginationInteractiveDemo() {
+  const { text } = useStoryLocale();
   const [page, setPage] = React.useState(1);
   const totalPages = 4;
 
@@ -103,7 +106,7 @@ function PaginationInteractiveDemo() {
         </PaginationContent>
       </Pagination>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        Page {page} of {totalPages}
+        {text(`Page ${page} of ${totalPages}`, `第 ${page} 页，共 ${totalPages} 页`)}
       </p>
     </div>
   );

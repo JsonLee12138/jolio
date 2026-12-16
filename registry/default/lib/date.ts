@@ -1,5 +1,6 @@
 import dayjs, { type Dayjs } from "dayjs";
 import advancedFormat from "dayjs/plugin/advancedFormat.js";
+import { isNumber, isString } from "@/lib/utils";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
 import isoWeek from "dayjs/plugin/isoWeek.js";
 import localeData from "dayjs/plugin/localeData.js";
@@ -9,24 +10,37 @@ import weekOfYear from "dayjs/plugin/weekOfYear.js";
 import weekYear from "dayjs/plugin/weekYear.js";
 
 dayjs.extend(advancedFormat);
+
 dayjs.extend(customParseFormat);
+
 dayjs.extend(isoWeek);
+
 dayjs.extend(localeData);
+
 dayjs.extend(localizedFormat);
+
 dayjs.extend(quarterOfYear);
+
 dayjs.extend(weekOfYear);
+
 dayjs.extend(weekYear);
 
 export type ILocale = Exclude<Parameters<typeof dayjs.locale>[0], string | undefined>;
 
 export { dayjs };
+
 export type { Dayjs };
 
 export type DateLike = Dayjs | Date | string | number;
+
 export type LocaleInput = string | ILocale;
+
 export type PickerSize = "sm" | "default" | "lg";
+
 export type CalendarView = "date" | "week" | "month" | "year" | "quarter";
+
 export type CalendarMode = "single" | "multiple" | "range";
+
 export type CalendarCellType =
   | "normal"
   | "today"
@@ -71,8 +85,14 @@ export type LocaleMetadata = {
 
 export type PanelStepUnit = "month" | "year" | "decade";
 
+function hasLocaleRegistry(
+  target: typeof dayjs,
+): target is typeof dayjs & { Ls?: Record<string, ILocale> } {
+  return "Ls" in target && typeof target.Ls === "object" && target.Ls !== null;
+}
+
 function getLocaleRegistry(): Record<string, ILocale> {
-  return (dayjs as unknown as { Ls?: Record<string, ILocale> }).Ls ?? {};
+  return hasLocaleRegistry(dayjs) ? (dayjs.Ls ?? {}) : {};
 }
 
 /**
@@ -84,21 +104,26 @@ export function resolveLocale(locale?: LocaleInput): string {
     return "en";
   }
 
-  if (typeof locale !== "string") {
+  if (!isString(locale)) {
     const name = locale.name?.trim();
+
     if (name) {
       dayjs.locale(locale, undefined, true);
+
       return name;
     }
+
     return "en";
   }
 
   const trimmed = locale.trim();
+
   if (!trimmed) {
     return "en";
   }
 
   const registry = getLocaleRegistry();
+
   if (registry[trimmed]) {
     return trimmed;
   }
@@ -106,9 +131,11 @@ export function resolveLocale(locale?: LocaleInput): string {
   const lower = trimmed.toLowerCase();
   const normalized = lower.replace(/_/g, "-");
   const keys = Object.keys(registry);
+
   const exactInsensitive = keys.find(
     (key) => key.toLowerCase() === lower || key.toLowerCase() === normalized,
   );
+
   if (exactInsensitive) {
     return exactInsensitive;
   }
@@ -124,6 +151,7 @@ export function getLocaleMetadata(locale?: LocaleInput): LocaleMetadata {
   const ld = dayjs().locale(resolved).localeData();
   const firstDayOfWeek = ld.firstDayOfWeek();
   const rawWeekdaysMin = ld.weekdaysMin();
+
   const weekdaysMin = [
     ...rawWeekdaysMin.slice(firstDayOfWeek),
     ...rawWeekdaysMin.slice(0, firstDayOfWeek),
@@ -146,24 +174,29 @@ export function parseTimeParts(time?: DateLike | null): TimeParts | null {
     return null;
   }
 
-  if (typeof time === "string") {
+  if (isString(time)) {
     const trimmed = time.trim();
+
     if (!trimmed) {
       return null;
     }
 
     const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(trimmed);
+
     if (match) {
       const hour = Number(match[1]);
       const minute = Number(match[2]);
       const second = match[3] !== undefined ? Number(match[3]) : 0;
+
       if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59) {
         return { hour, minute, second };
       }
+
       return null;
     }
 
     const parsed = dayjs(trimmed);
+
     if (parsed.isValid()) {
       return {
         hour: parsed.hour(),
@@ -171,6 +204,7 @@ export function parseTimeParts(time?: DateLike | null): TimeParts | null {
         second: parsed.second(),
       };
     }
+
     return null;
   }
 
@@ -178,6 +212,7 @@ export function parseTimeParts(time?: DateLike | null): TimeParts | null {
     if (!time.isValid()) {
       return null;
     }
+
     return {
       hour: time.hour(),
       minute: time.minute(),
@@ -185,11 +220,13 @@ export function parseTimeParts(time?: DateLike | null): TimeParts | null {
     };
   }
 
-  if (time instanceof Date || typeof time === "number") {
+  if (time instanceof Date || isNumber(time)) {
     const parsed = dayjs(time);
+
     if (!parsed.isValid()) {
       return null;
     }
+
     return {
       hour: parsed.hour(),
       minute: parsed.minute(),
@@ -205,9 +242,11 @@ export function parseTimeParts(time?: DateLike | null): TimeParts | null {
  */
 export function applyDefaultTime(date: Dayjs, defaultTime?: DateLike | null): Dayjs {
   const parts = parseTimeParts(defaultTime);
+
   if (!parts) {
     return date;
   }
+
   return date.hour(parts.hour).minute(parts.minute).second(parts.second).millisecond(0);
 }
 
@@ -226,6 +265,7 @@ function tokenizeFormat(format: string): Array<{ kind: "literal" | "token"; valu
   while (i < format.length) {
     if (format[i] === "[") {
       const end = format.indexOf("]", i + 1);
+
       if (end !== -1) {
         tokens.push({ kind: "literal", value: format.slice(i + 1, end) });
         i = end + 1;
@@ -235,6 +275,7 @@ function tokenizeFormat(format: string): Array<{ kind: "literal" | "token"; valu
 
     const rest = format.slice(i);
     const tokenMatch = /^(YYYY|YY|GGGG|gggg|WW|W|ww|w|Qo|Q)/.exec(rest);
+
     if (tokenMatch && tokenMatch[1]) {
       tokens.push({ kind: "token", value: tokenMatch[1] });
       i += tokenMatch[1].length;
@@ -258,6 +299,7 @@ function parseQuarterWithFormat(raw: string, format: string, resolvedLocale: str
       pattern += escapeRegex(piece.value);
       continue;
     }
+
     if (piece.value === "YYYY") {
       pattern += "(\\d{4})";
       captures.push("year");
@@ -274,9 +316,11 @@ function parseQuarterWithFormat(raw: string, format: string, resolvedLocale: str
       return null;
     }
   }
+
   pattern += "$";
 
   const match = new RegExp(pattern, "i").exec(raw);
+
   if (!match) {
     return null;
   }
@@ -285,6 +329,7 @@ function parseQuarterWithFormat(raw: string, format: string, resolvedLocale: str
   let quarter: number | null = null;
   captures.forEach((kind, idx) => {
     const val = Number(match[idx + 1]);
+
     if (kind === "year") {
       year = val;
     } else if (kind === "year2") {
@@ -324,6 +369,7 @@ function buildDateFromWeekYear(
       .date(4)
       .startOf("isoWeek")
       .startOf("day");
+
     return w1Start
       .add(weekValue - 1, "week")
       .startOf("day")
@@ -335,9 +381,11 @@ function buildDateFromWeekYear(
   for (let i = 0; i < 4; i += 1) {
     const probeWeekYear = probe.weekYear();
     const probeWeek = probe.week();
+
     if (probeWeekYear === weekYearValue && probeWeek === 1) {
       break;
     }
+
     if (probeWeekYear < weekYearValue || (probeWeekYear === weekYearValue && probeWeek > 1)) {
       probe = probe.add(1, "week");
     } else {
@@ -346,6 +394,7 @@ function buildDateFromWeekYear(
   }
 
   const [w1Start] = getWeekRange(probe, resolvedLocale);
+
   return w1Start
     .add(weekValue - 1, "week")
     .startOf("day")
@@ -363,6 +412,7 @@ function parseWeekWithFormat(raw: string, format: string, resolvedLocale: string
       pattern += escapeRegex(piece.value);
       continue;
     }
+
     if (piece.value === "GGGG") {
       isIso = true;
       pattern += "(\\d{4})";
@@ -381,9 +431,11 @@ function parseWeekWithFormat(raw: string, format: string, resolvedLocale: string
       return null;
     }
   }
+
   pattern += "$";
 
   const match = new RegExp(pattern, "i").exec(raw);
+
   if (!match) {
     return null;
   }
@@ -392,6 +444,7 @@ function parseWeekWithFormat(raw: string, format: string, resolvedLocale: string
   let week: number | null = null;
   captures.forEach((kind, idx) => {
     const val = Number(match[idx + 1]);
+
     if (kind === "year") {
       year = val;
     } else if (kind === "week") {
@@ -427,19 +480,23 @@ export function parseDateValue(
 
   if (value instanceof Date) {
     const d = dayjs(value);
+
     return d.isValid() ? d.locale(resolvedLocale) : null;
   }
 
-  if (typeof value === "number") {
+  if (isNumber(value)) {
     if (!Number.isFinite(value)) {
       return null;
     }
+
     const d = fmt === "X" ? dayjs.unix(value) : dayjs(value);
+
     return d.isValid() ? d.locale(resolvedLocale) : null;
   }
 
-  if (typeof value === "string") {
+  if (isString(value)) {
     const raw = value.trim();
+
     if (!raw) {
       return null;
     }
@@ -447,23 +504,29 @@ export function parseDateValue(
     if (fmt === "x") {
       if (/^-?\d+$/.test(raw)) {
         const d = dayjs(Number(raw));
+
         return d.isValid() ? d.locale(resolvedLocale) : null;
       }
+
       return null;
     }
 
     if (fmt === "X") {
       if (/^-?\d+(\.\d+)?$/.test(raw)) {
         const d = dayjs.unix(Number(raw));
+
         return d.isValid() ? d.locale(resolvedLocale) : null;
       }
+
       return null;
     }
 
     if (fmt) {
       const stripped = stripFormatLiterals(fmt);
+
       if (stripped.includes("Q")) {
         const parsedQuarter = parseQuarterWithFormat(raw, fmt, resolvedLocale);
+
         if (parsedQuarter) {
           return parsedQuarter;
         }
@@ -471,26 +534,31 @@ export function parseDateValue(
 
       if (/(?:gggg|GGGG)/.test(stripped) || /(?:ww|w|WW|W)/.test(stripped)) {
         const parsedWeek = parseWeekWithFormat(raw, fmt, resolvedLocale);
+
         if (parsedWeek) {
           return parsedWeek;
         }
       }
 
       const strict = dayjs(raw, fmt, resolvedLocale, true);
+
       if (strict.isValid()) {
         return strict.locale(resolvedLocale);
       }
 
       const loose = dayjs(raw, fmt, resolvedLocale, false);
+
       if (loose.isValid()) {
         return loose.locale(resolvedLocale);
       }
     }
 
     const quarterMatch = /^(\d{4})\s*[-/ ]?\s*Q([1-4])$/i.exec(raw);
+
     if (quarterMatch) {
       const year = Number(quarterMatch[1]);
       const quarter = Number(quarterMatch[2]);
+
       return dayjs()
         .locale(resolvedLocale)
         .year(year)
@@ -500,16 +568,19 @@ export function parseDateValue(
     }
 
     const weekMatch = /^(\d{4})\s*-\s*W(\d{1,2})$/i.exec(raw);
+
     if (weekMatch) {
       const year = Number(weekMatch[1]);
       const week = Number(weekMatch[2]);
       const parsedWeek = buildDateFromWeekYear(year, week, false, resolvedLocale);
+
       if (parsedWeek) {
         return parsedWeek;
       }
     }
 
     const fallback = dayjs(raw);
+
     return fallback.isValid() ? fallback.locale(resolvedLocale) : null;
   }
 
@@ -521,6 +592,7 @@ export function parseDateValue(
  */
 export function formatDateValue(date: Dayjs, format: string, locale?: LocaleInput): string {
   const resolved = resolveLocale(locale);
+
   return date.locale(resolved).format(format);
 }
 
@@ -534,9 +606,11 @@ export function serializeDateOutput(
 ): Dayjs | string {
   const resolved = resolveLocale(locale);
   const localized = date.locale(resolved);
+
   if (!valueFormat) {
     return localized;
   }
+
   return localized.format(valueFormat);
 }
 
@@ -586,6 +660,7 @@ export function getWeekRange(date: Dayjs, locale?: LocaleInput): [Dayjs, Dayjs] 
   const diff = (normalized.day() - firstDayOfWeek + 7) % 7;
   const start = normalized.subtract(diff, "day").startOf("day");
   const end = start.add(6, "day").startOf("day");
+
   return [start, end];
 }
 
@@ -609,22 +684,26 @@ export function isPeriodDisabled(
 
   if (view === "week") {
     const [start] = getWeekRange(date, locale);
+
     for (let i = 0; i < 7; i += 1) {
       if (!disabledDate(start.add(i, "day").startOf("day"))) {
         return false;
       }
     }
+
     return true;
   }
 
   if (view === "month") {
     const start = date.startOf("month").startOf("day");
     const totalDays = start.daysInMonth();
+
     for (let i = 0; i < totalDays; i += 1) {
       if (!disabledDate(start.add(i, "day").startOf("day"))) {
         return false;
       }
     }
+
     return true;
   }
 
@@ -632,24 +711,30 @@ export function isPeriodDisabled(
     const start = date.startOf("quarter").startOf("day");
     const end = date.endOf("quarter").startOf("day");
     let current = start;
+
     while (!current.isAfter(end, "day")) {
       if (!disabledDate(current)) {
         return false;
       }
+
       current = current.add(1, "day").startOf("day");
     }
+
     return true;
   }
 
   const yearStart = date.startOf("year").startOf("day");
   const yearEnd = date.endOf("year").startOf("day");
   let current = yearStart;
+
   while (!current.isAfter(yearEnd, "day")) {
     if (!disabledDate(current)) {
       return false;
     }
+
     current = current.add(1, "day").startOf("day");
   }
+
   return true;
 }
 
@@ -714,9 +799,11 @@ export function getPanelStepUnit(view: CalendarView): PanelStepUnit {
   if (view === "year") {
     return "decade";
   }
+
   if (view === "month" || view === "quarter") {
     return "year";
   }
+
   return "month";
 }
 
@@ -725,12 +812,15 @@ export function getPanelStepUnit(view: CalendarView): PanelStepUnit {
  */
 export function addPanelStep(date: Dayjs, view: CalendarView, delta: number): Dayjs {
   const unit = getPanelStepUnit(view);
+
   if (unit === "decade") {
     return date.add(delta * 10, "year").startOf("year");
   }
+
   if (unit === "year") {
     return date.add(delta, "year").startOf("year");
   }
+
   return date.add(delta, "month").startOf("month");
 }
 
@@ -740,11 +830,14 @@ export function addPanelStep(date: Dayjs, view: CalendarView, delta: number): Da
  */
 export function comparePanelPeriod(a: Dayjs, b: Dayjs, view: CalendarView): number {
   const unit = getPanelStepUnit(view);
+
   if (unit === "decade") {
     return Math.floor(a.year() / 10) - Math.floor(b.year() / 10);
   }
+
   if (unit === "year") {
     return a.year() - b.year();
   }
+
   return a.year() * 12 + a.month() - (b.year() * 12 + b.month());
 }

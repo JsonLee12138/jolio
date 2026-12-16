@@ -3,6 +3,7 @@ import { ChevronsUpDownIcon } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/Collapsible",
@@ -16,26 +17,39 @@ const meta = {
 } satisfies Meta<typeof Collapsible>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
-    <Collapsible defaultOpen className="w-full max-w-sm space-y-2">
-      <div className="flex items-center justify-between gap-4 px-1">
-        <span className="text-sm font-medium">@jolio/registry packages</span>
-        <CollapsibleTrigger
-          render={<Button variant="ghost" size="icon-sm" aria-label="Toggle packages" />}
-        >
-          <ChevronsUpDownIcon />
-        </CollapsibleTrigger>
-      </div>
-      <div className="rounded-md border px-3 py-2 font-mono text-sm">@base-ui/react</div>
-      <CollapsibleContent className="space-y-2">
-        <div className="rounded-md border px-3 py-2 font-mono text-sm">@animate-ui/react</div>
-        <div className="rounded-md border px-3 py-2 font-mono text-sm">lucide-react</div>
-      </CollapsibleContent>
-    </Collapsible>
-  ),
+  render: function DefaultStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <Collapsible defaultOpen className="w-full max-w-sm space-y-2">
+        <div className="flex items-center justify-between gap-4 px-1">
+          <span className="text-sm font-medium">
+            <StoryText en="@jolio/registry packages" zh="@jolio/registry 依赖包" />
+          </span>
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={text("Toggle packages", "展开或收起依赖包")}
+              />
+            }
+          >
+            <ChevronsUpDownIcon />
+          </CollapsibleTrigger>
+        </div>
+        <div className="rounded-md border px-3 py-2 font-mono text-sm">@base-ui/react</div>
+        <CollapsibleContent className="space-y-2">
+          <div className="rounded-md border px-3 py-2 font-mono text-sm">@animate-ui/react</div>
+          <div className="rounded-md border px-3 py-2 font-mono text-sm">lucide-react</div>
+        </CollapsibleContent>
+      </Collapsible>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(
@@ -54,10 +68,14 @@ export const Interactive: Story = {
   render: () => (
     <Collapsible defaultOpen={false} className="w-full max-w-sm space-y-2">
       <div className="flex items-center justify-between gap-4 px-1">
-        <span className="text-sm font-medium">Release artifacts</span>
+        <span className="text-sm font-medium">
+          <StoryText en="Release artifacts" zh="发布产物" />
+        </span>
         <CollapsibleTrigger render={<Button variant="outline" size="sm" />}>
-          Details
-          <span className="sr-only"> for release artifacts</span>
+          <StoryText en="Details" zh="详情" />
+          <span className="sr-only">
+            <StoryText en=" for release artifacts" zh="：查看发布产物" />
+          </span>
           <ChevronsUpDownIcon aria-hidden="true" />
         </CollapsibleTrigger>
       </div>

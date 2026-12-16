@@ -22,11 +22,14 @@ import {
   type LocaleInput,
   type PickerSize,
 } from "@/lib/date";
-import { cn } from "@/lib/utils";
+import { cn, isFunction, type DataValue } from "@/lib/utils";
 
 export type DatePickerSingleType = "date" | "week" | "month" | "year" | "quarter";
+
 export type DatePickerMultipleType = "dates" | "months" | "years" | "quarters";
+
 export type DatePickerType = DatePickerSingleType | DatePickerMultipleType;
+
 export type DateRangePickerType = "daterange" | "monthrange" | "yearrange" | "quarterrange";
 
 interface PickerBaseProps {
@@ -182,6 +185,12 @@ export type DateRangePickerProps =
   | DateRangePickerDayjsProps<unknown>
   | DateRangePickerFormattedProps<unknown>;
 
+function isReadonlyDateArray(
+  val: DateLike | ReadonlyArray<DateLike | null> | null | undefined,
+): val is ReadonlyArray<DateLike | null> {
+  return Array.isArray(val);
+}
+
 function isMultipleType(type: DatePickerType): type is DatePickerMultipleType {
   return type === "dates" || type === "months" || type === "years" || type === "quarters";
 }
@@ -220,32 +229,61 @@ function getCalendarViewForRangePicker(type: DateRangePickerType): CalendarView 
   }
 }
 
+type PickerChangeArg =
+  | Dayjs
+  | Dayjs[]
+  | [Dayjs, Dayjs]
+  | string
+  | string[]
+  | [string, string]
+  | DataValue
+  | DateLike;
+
+function invokePickerChange(
+  handler: ((value: never) => void) | undefined,
+  value: PickerChangeArg,
+): void {
+  if (!handler) {
+    return;
+  }
+
+  // SAFETY: Caller's union-typed `onChange` matches the active runtime picker variant and clear payload.
+  const dispatch = handler as (arg: PickerChangeArg) => void;
+  dispatch(value);
+}
+
 function parseMultipleDateValues(
-  raw: unknown,
+  raw: DateLike | ReadonlyArray<DateLike | null> | null | undefined,
   options: { valueFormat?: string; locale: string; type: string },
 ): Dayjs[] {
   if (!Array.isArray(raw)) {
     return [];
   }
+
   const parsed: Dayjs[] = [];
+
   for (const item of raw) {
-    const d = parseDateValue(item as DateLike, options);
+    const d = parseDateValue(item, options);
+
     if (d) {
       parsed.push(d);
     }
   }
+
   return parsed;
 }
 
 function parseRangeDateValues(
-  raw: unknown,
+  raw: readonly [DateLike | null, DateLike | null] | null | undefined,
   options: { valueFormat?: string; locale: string; type: string },
 ): [Dayjs | null, Dayjs | null] {
   if (!Array.isArray(raw) || raw.length < 2) {
     return [null, null];
   }
-  const start = parseDateValue(raw[0] as DateLike | null | undefined, options);
-  const end = parseDateValue(raw[1] as DateLike | null | undefined, options);
+
+  const start = parseDateValue(raw[0], options);
+  const end = parseDateValue(raw[1], options);
+
   return [start, end];
 }
 
@@ -257,10 +295,13 @@ function resolveDefaultPanelAnchor(
   if (fallbackDate && fallbackDate.isValid()) {
     return fallbackDate.locale(locale);
   }
+
   const parsedDefault = parseDateValue(defaultPickerValue, { locale });
+
   if (parsedDefault) {
     return parsedDefault;
   }
+
   return dayjs().locale(locale);
 }
 
@@ -334,14 +375,15 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     (value !== undefined || defaultValue === undefined);
 
   const [uncontrolledSingle, setUncontrolledSingle] = React.useState<Dayjs | null>(() =>
-    !isMultiple
-      ? parseDateValue(defaultValue as DateLike | null | undefined, {
+    !isMultiple && !isReadonlyDateArray(defaultValue)
+      ? parseDateValue(defaultValue, {
           valueFormat,
           locale: resolvedLocale,
           type,
         })
       : null,
   );
+
   const [uncontrolledMultiple, setUncontrolledMultiple] = React.useState<Dayjs[]>(() =>
     isMultiple
       ? parseMultipleDateValues(defaultValue, { valueFormat, locale: resolvedLocale, type })
@@ -352,8 +394,9 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     if (isMultiple) {
       return null;
     }
-    return isControlled
-      ? parseDateValue(value as DateLike | null | undefined, {
+
+    return isControlled && !isReadonlyDateArray(value)
+      ? parseDateValue(value, {
           valueFormat,
           locale: resolvedLocale,
           type,
@@ -365,6 +408,7 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     if (!isMultiple) {
       return [];
     }
+
     return isControlled
       ? parseMultipleDateValues(value, { valueFormat, locale: resolvedLocale, type })
       : uncontrolledMultiple;
@@ -373,12 +417,14 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
   const isOpenControlled =
     Object.prototype.hasOwnProperty.call(props, "open") &&
     (openProp !== undefined || defaultOpen === undefined);
+
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(Boolean(defaultOpen));
   const isOpen = isOpenControlled ? Boolean(openProp) : uncontrolledOpen;
 
   const [draftSingle, setDraftSingle] = React.useState<Dayjs | null>(null);
   const [hasDraftSingle, setHasDraftSingle] = React.useState(false);
   const [draftMultiple, setDraftMultiple] = React.useState<Dayjs[] | null>(null);
+
   const [panelMonth, setPanelMonth] = React.useState<Dayjs>(() =>
     resolveDefaultPanelAnchor(
       isMultiple ? committedMultiple[0] : committedSingle,
@@ -400,6 +446,7 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
           resolvedLocale,
         ),
       );
+
       if (effectiveShowConfirm) {
         if (isMultiple) {
           setDraftMultiple(committedMultiple);
@@ -417,6 +464,7 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     if (!isOpenControlled) {
       setUncontrolledOpen(nextOpen);
     }
+
     onOpenChange?.(nextOpen);
   };
 
@@ -424,18 +472,19 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     if (!isControlled) {
       setUncontrolledSingle(nextDate);
     }
+
     const serialized = serializeDateOutput(nextDate, valueFormat, resolvedLocale);
-    (onChange as ((val: Dayjs | string) => void) | undefined)?.(serialized);
+    invokePickerChange(onChange, serialized);
   };
 
   const emitMultiple = (nextList: Dayjs[]) => {
     if (!isControlled) {
       setUncontrolledMultiple(nextList);
     }
+
     const serialized = nextList.map((d) => serializeDateOutput(d, valueFormat, resolvedLocale));
-    (onChange as ((val: Array<Dayjs | string>) => void) | undefined)?.(
-      serialized as Dayjs[] | string[],
-    );
+    // SAFETY: `serializeDateOutput` returns uniformly `Dayjs[]` or `string[]` matching `valueFormat` presence.
+    invokePickerChange(onChange, serialized as Dayjs[] | string[]);
   };
 
   const emitCleared = () => {
@@ -446,25 +495,31 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
         setUncontrolledSingle(null);
       }
     }
+
     if (hasExplicitValueOnClear) {
-      (onChange as ((val: unknown) => void) | undefined)?.(props.valueOnClear);
+      // SAFETY: `props.valueOnClear` is caller-provided for the `TClear` clear payload type.
+      invokePickerChange(onChange, props.valueOnClear as PickerChangeArg);
     } else if (isMultiple) {
-      (onChange as ((val: unknown) => void) | undefined)?.([]);
+      invokePickerChange(onChange, []);
     } else {
-      (onChange as ((val: unknown) => void) | undefined)?.(undefined);
+      invokePickerChange(onChange, undefined);
     }
+
     onClear?.();
   };
 
   const handleClear = (event?: React.MouseEvent<HTMLButtonElement>) => {
     event?.stopPropagation();
+
     if (disabled || readOnly) {
       return;
     }
+
     setDraftSingle(null);
     setHasDraftSingle(false);
     setDraftMultiple(null);
     emitCleared();
+
     if (isOpen) {
       handleOpenChange(false);
     }
@@ -474,30 +529,39 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     next: Dayjs | Dayjs[] | [Dayjs | null, Dayjs | null] | null | undefined,
   ) => {
     if (isMultiple) {
-      const nextList = Array.isArray(next)
-        ? (next as ReadonlyArray<Dayjs | null>).filter((item): item is Dayjs => dayjs.isDayjs(item))
-        : [];
+      const nextItems: ReadonlyArray<Dayjs | null> = Array.isArray(next) ? next : [];
+      const nextList = nextItems.filter((item): item is Dayjs => dayjs.isDayjs(item));
+
       if (effectiveShowConfirm) {
         setDraftMultiple(nextList);
+
         return;
       }
+
       emitMultiple(nextList);
+
       if (effectiveCloseOnSelect) {
         handleOpenChange(false);
       }
+
       return;
     }
 
     const nextSingle = next && dayjs.isDayjs(next) ? next : null;
+
     if (!nextSingle) {
       return;
     }
+
     if (effectiveShowConfirm) {
       setDraftSingle(nextSingle);
       setHasDraftSingle(true);
+
       return;
     }
+
     emitSingle(nextSingle);
+
     if (effectiveCloseOnSelect) {
       handleOpenChange(false);
     }
@@ -512,6 +576,7 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
     } else if (hasDraftSingle && !draftSingle) {
       emitCleared();
     }
+
     handleOpenChange(false);
   };
 
@@ -523,13 +588,16 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
       if (committedMultiple.length === 0) {
         return null;
       }
+
       return committedMultiple
         .map((d) => formatDateValue(d, displayFormat, resolvedLocale))
         .join(", ");
     }
+
     if (!committedSingle) {
       return null;
     }
+
     return formatDateValue(committedSingle, displayFormat, resolvedLocale);
   }, [isMultiple, committedMultiple, committedSingle, displayFormat, resolvedLocale]);
 
@@ -571,15 +639,17 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
           <span className="min-w-0 flex-1 truncate">{formattedDisplayText ?? placeholder}</span>
         </PopoverTrigger>
         {showClear && (
-          <button
+          <Button
             type="button"
+            variant="plain"
+            size="icon-xs"
             data-slot="date-picker-clear"
             aria-label="Clear selection"
             onClick={handleClear}
-            className="absolute top-1/2 right-2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm bg-transparent text-muted-foreground/70 transition-colors hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            className="absolute inset-y-0 right-2 my-auto size-5 rounded-sm focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-3.5"
           >
-            {clearIcon ?? <XIcon className="size-3.5" aria-hidden="true" />}
-          </button>
+            {clearIcon ?? <XIcon aria-hidden="true" />}
+          </Button>
         )}
       </div>
 
@@ -592,19 +662,20 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
                 className="flex flex-col gap-1 border-b border-border p-2 sm:border-r sm:border-b-0"
               >
                 {shortcuts.map((shortcut, idx) => {
-                  const rawTarget =
-                    typeof shortcut.value === "function" ? shortcut.value() : shortcut.value;
+                  const rawTarget = isFunction(shortcut.value) ? shortcut.value() : shortcut.value;
 
                   if (isMultiple) {
                     const parsedList = parseMultipleDateValues(rawTarget, {
                       locale: resolvedLocale,
                       type,
                     });
+
                     const shortcutDisabled =
                       parsedList.length === 0 ||
                       parsedList.some((d) =>
                         isPeriodDisabled(d, calendarView, disabledDate, resolvedLocale),
                       );
+
                     return (
                       <Button
                         key={`${shortcut.text}-${idx}`}
@@ -616,14 +687,19 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
                           if (shortcutDisabled) {
                             return;
                           }
+
                           if (parsedList[0]) {
                             setPanelMonth(parsedList[0]);
                           }
+
                           if (effectiveShowConfirm) {
                             setDraftMultiple(parsedList);
+
                             return;
                           }
+
                           emitMultiple(parsedList);
+
                           if (effectiveCloseOnSelect) {
                             handleOpenChange(false);
                           }
@@ -635,10 +711,13 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
                     );
                   }
 
-                  const parsedSingle = parseDateValue(rawTarget as DateLike, {
-                    locale: resolvedLocale,
-                    type,
-                  });
+                  const parsedSingle = Array.isArray(rawTarget)
+                    ? null
+                    : parseDateValue(rawTarget, {
+                        locale: resolvedLocale,
+                        type,
+                      });
+
                   const shortcutDisabled =
                     !parsedSingle ||
                     isPeriodDisabled(parsedSingle, calendarView, disabledDate, resolvedLocale);
@@ -654,13 +733,18 @@ function DatePicker(props: DatePickerProps): React.JSX.Element {
                         if (!parsedSingle || shortcutDisabled) {
                           return;
                         }
+
                         setPanelMonth(parsedSingle);
+
                         if (effectiveShowConfirm) {
                           setDraftSingle(parsedSingle);
                           setHasDraftSingle(true);
+
                           return;
                         }
+
                         emitSingle(parsedSingle);
+
                         if (effectiveCloseOnSelect) {
                           handleOpenChange(false);
                         }
@@ -793,16 +877,19 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
     if (isControlled) {
       return parseRangeDateValues(value, { valueFormat, locale: resolvedLocale, type });
     }
+
     return uncontrolledRange;
   }, [isControlled, value, valueFormat, resolvedLocale, type, uncontrolledRange]);
 
   const isOpenControlled =
     Object.prototype.hasOwnProperty.call(props, "open") &&
     (openProp !== undefined || defaultOpen === undefined);
+
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(Boolean(defaultOpen));
   const isOpen = isOpenControlled ? Boolean(openProp) : uncontrolledOpen;
 
   const [draftRange, setDraftRange] = React.useState<[Dayjs | null, Dayjs | null] | null>(null);
+
   const [panelMonth, setPanelMonth] = React.useState<Dayjs>(() =>
     resolveDefaultPanelAnchor(
       committedRange[0] ?? committedRange[1],
@@ -833,6 +920,7 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
     if (!isOpenControlled) {
       setUncontrolledOpen(nextOpen);
     }
+
     onOpenChange?.(nextOpen);
   };
 
@@ -840,39 +928,48 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
     if (!isControlled) {
       setUncontrolledRange([start, end]);
     }
+
     const serialized: [Dayjs | string, Dayjs | string] = [
       serializeDateOutput(start, valueFormat, resolvedLocale),
       serializeDateOutput(end, valueFormat, resolvedLocale),
     ];
-    (onChange as ((val: [Dayjs, Dayjs] | [string, string]) => void) | undefined)?.(
-      serialized as [Dayjs, Dayjs] | [string, string],
-    );
+
+    // SAFETY: `serializeDateOutput` yields matching tuple `[Dayjs, Dayjs]` or `[string, string]` per `valueFormat`.
+    invokePickerChange(onChange, serialized as [Dayjs, Dayjs] | [string, string]);
   };
 
   const emitCleared = () => {
     if (!isControlled) {
       setUncontrolledRange([null, null]);
     }
+
     onCalendarChange?.([null, null]);
+
     if (hasExplicitValueOnClear) {
-      (onChange as ((val: unknown) => void) | undefined)?.(props.valueOnClear);
+      // SAFETY: `props.valueOnClear` is caller-provided for the `TClear` clear payload type.
+      invokePickerChange(onChange, props.valueOnClear as PickerChangeArg);
     } else {
-      (onChange as ((val: unknown) => void) | undefined)?.(undefined);
+      invokePickerChange(onChange, undefined);
     }
+
     onClear?.();
   };
 
   const handleClear = (event?: React.MouseEvent<HTMLButtonElement>) => {
     event?.stopPropagation();
+
     if (disabled || readOnly) {
       return;
     }
+
     setDraftRange(null);
     emitCleared();
+
     if (isOpen) {
       if (!isOpenControlled) {
         setUncontrolledOpen(false);
       }
+
       onOpenChange?.(false);
     }
   };
@@ -883,12 +980,14 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
     if (!Array.isArray(next) || next.length !== 2) {
       return;
     }
+
     const [rawStart, rawEnd] = [next[0] ?? null, next[1] ?? null];
 
     if (rawStart && !rawEnd) {
       const nextDraft: [Dayjs | null, Dayjs | null] = [rawStart, null];
       setDraftRange(nextDraft);
       onCalendarChange?.(nextDraft);
+
       return;
     }
 
@@ -896,10 +995,12 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
       const [orderedStart, orderedEnd] = rawEnd.isBefore(rawStart)
         ? [rawEnd, rawStart]
         : [rawStart, rawEnd];
+
       const finalStart =
         defaultTime?.[0] !== undefined
           ? applyDefaultTime(orderedStart, defaultTime[0])
           : orderedStart;
+
       const finalEnd =
         defaultTime?.[1] !== undefined ? applyDefaultTime(orderedEnd, defaultTime[1]) : orderedEnd;
 
@@ -907,15 +1008,18 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
 
       if (effectiveShowConfirm) {
         setDraftRange([finalStart, finalEnd]);
+
         return;
       }
 
       commitRange(finalStart, finalEnd);
       setDraftRange(null);
+
       if (effectiveCloseOnSelect) {
         if (!isOpenControlled) {
           setUncontrolledOpen(false);
         }
+
         onOpenChange?.(false);
       }
     }
@@ -923,13 +1027,17 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
 
   const handleConfirm = () => {
     const target = draftRange ?? committedRange;
+
     if (target[0] && target[1]) {
       commitRange(target[0], target[1]);
     }
+
     setDraftRange(null);
+
     if (!isOpenControlled) {
       setUncontrolledOpen(false);
     }
+
     onOpenChange?.(false);
   };
 
@@ -940,6 +1048,7 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
   const startText = committedRange[0]
     ? formatDateValue(committedRange[0], displayFormat, resolvedLocale)
     : null;
+
   const endText = committedRange[1]
     ? formatDateValue(committedRange[1], displayFormat, resolvedLocale)
     : null;
@@ -986,15 +1095,17 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
           </span>
         </PopoverTrigger>
         {showClear && (
-          <button
+          <Button
             type="button"
+            variant="plain"
+            size="icon-xs"
             data-slot="date-range-picker-clear"
             aria-label="Clear selection"
             onClick={handleClear}
-            className="absolute top-1/2 right-2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm bg-transparent text-muted-foreground/70 transition-colors hover:text-foreground active:text-foreground/65 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            className="absolute inset-y-0 right-2 my-auto size-5 rounded-sm focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-3.5"
           >
-            {clearIcon ?? <XIcon className="size-3.5" aria-hidden="true" />}
-          </button>
+            {clearIcon ?? <XIcon aria-hidden="true" />}
+          </Button>
         )}
       </div>
 
@@ -1007,14 +1118,16 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
                 className="flex flex-col gap-1 border-b border-border p-2 sm:border-r sm:border-b-0"
               >
                 {shortcuts.map((shortcut, idx) => {
-                  const rawTarget =
-                    typeof shortcut.value === "function" ? shortcut.value() : shortcut.value;
+                  const rawTarget = isFunction(shortcut.value) ? shortcut.value() : shortcut.value;
+
                   const rawStart = Array.isArray(rawTarget) ? rawTarget[0] : null;
                   const rawEnd = Array.isArray(rawTarget) ? rawTarget[1] : null;
+
                   const parsedStart = parseDateValue(rawStart, {
                     locale: resolvedLocale,
                     type,
                   });
+
                   const parsedEnd = parseDateValue(rawEnd, {
                     locale: resolvedLocale,
                     type,
@@ -1037,6 +1150,7 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
                         if (!parsedStart || !parsedEnd || shortcutDisabled) {
                           return;
                         }
+
                         const [finalStart, finalEnd] = parsedEnd.isBefore(parsedStart)
                           ? [parsedEnd, parsedStart]
                           : [parsedStart, parsedEnd];
@@ -1046,15 +1160,18 @@ function DateRangePicker(props: DateRangePickerProps): React.JSX.Element {
 
                         if (effectiveShowConfirm) {
                           setDraftRange([finalStart, finalEnd]);
+
                           return;
                         }
 
                         commitRange(finalStart, finalEnd);
                         setDraftRange(null);
+
                         if (effectiveCloseOnSelect) {
                           if (!isOpenControlled) {
                             setUncontrolledOpen(false);
                           }
+
                           onOpenChange?.(false);
                         }
                       }}

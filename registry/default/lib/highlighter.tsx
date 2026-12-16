@@ -19,17 +19,23 @@ const languages = {
   yaml: () => import("shiki/langs/yaml.mjs"),
 };
 
-const aliases: Record<string, keyof typeof languages> = {
-  js: "javascript",
-  md: "markdown",
-  py: "python",
-  sh: "bash",
-  shell: "bash",
-  shellscript: "bash",
-  ts: "typescript",
-  yml: "yaml",
-  zsh: "bash",
-};
+const aliasMap = new Map<string, keyof typeof languages>([
+  ["js", "javascript"],
+  ["md", "markdown"],
+  ["py", "python"],
+  ["sh", "bash"],
+  ["shell", "bash"],
+  ["shellscript", "bash"],
+  ["ts", "typescript"],
+  ["yml", "yaml"],
+  ["zsh", "bash"],
+]);
+
+type LanguageId = keyof typeof languages;
+
+function isLanguageId(name: string): name is LanguageId {
+  return Object.hasOwn(languages, name);
+}
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
@@ -50,11 +56,11 @@ function getLanguage(language: string) {
     return name;
   }
 
-  if (name in languages) {
-    return name as keyof typeof languages;
+  if (isLanguageId(name)) {
+    return name;
   }
 
-  return aliases[name] ?? null;
+  return aliasMap.get(name) ?? null;
 }
 
 // Loads a language and returns a highlighter for it, or null for a language
@@ -91,15 +97,20 @@ export async function loadHighlighter(language: string) {
 
       return {
         lines: tokens.map((line) =>
-          line.map((token, index) => (
-            <span
-              key={index}
-              style={token.htmlStyle as React.CSSProperties}
-              className="text-(--shiki-light) dark:text-(--shiki-dark)"
-            >
-              {token.content}
-            </span>
-          )),
+          line.map((token, index) => {
+            // SAFETY: Shiki token.htmlStyle provides valid CSS custom property key/value pairs.
+            const tokenStyle = token.htmlStyle as React.CSSProperties;
+
+            return (
+              <span
+                key={index}
+                style={tokenStyle}
+                className="text-(--shiki-light) dark:text-(--shiki-dark)"
+              >
+                {token.content}
+              </span>
+            );
+          }),
         ),
         state: shiki.getLastGrammarState(tokens),
       };

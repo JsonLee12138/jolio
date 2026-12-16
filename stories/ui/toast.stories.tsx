@@ -3,8 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { Toaster, createToastManager } from "@/components/ui/toast";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 function IsolatedToastDemo({ variant = "default" }: { variant?: "default" | "variants" }) {
+  const { text } = useStoryLocale();
   const [manager] = useState(() => createToastManager());
 
   return (
@@ -14,14 +16,17 @@ function IsolatedToastDemo({ variant = "default" }: { variant?: "default" | "var
           variant="outline"
           onClick={() =>
             manager.add({
-              title: "Deployment queued",
-              description: "Registry artifacts are building cleanly.",
+              title: text("Deployment queued", "部署已加入队列"),
+              description: text(
+                "Registry artifacts are building cleanly.",
+                "Registry 产物正在顺利构建。",
+              ),
               type: "success",
               timeout: 0,
             })
           }
         >
-          Show toast
+          <StoryText en="Show toast" zh="显示通知" />
         </Button>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -29,63 +34,72 @@ function IsolatedToastDemo({ variant = "default" }: { variant?: "default" | "var
             variant="outline"
             onClick={() =>
               manager.add({
-                title: "Saved",
-                description: "Workspace settings updated.",
+                title: text("Saved", "已保存"),
+                description: text("Workspace settings updated.", "工作区设置已更新。"),
                 type: "success",
               })
             }
           >
-            Success
+            <StoryText en="Success" zh="成功" />
           </Button>
           <Button
             variant="outline"
             onClick={() =>
               manager.add({
-                title: "Update available",
-                description: "A newer Base UI release is ready.",
+                title: text("Update available", "发现新版本"),
+                description: text("A newer Base UI release is ready.", "Base UI 新版本已就绪。"),
                 type: "info",
               })
             }
           >
-            Info
+            <StoryText en="Info" zh="信息" />
           </Button>
           <Button
             variant="outline"
             onClick={() =>
               manager.add({
-                title: "Rate limit near",
-                description: "85% of monthly requests consumed.",
+                title: text("Rate limit near", "接近速率限制"),
+                description: text(
+                  "85% of monthly requests consumed.",
+                  "已消耗本月 85% 的请求配额。",
+                ),
                 type: "warning",
               })
             }
           >
-            Warning
+            <StoryText en="Warning" zh="警告" />
           </Button>
           <Button
             variant="outline"
             onClick={() =>
               manager.add({
-                title: "Publish failed",
-                description: "Check registry credentials and retry.",
+                title: text("Publish failed", "发布失败"),
+                description: text(
+                  "Check registry credentials and retry.",
+                  "请检查 Registry 凭证后重试。",
+                ),
                 type: "error",
               })
             }
           >
-            Error
+            <StoryText en="Error" zh="错误" />
           </Button>
           <Button
             variant="outline"
             onClick={() =>
               manager.add({
-                title: "Draft archived",
-                description: "You can restore it within 30 days.",
+                title: text("Draft archived", "草稿已归档"),
+                description: text(
+                  "You can restore it within 30 days.",
+                  "您可以在 30 天内恢复该草稿。",
+                ),
                 actionProps: {
-                  children: "Undo",
+                  children: text("Undo", "撤销"),
                 },
               })
             }
           >
-            With action
+            <StoryText en="With action" zh="带操作" />
           </Button>
         </div>
       )}
@@ -105,6 +119,7 @@ const meta = {
 } satisfies Meta<typeof Toaster>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

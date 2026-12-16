@@ -8,13 +8,16 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
+import { StoryText } from "../story-i18n";
 
 function InteractiveOTPDemo() {
   const [value, setValue] = useState("");
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="otp-interactive">One-time verification code</Label>
+      <Label htmlFor="otp-interactive">
+        <StoryText en="One-time verification code" zh="一次性验证码" />
+      </Label>
       <InputOTP id="otp-interactive" maxLength={6} value={value} onChange={setValue}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
@@ -28,7 +31,10 @@ function InteractiveOTPDemo() {
           <InputOTPSlot index={5} />
         </InputOTPGroup>
       </InputOTP>
-      <p className="text-xs text-muted-foreground">Entered: {value || "none"}</p>
+      <p className="text-xs text-muted-foreground">
+        <StoryText en="Entered: " zh="已输入：" />
+        {value || <StoryText en="none" zh="无" />}
+      </p>
     </div>
   );
 }
@@ -50,12 +56,15 @@ const meta = {
 } satisfies Meta<typeof InputOTP>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
     <div className="space-y-2">
-      <Label htmlFor="otp-default">Verification code</Label>
+      <Label htmlFor="otp-default">
+        <StoryText en="Verification code" zh="验证码" />
+      </Label>
       <InputOTP id="otp-default" maxLength={6}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
@@ -76,7 +85,9 @@ export const Default: Story = {
 export const FourDigitsDisabled: Story = {
   render: () => (
     <div className="space-y-2">
-      <Label htmlFor="otp-disabled">Locked PIN</Label>
+      <Label htmlFor="otp-disabled">
+        <StoryText en="Locked PIN" zh="锁定 PIN 码" />
+      </Label>
       <InputOTP id="otp-disabled" maxLength={4} defaultValue="4821" disabled>
         <InputOTPGroup>
           <InputOTPSlot index={0} />

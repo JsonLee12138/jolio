@@ -34,6 +34,13 @@ import { cn } from "@/lib/utils";
 
 export type CalendarSelectedValue = Dayjs | Dayjs[] | [Dayjs | null, Dayjs | null] | null;
 
+interface CalendarSelectionState {
+  isSelected: boolean;
+  inRange: boolean;
+  start: boolean;
+  end: boolean;
+}
+
 export interface CalendarProps {
   /** Calendar granularity view. */
   view?: CalendarView;
@@ -93,9 +100,11 @@ function getInitialAnchorFromSelected(
   if (!selected) {
     return null;
   }
+
   if (dayjs.isDayjs(selected)) {
     return selected.isValid() ? selected.locale(locale) : null;
   }
+
   if (Array.isArray(selected)) {
     for (const item of selected) {
       if (item && dayjs.isDayjs(item) && item.isValid()) {
@@ -103,19 +112,23 @@ function getInitialAnchorFromSelected(
       }
     }
   }
+
   return null;
 }
 
 function normalizeAnchorForView(date: Dayjs, view: CalendarView, locale: string): Dayjs {
   const localized = date.locale(locale);
+
   if (view === "date" || view === "week") {
     return localized.startOf("month").startOf("day");
   }
+
   return localized.startOf("year").startOf("day");
 }
 
 function canonicalizeCell(date: Dayjs, view: CalendarView, locale: string): Dayjs {
   const localized = date.locale(locale);
+
   switch (view) {
     case "week":
       return getWeekRange(localized, locale)[0];
@@ -136,8 +149,10 @@ function isSameCell(a: Dayjs, b: Dayjs, view: CalendarView, locale: string): boo
     case "week": {
       const [aStart] = getWeekRange(a, locale);
       const [bStart] = getWeekRange(b, locale);
+
       return aStart.isSame(bStart, "day");
     }
+
     case "month":
       return a.year() === b.year() && a.month() === b.month();
     case "quarter":
@@ -155,8 +170,10 @@ function compareCell(a: Dayjs, b: Dayjs, view: CalendarView, locale: string): nu
     case "week": {
       const [aStart] = getWeekRange(a, locale);
       const [bStart] = getWeekRange(b, locale);
+
       return aStart.valueOf() - bStart.valueOf();
     }
+
     case "month":
       return a.year() * 12 + a.month() - (b.year() * 12 + b.month());
     case "quarter":
@@ -171,9 +188,11 @@ function compareCell(a: Dayjs, b: Dayjs, view: CalendarView, locale: string): nu
 
 function chunkArray<T>(items: T[], size: number): T[][] {
   const rows: T[][] = [];
+
   for (let i = 0; i < items.length; i += size) {
     rows.push(items.slice(i, i + size));
   }
+
   return rows;
 }
 
@@ -227,11 +246,13 @@ function Calendar({
       parseDateValue(defaultMonth, { locale: resolvedLocale }) ??
       getInitialAnchorFromSelected(selected, resolvedLocale) ??
       dayjs().locale(resolvedLocale);
+
     return normalizeAnchorForView(initial, view, resolvedLocale);
   });
 
   const leftPanel = React.useMemo(() => {
     const base = controlledMonth ?? uncontrolledLeft;
+
     return normalizeAnchorForView(base, activeView, resolvedLocale);
   }, [controlledMonth, uncontrolledLeft, activeView, resolvedLocale]);
 
@@ -248,6 +269,7 @@ function Calendar({
     ) {
       return normalizeAnchorForView(selected[1], view, resolvedLocale);
     }
+
     return addPanelStep(
       normalizeAnchorForView(
         parseDateValue(defaultMonth, { locale: resolvedLocale }) ??
@@ -265,10 +287,13 @@ function Calendar({
     if (!unlinkPanels) {
       return addPanelStep(leftPanel, activeView, 1);
     }
+
     const normalizedRight = normalizeAnchorForView(unlinkedRight, activeView, resolvedLocale);
+
     if (comparePanelPeriod(leftPanel, normalizedRight, activeView) >= 0) {
       return addPanelStep(leftPanel, activeView, 1);
     }
+
     return normalizedRight;
   }, [unlinkPanels, leftPanel, unlinkedRight, activeView, resolvedLocale]);
 
@@ -279,16 +304,20 @@ function Calendar({
     if (hoveredDate === undefined) {
       setInternalHovered(next);
     }
+
     onHoverDate?.(next);
   };
 
   const setLeftPanel = (next: Dayjs) => {
     const normalized = normalizeAnchorForView(next, activeView, resolvedLocale);
+
     if (controlledMonth === null) {
       setUncontrolledLeft(normalized);
     }
+
     onMonthChange?.(normalized);
     onPanelChange?.(normalized, activeView);
+
     if (unlinkPanels && comparePanelPeriod(normalized, unlinkedRight, activeView) >= 0) {
       setUnlinkedRight(addPanelStep(normalized, activeView, 1));
     }
@@ -296,11 +325,14 @@ function Calendar({
 
   const setRightPanel = (next: Dayjs) => {
     const normalized = normalizeAnchorForView(next, activeView, resolvedLocale);
+
     if (!unlinkPanels) {
       const shiftedLeft = addPanelStep(normalized, activeView, -1);
       setLeftPanel(shiftedLeft);
+
       return;
     }
+
     if (comparePanelPeriod(leftPanel, normalized, activeView) < 0) {
       setUnlinkedRight(normalized);
     }
@@ -308,11 +340,13 @@ function Calendar({
 
   const shiftLeftByYear = (deltaYears: number) => {
     const step = activeView === "year" ? deltaYears * 10 : deltaYears;
+
     const candidate = normalizeAnchorForView(
       leftPanel.add(step, "year"),
       activeView,
       resolvedLocale,
     );
+
     if (
       unlinkPanels &&
       panelCount === 2 &&
@@ -321,23 +355,29 @@ function Calendar({
     ) {
       return;
     }
+
     setLeftPanel(candidate);
   };
 
   const shiftRightByYear = (deltaYears: number) => {
     const step = activeView === "year" ? deltaYears * 10 : deltaYears;
+
     const candidate = normalizeAnchorForView(
       rightPanel.add(step, "year"),
       activeView,
       resolvedLocale,
     );
+
     if (unlinkPanels) {
       if (comparePanelPeriod(leftPanel, candidate, activeView) >= 0) {
         return;
       }
+
       setUnlinkedRight(candidate);
+
       return;
     }
+
     setLeftPanel(addPanelStep(candidate, activeView, -1));
   };
 
@@ -351,9 +391,11 @@ function Calendar({
           view,
           resolvedLocale,
         );
+
         if (controlledMonth === null) {
           setUncontrolledLeft(nextAnchor);
         }
+
         onMonthChange?.(nextAnchor);
 
         if (view === "date") {
@@ -363,17 +405,21 @@ function Calendar({
           setDrillView(null);
           onPanelChange?.(nextAnchor, view);
         }
+
         return;
       }
 
       if (drillView === "month") {
         const nextAnchor = normalizeAnchorForView(cellDate, view, resolvedLocale);
+
         if (controlledMonth === null) {
           setUncontrolledLeft(nextAnchor);
         }
+
         onMonthChange?.(nextAnchor);
         setDrillView(null);
         onPanelChange?.(nextAnchor, view);
+
         return;
       }
     }
@@ -381,18 +427,22 @@ function Calendar({
     const canonical = canonicalizeCell(cellDate, activeView, resolvedLocale);
 
     if (mode === "multiple") {
-      const currentList: Dayjs[] = Array.isArray(selected)
-        ? (selected as ReadonlyArray<Dayjs | null>).filter((item): item is Dayjs =>
-            dayjs.isDayjs(item),
-          )
-        : [];
+      const selectedItems: ReadonlyArray<Dayjs | null> = Array.isArray(selected) ? selected : [];
+
+      const currentList: Dayjs[] = selectedItems.filter((item): item is Dayjs =>
+        dayjs.isDayjs(item),
+      );
+
       const exists = currentList.some((item) =>
         isSameCell(item, canonical, activeView, resolvedLocale),
       );
+
       const nextList = exists
         ? currentList.filter((item) => !isSameCell(item, canonical, activeView, resolvedLocale))
         : [...currentList, canonical];
+
       onSelect?.(nextList);
+
       return;
     }
 
@@ -404,6 +454,7 @@ function Calendar({
 
       if (!start || (start && end)) {
         onSelect?.([canonical, null]);
+
         return;
       }
 
@@ -412,7 +463,9 @@ function Calendar({
       } else {
         onSelect?.([start, canonical]);
       }
+
       updateHovered(null);
+
       return;
     }
 
@@ -424,9 +477,10 @@ function Calendar({
   const evaluateSelectionState = (
     cellDate: Dayjs,
     cellView: CalendarView,
-  ): { isSelected: boolean; inRange: boolean; start: boolean; end: boolean } => {
+  ): CalendarSelectionState => {
     if (panelCount === 1 && drillView !== null) {
       const isCurrentPanelUnit = isSameCell(cellDate, leftPanel, cellView, resolvedLocale);
+
       return {
         isSelected: isCurrentPanelUnit,
         inRange: false,
@@ -436,12 +490,11 @@ function Calendar({
     }
 
     if (mode === "multiple") {
-      const list: Dayjs[] = Array.isArray(selected)
-        ? (selected as ReadonlyArray<Dayjs | null>).filter((item): item is Dayjs =>
-            dayjs.isDayjs(item),
-          )
-        : [];
+      const selectedItems: ReadonlyArray<Dayjs | null> = Array.isArray(selected) ? selected : [];
+      const list: Dayjs[] = selectedItems.filter((item): item is Dayjs => dayjs.isDayjs(item));
+
       const matched = list.some((item) => isSameCell(item, cellDate, cellView, resolvedLocale));
+
       return { isSelected: matched, inRange: false, start: false, end: false };
     }
 
@@ -454,9 +507,11 @@ function Calendar({
       if (startVal && endVal) {
         const isStart = isSameCell(cellDate, startVal, cellView, resolvedLocale);
         const isEnd = isSameCell(cellDate, endVal, cellView, resolvedLocale);
+
         const withinRange =
           compareCell(cellDate, startVal, cellView, resolvedLocale) >= 0 &&
           compareCell(cellDate, endVal, cellView, resolvedLocale) <= 0;
+
         return {
           isSelected: isStart || isEnd,
           inRange: withinRange,
@@ -467,18 +522,23 @@ function Calendar({
 
       if (startVal && !endVal) {
         const isStartSelected = isSameCell(cellDate, startVal, cellView, resolvedLocale);
+
         if (effectiveHovered) {
           const hoveredCanonical = canonicalizeCell(effectiveHovered, cellView, resolvedLocale);
           const startCanonical = canonicalizeCell(startVal, cellView, resolvedLocale);
+
           const [previewStart, previewEnd] =
             compareCell(hoveredCanonical, startCanonical, cellView, resolvedLocale) < 0
               ? [hoveredCanonical, startCanonical]
               : [startCanonical, hoveredCanonical];
+
           const isPreviewStart = isSameCell(cellDate, previewStart, cellView, resolvedLocale);
           const isPreviewEnd = isSameCell(cellDate, previewEnd, cellView, resolvedLocale);
+
           const inPreviewRange =
             compareCell(cellDate, previewStart, cellView, resolvedLocale) >= 0 &&
             compareCell(cellDate, previewEnd, cellView, resolvedLocale) <= 0;
+
           return {
             isSelected: isStartSelected,
             inRange: inPreviewRange,
@@ -486,6 +546,7 @@ function Calendar({
             end: isPreviewEnd,
           };
         }
+
         return {
           isSelected: isStartSelected,
           inRange: false,
@@ -499,6 +560,7 @@ function Calendar({
 
     // single mode
     const singleVal = selected && dayjs.isDayjs(selected) ? selected : null;
+
     if (!singleVal) {
       return { isSelected: false, inRange: false, start: false, end: false };
     }
@@ -507,6 +569,7 @@ function Calendar({
       const [weekStart, weekEnd] = getWeekRange(singleVal, resolvedLocale);
       const dayNorm = normalizeDay(cellDate);
       const inWeek = !dayNorm.isBefore(weekStart, "day") && !dayNorm.isAfter(weekEnd, "day");
+
       return {
         isSelected: inWeek,
         inRange: inWeek,
@@ -516,6 +579,7 @@ function Calendar({
     }
 
     const isSelected = isSameCell(cellDate, singleVal, cellView, resolvedLocale);
+
     return { isSelected, inRange: false, start: false, end: false };
   };
 
@@ -602,6 +666,7 @@ function Calendar({
     const decadeStart = Math.floor(panelDate.year() / 10) * 10;
     const yearLabel = panelDate.format("YYYY");
     const monthLabel = panelDate.locale(resolvedLocale).format("MMMM");
+
     const gridAriaLabel =
       activeView === "year"
         ? `${decadeStart} - ${decadeStart + 9}`
@@ -760,6 +825,7 @@ function Calendar({
   const renderDateOrWeekGrid = (panelDate: Dayjs, gridAriaLabel: string) => {
     const days = getMonthDaysGrid(panelDate, resolvedLocale);
     const weeks = chunkArray(days, 7);
+
     const hoveredWeekStart =
       activeView === "week" && effectiveHovered
         ? getWeekRange(effectiveHovered, resolvedLocale)[0]
@@ -789,6 +855,7 @@ function Calendar({
         <tbody>
           {weeks.map((weekDays, rowIndex) => {
             const rowWeekStart = weekDays[0] ? getWeekRange(weekDays[0], resolvedLocale)[0] : null;
+
             const isWeekHovered = Boolean(
               hoveredWeekStart && rowWeekStart && hoveredWeekStart.isSame(rowWeekStart, "day"),
             );
@@ -806,9 +873,11 @@ function Calendar({
                   const isPrevMonth =
                     day.year() < panelDate.year() ||
                     (day.year() === panelDate.year() && day.month() < panelDate.month());
+
                   const isNextMonth =
                     day.year() > panelDate.year() ||
                     (day.year() === panelDate.year() && day.month() > panelDate.month());
+
                   const isOutside = isPrevMonth || isNextMonth;
 
                   if (isOutside && !showOutsideDays) {
@@ -818,6 +887,7 @@ function Calendar({
                   const isToday = day.isSame(today, "day");
                   const disabled = isPeriodDisabled(day, activeView, disabledDate, resolvedLocale);
                   const sel = evaluateSelectionState(day, activeView);
+
                   const cellType: CalendarCellType = isPrevMonth
                     ? "prev-month"
                     : isNextMonth
@@ -844,10 +914,13 @@ function Calendar({
                   const formattedDateLabel = day
                     .locale(resolvedLocale)
                     .format("dddd, MMMM D, YYYY");
+
                   const ariaLabelParts = [formattedDateLabel];
+
                   if (isToday) {
                     ariaLabelParts.unshift("Today");
                   }
+
                   if (sel.isSelected) {
                     ariaLabelParts.push("selected");
                   }
@@ -944,10 +1017,12 @@ function Calendar({
             <tr key={`month-row-${rowIdx}`} role="row" className="mt-1.5 flex w-full gap-1.5">
               {rowMonths.map((monthDate) => {
                 const isCurrent = monthDate.isSame(currentMonth, "month");
+
                 const disabled =
                   panelCount === 1 && drillView !== null
                     ? false
                     : isPeriodDisabled(monthDate, "month", disabledDate, resolvedLocale);
+
                 const sel = evaluateSelectionState(monthDate, "month");
                 const text = localeMeta.monthsShort[monthDate.month()] ?? monthDate.format("MMM");
 
@@ -967,6 +1042,7 @@ function Calendar({
                 const isSingleSelected = sel.isSelected && !sel.start && !sel.end && !sel.inRange;
                 const isRangeMiddle = sel.inRange && !sel.start && !sel.end;
                 const fullMonthLabel = monthDate.locale(resolvedLocale).format("MMMM YYYY");
+
                 const monthAriaLabel = fullMonthLabel
                   .toLowerCase()
                   .split(/\s+/)
@@ -1038,15 +1114,18 @@ function Calendar({
             {quarters.map((quarterDate) => {
               const qNum = quarterDate.quarter();
               const text = `Q${qNum}`;
+
               const isCurrent =
                 quarterDate.year() === currentQuarter.year() &&
                 quarterDate.quarter() === currentQuarter.quarter();
+
               const disabled = isPeriodDisabled(
                 quarterDate,
                 "quarter",
                 disabledDate,
                 resolvedLocale,
               );
+
               const sel = evaluateSelectionState(quarterDate, "quarter");
 
               const context: CalendarCellContext = {
@@ -1130,10 +1209,12 @@ function Calendar({
               {rowYears.map((yearDate) => {
                 const yr = yearDate.year();
                 const isCurrent = yr === currentYear;
+
                 const disabled =
                   panelCount === 1 && drillView !== null
                     ? false
                     : isPeriodDisabled(yearDate, "year", disabledDate, resolvedLocale);
+
                 const sel = evaluateSelectionState(yearDate, "year");
 
                 const context: CalendarCellContext = {

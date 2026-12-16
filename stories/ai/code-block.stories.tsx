@@ -12,6 +12,7 @@ import {
   CodeBlockTitle,
 } from "@/components/ai/code-block";
 import { useHighlightedCode } from "@/hooks/use-highlighted-code";
+import { StoryText } from "../story-i18n";
 
 const sampleTsx = `import { Button } from "@/components/ui/button";
 
@@ -49,6 +50,7 @@ const meta = {
 } satisfies Meta<typeof CodeBlock>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 function HighlightedCodeBlockDemo({
@@ -81,7 +83,9 @@ function HighlightedCodeBlockDemo({
         ))}
       </CodeBlockContent>
       <CodeBlockFooter className="text-xs">
-        <span>TSX · Shiki highlighted</span>
+        <span>
+          <StoryText en="TSX · Shiki highlighted" zh="TSX · Shiki 高亮" />
+        </span>
       </CodeBlockFooter>
     </CodeBlock>
   );

@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIResponse } from "@playwright/test";
+
+async function readJsonPayload<T>(response: APIResponse): Promise<T> {
+  // SAFETY: Static Storybook and `/r/*.json` build endpoints return structured JSON matching `T`.
+  return (await response.json()) as T;
+}
 
 test.describe("Storybook static site and registry endpoints", () => {
   test("renders Introduction, Button, Dialog, and Accordion docs without uncaught errors", async ({
@@ -20,13 +25,17 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const previewFrame = page.frameLocator("#storybook-preview-iframe");
 
-    await page.goto("/?path=/docs/introduction--docs");
+    await page.goto("/?path=/docs/introduction--docs&globals=locale:en;theme:light");
     await expect(previewFrame.getByRole("heading", { name: "Jolio" })).toBeVisible();
     await expect(previewFrame.getByText("Mode A: Pure Registry Distribution")).toBeVisible();
-    await expect(previewFrame.getByText("59 base-nova base UI components")).toBeVisible();
+    await expect(previewFrame.getByText("61 base-nova base UI components")).toBeVisible();
     await expect(previewFrame.getByText("8 AI & code components")).toBeVisible();
 
-    await page.goto("/?path=/docs/installation--docs");
+    await page.goto("/?path=/docs/introduction--docs&globals=locale:zh;theme:dark");
+    await expect(previewFrame.getByText("架构设计（Mode A：纯源码分发）")).toBeVisible();
+    await expect(previewFrame.locator("html")).toHaveClass(/dark/);
+
+    await page.goto("/?path=/docs/installation--docs&globals=locale:en;theme:light");
     await expect(previewFrame.getByRole("heading", { name: "Installation" })).toBeVisible();
     await expect(previewFrame.getByText("AnimateUIProvider").first()).toBeVisible();
 
@@ -45,6 +54,63 @@ test.describe("Storybook static site and registry endpoints", () => {
     await expect(
       previewFrame.getByRole("button", { name: "What is Mode A registry distribution?" }).first(),
     ).toBeVisible();
+
+    await page.goto("/?path=/docs/hooks-overview--docs&globals=locale:en;theme:light");
+    await expect(previewFrame.getByRole("heading", { name: "Hooks Overview" })).toBeVisible();
+    await expect(previewFrame.getByText("useModal", { exact: true }).first()).toBeVisible();
+
+    await page.goto("/?path=/docs/hooks-usemodal-useconfirm--docs&globals=locale:en;theme:light");
+    await expect(
+      previewFrame.getByRole("heading", { name: "useModal & useConfirm" }),
+    ).toBeVisible();
+    await expect(previewFrame.getByText("beforeOpen", { exact: true }).first()).toBeVisible();
+    await expect(previewFrame.getByText("afterClose", { exact: true }).first()).toBeVisible();
+
+    await previewFrame.getByRole("link", { name: "CMS/ProModal" }).first().click();
+    await expect(
+      previewFrame.getByRole("heading", { name: "ProModal", exact: true }),
+    ).toBeVisible();
+
+    await page.goto("/?path=/docs/cms-schemaform--docs&globals=locale:zh;theme:light");
+    await expect(
+      previewFrame.getByRole("heading", { name: "SchemaForm", exact: true }),
+    ).toBeVisible();
+    await expect(previewFrame.getByText("Schema 智能表单", { exact: true })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "安装" })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "属性与调试" })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "示例" })).toBeVisible();
+    await expect(previewFrame.getByRole("link", { name: "Hooks/useSchemaForm" })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "稀疏 fieldsUI 覆盖" })).toBeVisible();
+    await expect(
+      previewFrame.getByRole("heading", { name: ".meta() 与 fieldsUI 混合覆盖" }),
+    ).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "自定义业务字段注册" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "稀疏 fieldsUI 覆盖" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "自定义业务字段注册" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "文档" }).first()).toBeVisible();
+
+    await page.goto("/?path=/docs/cms-schemaform--docs&globals=locale:en;theme:light");
+    await expect(
+      previewFrame.getByRole("heading", { name: "SchemaForm", exact: true }),
+    ).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "Installation" })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "Props & Controls" })).toBeVisible();
+    await expect(previewFrame.getByRole("heading", { name: "Examples" })).toBeVisible();
+    await expect(
+      previewFrame.getByRole("heading", { name: "Sparse Fields UI Override" }),
+    ).toBeVisible();
+    await expect(
+      previewFrame.getByRole("heading", { name: "Meta With Fields UI Override" }),
+    ).toBeVisible();
+    await expect(
+      previewFrame.getByRole("heading", { name: "Custom Business Widgets" }),
+    ).toBeVisible();
+    await expect(previewFrame.getByText(/Single-mode Zod v4 form builder/).first()).toBeVisible();
+
+    await page.goto("/?path=/docs/ui-button--docs&globals=locale:zh;theme:light");
+    await expect(previewFrame.getByRole("heading", { name: "Button", exact: true })).toBeVisible();
+    await expect(previewFrame.getByText("按钮", { exact: true }).first()).toBeVisible();
+    await expect(previewFrame.getByText(/无障碍按钮原语/).first()).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
@@ -150,6 +216,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     const firstTrigger = page.getByRole("button", {
       name: "What is Mode A registry distribution?",
     });
+
     const secondTrigger = page.getByRole("button", {
       name: "How does Animate UI integrate with Base UI?",
     });
@@ -176,10 +243,12 @@ test.describe("Storybook static site and registry endpoints", () => {
   test("serves valid static registry JSON endpoints under /r/", async ({ request }) => {
     const registryResponse = await request.get("/r/registry.json");
     expect(registryResponse.status()).toBe(200);
-    const registryJson = (await registryResponse.json()) as {
+
+    const registryJson = await readJsonPayload<{
       name: string;
       items: Array<{ name: string; registryDependencies?: string[] }>;
-    };
+    }>(registryResponse);
+
     expect(registryJson.name).toBe("jolio");
     expect(registryJson.items.length).toBeGreaterThanOrEqual(73);
     expect(registryJson.items.map((item) => item.name)).toEqual(
@@ -211,31 +280,37 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const utilsResponse = await request.get("/r/utils.json");
     expect(utilsResponse.status()).toBe(200);
-    const utilsJson = (await utilsResponse.json()) as {
+
+    const utilsJson = await readJsonPayload<{
       name: string;
       files: Array<{ path: string; content: string }>;
-    };
+    }>(utilsResponse);
+
     expect(utilsJson.name).toBe("utils");
     expect(utilsJson.files.some((file) => file.path.endsWith("utils.ts"))).toBe(true);
     expect(utilsJson.files[0]?.content).toContain("export function cn");
 
     const themeResponse = await request.get("/r/theme.json");
     expect(themeResponse.status()).toBe(200);
-    const themeJson = (await themeResponse.json()) as {
+
+    const themeJson = await readJsonPayload<{
       name: string;
       files: Array<{ path: string; content: string }>;
-    };
+    }>(themeResponse);
+
     expect(themeJson.name).toBe("theme");
     expect(themeJson.files.some((file) => file.path.endsWith("globals.css"))).toBe(true);
     expect(themeJson.files[0]?.content).toContain("@theme inline");
 
     const buttonResponse = await request.get("/r/button.json");
     expect(buttonResponse.status()).toBe(200);
-    const buttonJson = (await buttonResponse.json()) as {
+
+    const buttonJson = await readJsonPayload<{
       name: string;
       registryDependencies: string[];
       files: Array<{ path: string; content: string }>;
-    };
+    }>(buttonResponse);
+
     expect(buttonJson.name).toBe("button");
     expect(buttonJson.registryDependencies).toContain("@jolio/utils");
 
@@ -246,12 +321,14 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const dialogResponse = await request.get("/r/dialog.json");
     expect(dialogResponse.status()).toBe(200);
-    const dialogJson = (await dialogResponse.json()) as {
+
+    const dialogJson = await readJsonPayload<{
       name: string;
       dependencies: string[];
       registryDependencies: string[];
       files: Array<{ path: string; content: string }>;
-    };
+    }>(dialogResponse);
+
     expect(dialogJson.name).toBe("dialog");
     expect(dialogJson.dependencies).toEqual(
       expect.arrayContaining(["@animate-ui/react", "motion", "@base-ui/react"]),
@@ -265,11 +342,13 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const dateResponse = await request.get("/r/date.json");
     expect(dateResponse.status()).toBe(200);
-    const dateJson = (await dateResponse.json()) as {
+
+    const dateJson = await readJsonPayload<{
       name: string;
       dependencies?: string[];
       files: Array<{ path: string; content: string }>;
-    };
+    }>(dateResponse);
+
     expect(dateJson.name).toBe("date");
     expect(dateJson.dependencies ?? []).toContain("dayjs");
     expect(dateJson.dependencies ?? []).not.toContain("date-fns");
@@ -295,11 +374,13 @@ test.describe("Storybook static site and registry endpoints", () => {
     ] as const) {
       const itemResponse = await request.get(`/r/${itemName}.json`);
       expect(itemResponse.status()).toBe(200);
-      const itemJson = (await itemResponse.json()) as {
+
+      const itemJson = await readJsonPayload<{
         name: string;
         dependencies?: string[];
         registryDependencies?: string[];
-      };
+      }>(itemResponse);
+
       expect(itemJson.name).toBe(itemName);
       expect(itemJson.dependencies ?? []).not.toContain("date-fns");
       expect(itemJson.dependencies ?? []).not.toContain("react-day-picker");
@@ -310,23 +391,27 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const bubbleResponse = await request.get("/r/bubble.json");
     expect(bubbleResponse.status()).toBe(200);
-    const bubbleJson = (await bubbleResponse.json()) as {
+
+    const bubbleJson = await readJsonPayload<{
       name: string;
       categories?: string[];
       files: Array<{ path: string; target?: string }>;
-    };
+    }>(bubbleResponse);
+
     expect(bubbleJson.name).toBe("bubble");
     expect(bubbleJson.categories).toEqual(["ai"]);
     expect(bubbleJson.files[0]?.target).toBe("@components/ai/bubble.tsx");
 
     const searchFormResponse = await request.get("/r/search-form.json");
     expect(searchFormResponse.status()).toBe(200);
-    const searchFormJson = (await searchFormResponse.json()) as {
+
+    const searchFormJson = await readJsonPayload<{
       name: string;
       categories?: string[];
       registryDependencies?: string[];
       files: Array<{ path: string; target?: string }>;
-    };
+    }>(searchFormResponse);
+
     expect(searchFormJson.name).toBe("search-form");
     expect(searchFormJson.categories).toEqual(["cms"]);
     expect(searchFormJson.files.map((file) => file.target)).toEqual([
@@ -355,13 +440,15 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const proTableResponse = await request.get("/r/pro-table.json");
     expect(proTableResponse.status()).toBe(200);
-    const proTableJson = (await proTableResponse.json()) as {
+
+    const proTableJson = await readJsonPayload<{
       name: string;
       categories?: string[];
       dependencies?: string[];
       registryDependencies?: string[];
       files: Array<{ path: string; target?: string }>;
-    };
+    }>(proTableResponse);
+
     expect(proTableJson.name).toBe("pro-table");
     expect(proTableJson.categories).toEqual(["cms"]);
     expect(proTableJson.dependencies ?? []).toEqual(
@@ -399,18 +486,18 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const rowActionBarResponse = await request.get("/r/row-action-bar.json");
     expect(rowActionBarResponse.status()).toBe(200);
-    const rowActionBarJson = (await rowActionBarResponse.json()) as {
+
+    const rowActionBarJson = await readJsonPayload<{
       name: string;
       categories?: string[];
       dependencies?: string[];
       registryDependencies?: string[];
       files: Array<{ path: string; target?: string }>;
-    };
+    }>(rowActionBarResponse);
+
     expect(rowActionBarJson.name).toBe("row-action-bar");
     expect(rowActionBarJson.categories).toEqual(["cms"]);
-    expect(rowActionBarJson.dependencies ?? []).toEqual(
-      expect.arrayContaining(["lucide-react"]),
-    );
+    expect(rowActionBarJson.dependencies ?? []).toEqual(expect.arrayContaining(["lucide-react"]));
     expect(rowActionBarJson.registryDependencies ?? []).toEqual(
       expect.arrayContaining(["@jolio/button", "@jolio/dropdown-menu", "@jolio/utils"]),
     );
@@ -434,6 +521,7 @@ test.describe("Storybook static site and registry endpoints", () => {
           if (entry.isFile() && entry.name.endsWith(".tsx")) {
             return [entry.name.replace(/\.tsx$/, "")];
           }
+
           if (
             entry.isDirectory() &&
             fs.existsSync(
@@ -442,6 +530,7 @@ test.describe("Storybook static site and registry endpoints", () => {
           ) {
             return [entry.name];
           }
+
           return [];
         })
         .sort();
@@ -450,7 +539,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     const aiSlugs = readSlugs("ai");
     const cmsSlugs = readSlugs("cms");
 
-    expect(uiSlugs).toHaveLength(59);
+    expect(uiSlugs).toHaveLength(61);
     expect(aiSlugs).toHaveLength(8);
     expect(cmsSlugs.length).toBeGreaterThanOrEqual(1);
     expect(cmsSlugs).toContain("search-form");
@@ -458,7 +547,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     const indexResponse = await request.get("/index.json");
     expect(indexResponse.status()).toBe(200);
 
-    const indexJson = (await indexResponse.json()) as {
+    const indexJson = await readJsonPayload<{
       v: number;
       entries: Record<
         string,
@@ -470,7 +559,7 @@ test.describe("Storybook static site and registry endpoints", () => {
           importPath?: string;
         }
       >;
-    };
+    }>(indexResponse);
 
     expect(indexJson.v).toBeGreaterThanOrEqual(5);
 
@@ -484,14 +573,17 @@ test.describe("Storybook static site and registry endpoints", () => {
       const groupEntries = Object.values(indexJson.entries).filter((entry) =>
         entry.title.startsWith(prefix),
       );
+
       const uniqueTitles = new Set(groupEntries.map((entry) => entry.title));
       expect(uniqueTitles.size).toBe(slugs.length);
 
       for (const slug of slugs) {
         const normalizedTitle = `${prefix.toLowerCase()}${slug.replaceAll("-", "")}`;
+
         const matchingEntries = groupEntries.filter(
           (entry) => entry.title.toLowerCase() === normalizedTitle,
         );
+
         expect(
           matchingEntries.length,
           `Missing Storybook entries for ${prefix}${slug}`,
@@ -526,9 +618,10 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     const indexResponse = await request.get("/index.json");
     expect(indexResponse.status()).toBe(200);
-    const indexJson = (await indexResponse.json()) as {
+
+    const indexJson = await readJsonPayload<{
       entries: Record<string, { id: string; title: string; type: "story" | "docs" }>;
-    };
+    }>(indexResponse);
 
     const representativeTitles = [
       "UI/Card", // General & Layout
@@ -540,17 +633,25 @@ test.describe("Storybook static site and registry endpoints", () => {
       "UI/Tabs", // Navigation & Menus
       "UI/Chart", // Data Display
       "UI/DataTable", // Data Display
+      "UI/Tag", // Data Display
+      "UI/Tree", // Data Display
       "UI/Typography", // Data Display
       "AI/CodeBlock", // AI Components
+      "CMS/FileUpload", // CMS Components
+      "CMS/ProDescriptions", // CMS Components
+      "CMS/ProModal", // CMS Components
       "CMS/ProTable", // CMS Components
       "CMS/RowActionBar", // CMS Components
+      "CMS/SchemaForm", // CMS Components
       "CMS/SearchForm", // CMS Components
+      "CMS/TreeSelect", // CMS Components
     ];
 
     for (const title of representativeTitles) {
       const firstStory = Object.values(indexJson.entries).find(
         (entry) => entry.title === title && entry.type === "story",
       );
+
       expect(firstStory, `Missing story entry for ${title}`).toBeDefined();
 
       await page.goto(`/iframe.html?id=${firstStory!.id}&viewMode=story`);

@@ -12,13 +12,17 @@ import {
 } from "@/components/ui/input-group";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 function CopyableInputGroupDemo() {
+  const { text } = useStoryLocale();
   const [copied, setCopied] = useState(false);
 
   return (
     <div className="w-full max-w-sm space-y-1.5">
-      <Label htmlFor="ig-interactive-url">Registry endpoint</Label>
+      <Label htmlFor="ig-interactive-url">
+        <StoryText en="Registry endpoint" zh="Registry 接口地址" />
+      </Label>
       <InputGroup>
         <InputGroupAddon align="inline-start">
           <InputGroupText>https://</InputGroupText>
@@ -30,7 +34,9 @@ function CopyableInputGroupDemo() {
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={copied ? "Copied endpoint" : "Copy endpoint"}
+            aria-label={
+              copied ? text("Copied endpoint", "已复制地址") : text("Copy endpoint", "复制地址")
+            }
             onClick={() => setCopied((prev) => !prev)}
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
@@ -53,54 +59,78 @@ const meta = {
 } satisfies Meta<typeof InputGroup>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
-    <div className="w-full max-w-sm space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="ig-search">Search registry</Label>
-        <InputGroup>
-          <InputGroupAddon align="inline-start">
-            <SearchIcon aria-hidden="true" />
-          </InputGroupAddon>
-          <InputGroupInput id="ig-search" placeholder="Filter 63 components..." />
-          <InputGroupAddon align="inline-end">
-            <Kbd className="text-foreground/80">⌘K</Kbd>
-          </InputGroupAddon>
-        </InputGroup>
+  render: function DefaultInputGroup() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="w-full max-w-sm space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="ig-search">
+            <StoryText en="Search registry" zh="搜索 Registry" />
+          </Label>
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              id="ig-search"
+              placeholder={text("Filter 63 components...", "筛选 63 个组件...")}
+            />
+            <InputGroupAddon align="inline-end">
+              <Kbd className="text-foreground/80">⌘K</Kbd>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="ig-price">
+            <StoryText en="Monthly budget" zh="月度预算" />
+          </Label>
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>$</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput id="ig-price" type="number" defaultValue="49" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>USD</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="ig-price">Monthly budget</Label>
-        <InputGroup>
-          <InputGroupAddon align="inline-start">
-            <InputGroupText>$</InputGroupText>
-          </InputGroupAddon>
-          <InputGroupInput id="ig-price" type="number" defaultValue="49" />
-          <InputGroupAddon align="inline-end">
-            <InputGroupText>USD</InputGroupText>
-          </InputGroupAddon>
-        </InputGroup>
-      </div>
-    </div>
-  ),
+    );
+  },
 };
 
 export const WithTextarea: Story = {
-  render: () => (
-    <div className="w-full max-w-sm space-y-1.5">
-      <Label htmlFor="ig-notes">Release summary</Label>
-      <InputGroup>
-        <InputGroupTextarea id="ig-notes" placeholder="Write changelog notes..." rows={3} />
-        <InputGroupAddon align="block-end" className="justify-between border-t pt-2">
-          <InputGroupText>Markdown supported</InputGroupText>
-          <InputGroupButton variant="secondary" size="xs">
-            Preview
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
-    </div>
-  ),
+  render: function InputGroupWithTextarea() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="w-full max-w-sm space-y-1.5">
+        <Label htmlFor="ig-notes">
+          <StoryText en="Release summary" zh="发布摘要" />
+        </Label>
+        <InputGroup>
+          <InputGroupTextarea
+            id="ig-notes"
+            placeholder={text("Write changelog notes...", "编写更新日志...")}
+            rows={3}
+          />
+          <InputGroupAddon align="block-end" className="justify-between border-t pt-2">
+            <InputGroupText>
+              <StoryText en="Markdown supported" zh="支持 Markdown" />
+            </InputGroupText>
+            <InputGroupButton variant="secondary" size="xs">
+              <StoryText en="Preview" zh="预览" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
+    );
+  },
 };
 
 export const Interactive: Story = {

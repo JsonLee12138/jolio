@@ -34,5 +34,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["registry", "stories", ".storybook/preview.*", ".storybook/vitest.setup.*"]
+  "include": [
+    "registry",
+    "stories",
+    ".storybook/manager.*",
+    ".storybook/preview.*",
+    ".storybook/vitest.setup.*"
+  ]
 }

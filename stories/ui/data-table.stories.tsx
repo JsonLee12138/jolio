@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, DataTableColumnHeader } from "@/components/ui/data-table";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 type Payment = {
   id: string;
@@ -22,41 +23,63 @@ const samplePayments: Payment[] = [
   { id: "2n8yw6kj", amount: 185, status: "processing", email: "nina.patel@example.com" },
 ];
 
-const paymentColumns: ColumnDef<Payment>[] = [
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => {
-      const status = row.getValue<Payment["status"]>("status");
-      const variant =
-        status === "failed" ? "destructive" : status === "success" ? "secondary" : "outline";
-      return (
-        <Badge variant={variant} className="capitalize">
-          {status}
-        </Badge>
-      );
+const STATUS_ZH_MAP: Record<Payment["status"], string> = {
+  pending: "待处理",
+  processing: "处理中",
+  success: "成功",
+  failed: "失败",
+};
+
+function createPaymentColumns(isZh: boolean): ColumnDef<Payment>[] {
+  return [
+    {
+      accessorKey: "status",
+      header: isZh ? "状态" : "Status",
+      cell: ({ row }) => {
+        const status = row.getValue<Payment["status"]>("status");
+
+        const variant =
+          status === "failed" ? "destructive" : status === "success" ? "secondary" : "outline";
+
+        return (
+          <Badge variant={variant} className="capitalize">
+            {isZh ? STATUS_ZH_MAP[status] : status}
+          </Badge>
+        );
+      },
     },
-  },
-  {
-    accessorKey: "email",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Email" />,
-    cell: ({ row }) => <div className="lowercase">{row.getValue<string>("email")}</div>,
-  },
-  {
-    accessorKey: "amount",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Amount" className="justify-end" />
-    ),
-    cell: ({ row }) => {
-      const amount = Number.parseFloat(row.getValue("amount"));
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount);
-      return <div className="text-right font-medium">{formatted}</div>;
+    {
+      accessorKey: "email",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title={isZh ? "邮箱" : "Email"} />
+      ),
+      cell: ({ row }) => <div className="lowercase">{row.getValue<string>("email")}</div>,
     },
-  },
-];
+    {
+      accessorKey: "amount",
+      header: ({ column }) => (
+        <DataTableColumnHeader
+          column={column}
+          title={isZh ? "金额" : "Amount"}
+          className="justify-end"
+        />
+      ),
+      cell: ({ row }) => {
+        const amount = Number.parseFloat(row.getValue("amount"));
+
+        const formatted = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+        }).format(amount);
+
+        return <div className="text-right font-medium">{formatted}</div>;
+      },
+    },
+  ];
+}
+
+const paymentColumns: ColumnDef<Payment>[] = createPaymentColumns(false);
+const zhPaymentColumns: ColumnDef<Payment>[] = createPaymentColumns(true);
 
 const meta = {
   title: "UI/DataTable",
@@ -78,12 +101,45 @@ const meta = {
 } satisfies Meta<typeof DataTable<Payment, unknown>>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  render: function DefaultStory(args) {
+    const { isZh } = useStoryLocale();
+
+    return (
+      <DataTable
+        {...args}
+        columns={isZh ? zhPaymentColumns : args.columns}
+        searchPlaceholder={
+          isZh && args.searchPlaceholder === "Filter emails..."
+            ? "筛选邮箱..."
+            : args.searchPlaceholder
+        }
+        emptyMessage={isZh ? <StoryText en="No results." zh="暂无结果。" /> : args.emptyMessage}
+      />
+    );
+  },
+};
 
 export const Interactive: Story = {
-  render: (args) => <DataTable {...args} />,
+  render: function InteractiveStory(args) {
+    const { isZh } = useStoryLocale();
+
+    return (
+      <DataTable
+        {...args}
+        columns={isZh ? zhPaymentColumns : args.columns}
+        searchPlaceholder={
+          isZh && args.searchPlaceholder === "Filter emails..."
+            ? "筛选邮箱..."
+            : args.searchPlaceholder
+        }
+        emptyMessage={isZh ? <StoryText en="No results." zh="暂无结果。" /> : args.emptyMessage}
+      />
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);

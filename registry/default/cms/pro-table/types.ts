@@ -10,10 +10,7 @@ import type {
   Table as TanStackTable,
   VisibilityState,
 } from "@tanstack/react-table";
-import type {
-  RowActionItem,
-  RowActionOverflowStrategy,
-} from "@/components/cms/row-action-bar";
+import type { RowActionItem, RowActionOverflowStrategy } from "@/components/cms/row-action-bar";
 import type {
   SearchFieldConfig,
   SearchFieldNames,
@@ -22,6 +19,23 @@ import type {
   SearchFormProps,
   SearchFormValues,
 } from "@/components/cms/search-form";
+
+import type { DateLike } from "@/lib/date";
+import type { DataPrimitive, DataRecord, DataValue } from "@/lib/utils";
+
+export type ProTableParamValue =
+  | DataPrimitive
+  | DateLike
+  | SortingState
+  | ReadonlyArray<DataPrimitive | DateLike>;
+
+export interface ProTableRequestParams {
+  [key: string]: ProTableParamValue;
+}
+
+export type ProTableError = Error | DataValue;
+
+export type ProTableRefetchResult = void | DataValue | object;
 
 export type ProTableDensity = "compact" | "default" | "comfortable";
 
@@ -56,9 +70,8 @@ type MakeColumnSearchOptionsOptional<T> = T extends { type: "select" | "combobox
       label?: string;
     };
 
-export type ProTableColumnSearchConfig<
-  TValues extends SearchFormValues = SearchFormValues,
-> = MakeColumnSearchOptionsOptional<SearchFieldConfig<TValues>>;
+export type ProTableColumnSearchConfig<TValues extends SearchFormValues = SearchFormValues> =
+  MakeColumnSearchOptionsOptional<SearchFieldConfig<TValues>>;
 
 export interface ProTableRowActionsMeta<TData = unknown> {
   items: (row: TData) => ReadonlyArray<RowActionItem<TData>>;
@@ -110,8 +123,7 @@ export interface ProTableColumnMeta<
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData extends RowData, TValue>
-    extends ProTableColumnMeta<TData, TValue> {}
+  interface ColumnMeta<TData extends RowData, TValue> extends ProTableColumnMeta<TData, TValue> {}
 }
 
 export interface ProTablePaginationState {
@@ -160,7 +172,13 @@ export interface ProTableLabels {
   copySuccess: string;
   copyLabel: string;
   rowsPerPage: string;
-  pageSummary: (page: number, pageCount: number, total: number, start: number, end: number) => string;
+  pageSummary: (
+    page: number,
+    pageCount: number,
+    total: number,
+    start: number,
+    end: number,
+  ) => string;
   firstPage: string;
   previousPage: string;
   nextPage: string;
@@ -202,8 +220,10 @@ export interface ProTableSelectionContext<TData> {
   clearSelection: () => void;
 }
 
-export interface ProTableSearchOptions<TParams extends SearchFormValues = SearchFormValues>
-  extends Omit<SearchFormProps<TParams>, "fields" | "className"> {
+export interface ProTableSearchOptions<
+  TParams extends SearchFormValues = SearchFormValues,
+  TData = DataRecord,
+> extends Omit<SearchFormProps<TParams>, "fields" | "className"> {
   /** Additional or override search fields merged with column-derived `meta.search` fields. */
   fields?: ReadonlyArray<SearchFieldConfig<TParams>>;
   /** Disables the search form entirely. */
@@ -211,15 +231,12 @@ export interface ProTableSearchOptions<TParams extends SearchFormValues = Search
   /** Initial visibility of the search form when `searchToggle` tool is enabled (defaults to `true`). */
   defaultVisible?: boolean;
   /** Custom client-side row predicate used when `manualFiltering` is `false`. */
-  clientFilterFn?: (row: unknown, searchValues: Partial<TParams>) => boolean;
+  clientFilterFn?: (row: TData, searchValues: Partial<TParams>) => boolean;
   /** Additional class names applied to the `SearchForm` container. */
   className?: string;
 }
 
-export interface ProTableProps<
-  TData,
-  TParams extends SearchFormValues = SearchFormValues,
-> {
+export interface ProTableProps<TData, TParams extends SearchFormValues = SearchFormValues> {
   /** TanStack Table column definitions (optionally enriched via `meta`). */
   columns: ColumnDef<TData>[];
   /** Table rows for the current page (server mode) or full dataset (client mode). */
@@ -229,7 +246,7 @@ export interface ProTableProps<
   /** Optional loading text shown in the table loading overlay. */
   loadingText?: React.ReactNode;
   /** Error state rendered inside the table area when defined. */
-  error?: unknown;
+  error?: ProTableError;
   /** Stable row identity resolver (used for selection, expansion, and React keys). */
   getRowId?: (originalRow: TData, index: number, parent?: Row<TData>) => string;
   /**
@@ -257,7 +274,7 @@ export interface ProTableProps<
   /** Callback invoked when the user clicks the refresh tool or error retry button. */
   onRefresh?: () => void;
   /** Search form integration config (`false` disables search completely). */
-  search?: ProTableSearchOptions<TParams> | false;
+  search?: ProTableSearchOptions<TParams, TData> | false;
   /** Controlled pagination state or `false` to disable pagination. */
   pagination?: ProTablePaginationState | false;
   /** Initial page size when pagination is uncontrolled (defaults to `10`). */
@@ -309,7 +326,7 @@ export interface ProTableProps<
   /** Callback fired when column visibility, order, pinning, or density changes. */
   onColumnSettingsChange?: (settings: ProTableColumnSettingsState) => void;
   /** Storage key used to persist column settings in `columnSettingStore`. */
-  columnSettingKey?: string | readonly unknown[];
+  columnSettingKey?: string | QueryKeyLike;
   /** Custom persistence store overriding `ProTableProvider` / `localStorage`. */
   columnSettingStore?: ProTableColumnSettingStoreLike;
   /** Enables sticky header and bounded vertical scrolling inside the table viewport. */
@@ -317,7 +334,7 @@ export interface ProTableProps<
   /** Custom empty state content when no rows are available. */
   emptyState?: React.ReactNode;
   /** Custom error state node or renderer receiving `(error, retry)`. */
-  errorState?: React.ReactNode | ((error: unknown, retry?: () => void) => React.ReactNode);
+  errorState?: React.ReactNode | ((error: ProTableError, retry?: () => void) => React.ReactNode);
   /** Per-instance copy/i18n label overrides. */
   labels?: Partial<ProTableLabels>;
   /** Additional classes applied to the outer `ProTable` wrapper. */
@@ -333,17 +350,17 @@ export interface ProTableQueryResult<TItem> {
   pageSize?: number;
 }
 
-export type QueryKeyLike = readonly unknown[];
+export type QueryKeyLike = ReadonlyArray<DataValue | ProTableRequestParams>;
 
-export interface UseQueryLikeResult<TData = unknown> {
+export interface UseQueryLikeResult<TData = DataValue> {
   data: TData | undefined;
   isLoading: boolean;
   isFetching: boolean;
-  refetch: () => Promise<unknown>;
-  error: unknown;
+  refetch: () => Promise<ProTableRefetchResult>;
+  error: ProTableError;
 }
 
-export type UseQueryLike<TData = unknown, TQueryFnData = TData> = (options: {
+export type UseQueryLike<TData = DataValue, TQueryFnData = TData> = (options: {
   queryKey: QueryKeyLike;
   queryFn: () => Promise<TQueryFnData>;
   enabled?: boolean;
@@ -381,7 +398,7 @@ export interface UseProTableQueryOptionsBase<
   paramsTransform?: (
     params: Partial<TParams> & { page: number; pageSize: number; sorting: SortingState },
     pagination: ProTablePaginationState,
-  ) => Record<string, unknown>;
+  ) => ProTableRequestParams;
   /** Synchronizes page and pageSize when the API response specifies them (defaults to `true`). */
   syncPaginationFromResult?: boolean;
 }
@@ -390,9 +407,7 @@ export interface UseProTableQueryOptionsSimple<
   TItem,
   TParams extends SearchFormValues,
 > extends UseProTableQueryOptionsBase<TItem, TParams, ProTableQueryResult<TItem>> {
-  queryFn: (
-    params: Record<string, unknown>,
-  ) => Promise<ProTableQueryResult<TItem>>;
+  queryFn: (params: ProTableRequestParams) => Promise<ProTableQueryResult<TItem>>;
   resultTransform?: undefined;
 }
 
@@ -401,7 +416,7 @@ export interface UseProTableQueryOptionsWithTransform<
   TParams extends SearchFormValues,
   TQueryFnData,
 > extends UseProTableQueryOptionsBase<TItem, TParams, TQueryFnData> {
-  queryFn: (params: Record<string, unknown>) => Promise<TQueryFnData>;
+  queryFn: (params: ProTableRequestParams) => Promise<TQueryFnData>;
   resultTransform: (data: TQueryFnData) => ProTableQueryResult<TItem>;
 }
 
@@ -421,7 +436,7 @@ export interface UseProTableQueryResult<
   loading: boolean;
   isLoading: boolean;
   isFetching: boolean;
-  error: unknown;
+  error: ProTableError;
   params: Partial<TParams>;
   setParams: (
     next: Partial<TParams> | ((prev: Partial<TParams>) => Partial<TParams>),
@@ -429,9 +444,7 @@ export interface UseProTableQueryResult<
   ) => void;
   pagination: ProTablePaginationState;
   setPagination: (
-    next:
-      | ProTablePaginationState
-      | ((prev: ProTablePaginationState) => ProTablePaginationState),
+    next: ProTablePaginationState | ((prev: ProTablePaginationState) => ProTablePaginationState),
   ) => void;
   onPaginationChange: (next: ProTablePaginationState) => void;
   sorting: SortingState;
@@ -450,7 +463,7 @@ export interface UseProTableQueryResult<
   tableProps: {
     data: TItem[];
     loading: boolean;
-    error: unknown;
+    error: ProTableError;
     pagination: ProTablePaginationState;
     onPaginationChange: (next: ProTablePaginationState) => void;
     sorting: SortingState;
@@ -462,6 +475,6 @@ export interface UseProTableQueryResult<
   };
   query: {
     data: ProTableQueryResult<TItem> | undefined;
-    refetch: () => Promise<unknown>;
+    refetch: () => Promise<ProTableRefetchResult>;
   };
 }

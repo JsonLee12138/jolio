@@ -26,15 +26,18 @@ const server = http.createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Method Not Allowed");
+
     return;
   }
 
   let pathname = "/";
+
   try {
     pathname = decodeURIComponent(new URL(req.url ?? "/", `http://${host}:${port}`).pathname);
   } catch {
     res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Bad Request");
+
     return;
   }
 
@@ -44,12 +47,15 @@ const server = http.createServer((req, res) => {
   if (targetPath !== rootDir && !targetPath.startsWith(rootDir + path.sep)) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
+
     return;
   }
 
   let stat;
+
   try {
     stat = fs.statSync(targetPath);
+
     if (stat.isDirectory()) {
       targetPath = path.join(targetPath, "index.html");
       stat = fs.statSync(targetPath);
@@ -57,12 +63,14 @@ const server = http.createServer((req, res) => {
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
+
     return;
   }
 
   if (!stat.isFile()) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
+
     return;
   }
 
@@ -76,6 +84,7 @@ const server = http.createServer((req, res) => {
 
   if (req.method === "HEAD") {
     res.end();
+
     return;
   }
 
@@ -93,4 +102,5 @@ function shutdown() {
 }
 
 process.on("SIGINT", shutdown);
+
 process.on("SIGTERM", shutdown);

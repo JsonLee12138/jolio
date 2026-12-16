@@ -9,6 +9,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Popover",
@@ -22,24 +23,38 @@ const meta = {
 } satisfies Meta<typeof Popover>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>Open popover</PopoverTrigger>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        <StoryText en="Open popover" zh="打开弹出框" />
+      </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>Grid settings</PopoverTitle>
-          <PopoverDescription>Configure column gutters and snap tolerances.</PopoverDescription>
+          <PopoverTitle>
+            <StoryText en="Grid settings" zh="网格设置" />
+          </PopoverTitle>
+          <PopoverDescription>
+            <StoryText
+              en="Configure column gutters and snap tolerances."
+              zh="配置列间距与吸附容差。"
+            />
+          </PopoverDescription>
         </PopoverHeader>
         <div className="grid gap-2 text-sm">
           <div className="flex items-center justify-between">
-            <span>Columns</span>
+            <span>
+              <StoryText en="Columns" zh="列数" />
+            </span>
             <span className="font-medium">12</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Gutter</span>
+            <span>
+              <StoryText en="Gutter" zh="间距" />
+            </span>
             <span className="font-medium">16px</span>
           </div>
         </div>
@@ -51,12 +66,19 @@ export const Default: Story = {
 export const Interactive: Story = {
   render: () => (
     <Popover>
-      <PopoverTrigger render={<Button />}>Share link</PopoverTrigger>
+      <PopoverTrigger render={<Button />}>
+        <StoryText en="Share link" zh="分享链接" />
+      </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>Share workspace</PopoverTitle>
+          <PopoverTitle>
+            <StoryText en="Share workspace" zh="分享工作区" />
+          </PopoverTitle>
           <PopoverDescription>
-            Anyone with this preview URL can inspect component stories.
+            <StoryText
+              en="Anyone with this preview URL can inspect component stories."
+              zh="任何拥有此预览链接的人都可以查看组件示例。"
+            />
           </PopoverDescription>
         </PopoverHeader>
       </PopoverContent>

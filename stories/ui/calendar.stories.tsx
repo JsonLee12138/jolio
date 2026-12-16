@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ChevronsLeftIcon, ChevronsRightIcon } fr
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Calendar } from "@/components/ui/calendar";
 import { dayjs, getWeekRange, type Dayjs } from "@/lib/date";
+import { useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/Calendar",
@@ -18,22 +19,25 @@ const meta = {
 } satisfies Meta<typeof Calendar>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 function SingleCalendarDemo() {
   const [date, setDate] = React.useState<Dayjs | null>(dayjs("2026-06-10"));
+  const { isZh, text } = useStoryLocale();
 
   return (
     <div className="flex flex-col items-start gap-3">
       <Calendar
         mode="single"
+        locale={isZh ? "zh-cn" : "en"}
         defaultMonth={dayjs("2026-06-01")}
         selected={date}
         onSelect={(next) => setDate(next && dayjs.isDayjs(next) ? next : null)}
         className="rounded-lg border"
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        Selected: {date ? date.format("YYYY-MM-DD") : "None"}
+        {text("Selected", "已选")}: {date ? date.format("YYYY-MM-DD") : text("None", "无")}
       </p>
     </div>
   );
@@ -45,6 +49,7 @@ export const Default: Story = {
 
 function WeekSelectionDemo() {
   const [weekDate, setWeekDate] = React.useState<Dayjs | null>(dayjs("2026-06-08"));
+  const { isZh, text } = useStoryLocale();
   const range = weekDate ? getWeekRange(weekDate) : null;
 
   return (
@@ -52,16 +57,17 @@ function WeekSelectionDemo() {
       <Calendar
         view="week"
         mode="single"
+        locale={isZh ? "zh-cn" : "en"}
         defaultMonth={dayjs("2026-06-01")}
         selected={weekDate}
         onSelect={(next) => setWeekDate(next && dayjs.isDayjs(next) ? next : null)}
         className="rounded-lg border"
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        Week:{" "}
+        {text("Week", "周次")}:{" "}
         {range
           ? `${weekDate?.format("gggg-[W]ww")} (${range[0].format("YYYY-MM-DD")} ~ ${range[1].format("YYYY-MM-DD")})`
-          : "None"}
+          : text("None", "无")}
       </p>
     </div>
   );
@@ -75,6 +81,7 @@ function MonthQuarterYearViewsDemo() {
   const [month, setMonth] = React.useState<Dayjs | null>(dayjs("2026-06-01"));
   const [quarter, setQuarter] = React.useState<Dayjs | null>(dayjs("2026-04-01"));
   const [year, setYear] = React.useState<Dayjs | null>(dayjs("2026-01-01"));
+  const { isZh, text } = useStoryLocale();
 
   return (
     <div className="flex flex-wrap items-start gap-4">
@@ -82,35 +89,40 @@ function MonthQuarterYearViewsDemo() {
         <Calendar
           view="month"
           mode="single"
+          locale={isZh ? "zh-cn" : "en"}
           selected={month}
           onSelect={(next) => setMonth(next && dayjs.isDayjs(next) ? next : null)}
           className="rounded-lg border"
         />
         <p className="text-xs text-muted-foreground">
-          Month: {month ? month.format("YYYY-MM") : "None"}
+          {text("Month", "月份")}: {month ? month.format("YYYY-MM") : text("None", "无")}
         </p>
       </div>
       <div className="flex flex-col gap-2">
         <Calendar
           view="quarter"
           mode="single"
+          locale={isZh ? "zh-cn" : "en"}
           selected={quarter}
           onSelect={(next) => setQuarter(next && dayjs.isDayjs(next) ? next : null)}
           className="rounded-lg border"
         />
         <p className="text-xs text-muted-foreground">
-          Quarter: {quarter ? quarter.format("YYYY-[Q]Q") : "None"}
+          {text("Quarter", "季度")}: {quarter ? quarter.format("YYYY-[Q]Q") : text("None", "无")}
         </p>
       </div>
       <div className="flex flex-col gap-2">
         <Calendar
           view="year"
           mode="single"
+          locale={isZh ? "zh-cn" : "en"}
           selected={year}
           onSelect={(next) => setYear(next && dayjs.isDayjs(next) ? next : null)}
           className="rounded-lg border"
         />
-        <p className="text-xs text-muted-foreground">Year: {year ? year.format("YYYY") : "None"}</p>
+        <p className="text-xs text-muted-foreground">
+          {text("Year", "年份")}: {year ? year.format("YYYY") : text("None", "无")}
+        </p>
       </div>
     </div>
   );
@@ -127,17 +139,24 @@ function MultipleSelectionDemo() {
     dayjs("2026-06-19"),
   ]);
 
+  const { isZh, text } = useStoryLocale();
+
   return (
     <div className="flex flex-col items-start gap-3">
       <Calendar
         mode="multiple"
+        locale={isZh ? "zh-cn" : "en"}
         defaultMonth={dayjs("2026-06-01")}
         selected={dates}
-        onSelect={(next) => setDates(Array.isArray(next) ? (next as Dayjs[]) : [])}
+        onSelect={(next) => {
+          const items: ReadonlyArray<Dayjs | null> = Array.isArray(next) ? next : [];
+          setDates(items.filter((item): item is Dayjs => dayjs.isDayjs(item)));
+        }}
         className="rounded-lg border"
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        Selected ({dates.length}): {dates.map((d) => d.format("MM-DD")).join(", ") || "None"}
+        {text(`Selected (${dates.length})`, `已选 (${dates.length})`)}:{" "}
+        {dates.map((d) => d.format("MM-DD")).join(", ") || text("None", "无")}
       </p>
     </div>
   );
@@ -153,10 +172,13 @@ function RangeCalendarDemo() {
     dayjs("2026-07-14"),
   ]);
 
+  const { isZh, text } = useStoryLocale();
+
   return (
     <div className="flex flex-col items-start gap-3">
       <Calendar
         mode="range"
+        locale={isZh ? "zh-cn" : "en"}
         defaultMonth={dayjs("2026-06-01")}
         selected={range}
         onSelect={(next) => {
@@ -169,7 +191,8 @@ function RangeCalendarDemo() {
         className="rounded-lg border"
       />
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        Range: {range[0]?.format("YYYY-MM-DD") ?? "..."} ~ {range[1]?.format("YYYY-MM-DD") ?? "..."}
+        {text("Range", "范围")}: {range[0]?.format("YYYY-MM-DD") ?? "..."} ~{" "}
+        {range[1]?.format("YYYY-MM-DD") ?? "..."}
       </p>
     </div>
   );
@@ -220,11 +243,13 @@ export const CustomCellAndLocale: Story = {
 
 function InteractiveCalendarDemo() {
   const [selected, setSelected] = React.useState<Dayjs | null>(dayjs("2026-06-10"));
+  const { isZh, text } = useStoryLocale();
 
   return (
     <div className="flex flex-col items-start gap-3">
       <Calendar
         mode="single"
+        locale={isZh ? "zh-cn" : "en"}
         defaultMonth={dayjs("2026-06-01")}
         showOutsideDays={false}
         selected={selected}
@@ -232,7 +257,9 @@ function InteractiveCalendarDemo() {
         className="rounded-lg border"
       />
       <p data-testid="selected-date" className="text-sm text-muted-foreground" aria-live="polite">
-        {selected ? `Selected day: ${selected.date()}` : "No day selected"}
+        {selected
+          ? text(`Selected day: ${selected.date()}`, `已选日期: ${selected.date()} 日`)
+          : text("No day selected", "未选择日期")}
       </p>
     </div>
   );

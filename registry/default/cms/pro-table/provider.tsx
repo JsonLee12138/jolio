@@ -56,12 +56,17 @@ export interface ProTableProviderProps {
  * Global configuration provider for `ProTable` instances (default density, labels,
  * page size options, toolbar icons, and column setting persistence store).
  */
-export function ProTableProvider({ children, config = {} }: ProTableProviderProps): React.JSX.Element {
+export function ProTableProvider({
+  children,
+  config = {},
+}: ProTableProviderProps): React.JSX.Element {
   const value = React.useMemo<ProTableContextValue>(() => ({ config }), [config]);
+
   return <ProTableContext.Provider value={value}>{children}</ProTableContext.Provider>;
 }
 
 export function useProTableConfig(): ProTableConfig {
   const ctx = React.useContext(ProTableContext);
+
   return ctx?.config ?? {};
 }

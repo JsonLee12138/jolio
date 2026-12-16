@@ -1,3 +1,4 @@
+import antiSlop from "@buildkitgg/oxlint-plugin-anti-slop/recommended";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -17,6 +18,14 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "registry/default"),
     },
   },
+  fmt: {
+    ignorePatterns: [
+      "public/r/**",
+      "storybook-static/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
+  },
   lint: {
     ignorePatterns: [
       "public/r/**",
@@ -26,6 +35,10 @@ export default defineConfig({
     ],
     plugins: ["react", "typescript", "oxc"],
     rules: {
+      ...Object.fromEntries(
+        Object.entries(antiSlop.rules ?? {}).map(([key, value]) => [key, value]),
+      ),
+      "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
       "react/rules-of-hooks": "error",
       "react/only-export-components": [
         "warn",
@@ -40,11 +53,15 @@ export default defineConfig({
       typeCheck: true,
     },
     jsPlugins: [
+      ...(antiSlop.jsPlugins ?? []),
       {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
       },
     ],
+  },
+  staged: {
+    "*": "vp check --fix",
   },
   test: {
     exclude: ["e2e/**", "storybook-static/**", "public/**", "node_modules/**"],

@@ -17,6 +17,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { StoryText } from "../story-i18n";
 
 function ContextMenuDemo() {
   const [showBookmarks, setShowBookmarks] = useState(true);
@@ -25,34 +26,40 @@ function ContextMenuDemo() {
   return (
     <ContextMenu>
       <ContextMenuTrigger className="flex h-36 w-72 items-center justify-center rounded-lg border border-dashed text-sm font-medium text-foreground">
-        Right-click anywhere in this area
+        <StoryText en="Right-click anywhere in this area" zh="在此区域任意位置右键点击" />
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56">
         <ContextMenuGroup>
-          <ContextMenuLabel>Navigation</ContextMenuLabel>
+          <ContextMenuLabel>
+            <StoryText en="Navigation" zh="导航" />
+          </ContextMenuLabel>
           <ContextMenuItem>
-            Back
+            <StoryText en="Back" zh="后退" />
             <ContextMenuShortcut>⌘[</ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem disabled>
-            Forward
+            <StoryText en="Forward" zh="前进" />
             <ContextMenuShortcut>⌘]</ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem>
-            Reload
+            <StoryText en="Reload" zh="重新加载" />
             <ContextMenuShortcut>⌘R</ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuGroup>
-          <ContextMenuLabel>View</ContextMenuLabel>
+          <ContextMenuLabel>
+            <StoryText en="View" zh="视图" />
+          </ContextMenuLabel>
           <ContextMenuCheckboxItem checked={showBookmarks} onCheckedChange={setShowBookmarks}>
-            Show Bookmarks Bar
+            <StoryText en="Show Bookmarks Bar" zh="显示书签栏" />
           </ContextMenuCheckboxItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuGroup>
-          <ContextMenuLabel>Reviewer</ContextMenuLabel>
+          <ContextMenuLabel>
+            <StoryText en="Reviewer" zh="审核人" />
+          </ContextMenuLabel>
           <ContextMenuRadioGroup value={assignee} onValueChange={setAssignee}>
             <ContextMenuRadioItem value="pedro">Pedro Duarte</ContextMenuRadioItem>
             <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
@@ -60,10 +67,16 @@ function ContextMenuDemo() {
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuSub>
-          <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+          <ContextMenuSubTrigger>
+            <StoryText en="More Tools" zh="更多工具" />
+          </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-44">
-            <ContextMenuItem>Save Page As...</ContextMenuItem>
-            <ContextMenuItem>Developer Tools</ContextMenuItem>
+            <ContextMenuItem>
+              <StoryText en="Save Page As..." zh="网页另存为..." />
+            </ContextMenuItem>
+            <ContextMenuItem>
+              <StoryText en="Developer Tools" zh="开发者工具" />
+            </ContextMenuItem>
           </ContextMenuSubContent>
         </ContextMenuSub>
       </ContextMenuContent>
@@ -83,6 +96,7 @@ const meta = {
 } satisfies Meta<typeof ContextMenu>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {

@@ -13,6 +13,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { DateTimePicker, DateTimeRangePicker } from "@/components/ui/date-time-picker";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { dayjs, type Dayjs } from "@/lib/date";
+import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
   title: "UI/DateTimePicker",
@@ -26,32 +27,49 @@ const meta = {
 } satisfies Meta<typeof DateTimePicker>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: () => (
-    <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="default-datetime">Deployment window</FieldLabel>
-      <DateTimePicker
-        id="default-datetime"
-        className="w-full"
-        defaultPickerValue="2026-06-01"
-        placeholder="Pick deployment date & time"
-      />
-      <FieldDescription>Select a date and exact HH:mm:ss timestamp.</FieldDescription>
-    </Field>
-  ),
+  render: function DefaultStory() {
+    const { isZh, text } = useStoryLocale();
+
+    return (
+      <Field className="w-full max-w-xs">
+        <FieldLabel htmlFor="default-datetime">
+          <StoryText en="Deployment window" zh="部署窗口" />
+        </FieldLabel>
+        <DateTimePicker
+          id="default-datetime"
+          locale={isZh ? "zh-cn" : "en"}
+          className="w-full"
+          defaultPickerValue="2026-06-01"
+          placeholder={text("Pick deployment date & time", "选择部署日期与时间")}
+        />
+        <FieldDescription>
+          <StoryText
+            en="Select a date and exact HH:mm:ss timestamp."
+            zh="选择日期和精确的 HH:mm:ss 时间戳。"
+          />
+        </FieldDescription>
+      </Field>
+    );
+  },
 };
 
 function ShortcutsAndDefaultTimeDemo() {
   const [value, setValue] = React.useState<Dayjs | undefined>(undefined);
+  const { isZh, text } = useStoryLocale();
 
   return (
     <div className="flex flex-col items-start gap-2">
       <Field className="w-auto">
-        <FieldLabel htmlFor="shortcuts-datetime">Release cutoff</FieldLabel>
+        <FieldLabel htmlFor="shortcuts-datetime">
+          <StoryText en="Release cutoff" zh="发布截止时间" />
+        </FieldLabel>
         <DateTimePicker
           id="shortcuts-datetime"
+          locale={isZh ? "zh-cn" : "en"}
           value={value}
           onChange={setValue}
           defaultPickerValue="2026-06-01"
@@ -59,22 +77,22 @@ function ShortcutsAndDefaultTimeDemo() {
           disabledDate={(d) => d.isAfter(dayjs("2026-06-25"), "day")}
           shortcuts={[
             {
-              text: "June 12 Noon",
+              text: text("June 12 Noon", "6月12日中午"),
               value: dayjs("2026-06-12 12:00:45"),
             },
             {
-              text: "June 20 Evening",
+              text: text("June 20 Evening", "6月20日傍晚"),
               value: () => dayjs("2026-06-20 18:15:30"),
             },
             {
-              text: "June 28 (Disabled)",
+              text: text("June 28 (Disabled)", "6月28日（禁用）"),
               value: dayjs("2026-06-28 08:00:00"),
             },
           ]}
         />
       </Field>
       <p data-testid="shortcut-datetime-output" className="text-xs text-muted-foreground">
-        {value ? value.format("YYYY-MM-DD HH:mm:ss") : "None"}
+        {value ? value.format("YYYY-MM-DD HH:mm:ss") : text("None", "无")}
       </p>
     </div>
   );
@@ -101,6 +119,7 @@ export const WithShortcutsAndDefaultTime: Story = {
     const disabledShortcut = within(dialog!).getByRole("button", {
       name: "June 28 (Disabled)",
     });
+
     await expect(disabledShortcut).toBeDisabled();
 
     // Verify shortcut keeps its explicit 18:15:30 timestamp instead of defaultTime 09:30:00
@@ -124,6 +143,8 @@ export const WithShortcutsAndDefaultTime: Story = {
 
 function DateTimeRangeDemo() {
   const [range, setRange] = React.useState<[Dayjs, Dayjs] | undefined>(undefined);
+  const { isZh, text } = useStoryLocale();
+
   const [calendarDates, setCalendarDates] = React.useState<[Dayjs | null, Dayjs | null]>([
     null,
     null,
@@ -134,10 +155,13 @@ function DateTimeRangeDemo() {
       if (current.isAfter(dayjs("2026-06-26"), "day")) {
         return true;
       }
+
       const [draftStart, draftEnd] = calendarDates;
+
       if (draftStart && !draftEnd) {
         return Math.abs(current.startOf("day").diff(draftStart.startOf("day"), "day")) > 7;
       }
+
       return false;
     },
     [calendarDates],
@@ -146,9 +170,12 @@ function DateTimeRangeDemo() {
   return (
     <div className="flex flex-col items-start gap-2">
       <Field className="w-auto">
-        <FieldLabel htmlFor="range-datetime-picker">Maintenance window</FieldLabel>
+        <FieldLabel htmlFor="range-datetime-picker">
+          <StoryText en="Maintenance window" zh="维护窗口" />
+        </FieldLabel>
         <DateTimeRangePicker
           id="range-datetime-picker"
+          locale={isZh ? "zh-cn" : "en"}
           value={range}
           onChange={setRange}
           onCalendarChange={setCalendarDates}
@@ -157,21 +184,21 @@ function DateTimeRangeDemo() {
           defaultTime={["00:00:00", "23:59:59"]}
           shortcuts={[
             {
-              text: "June 10–12 Business Hours",
+              text: text("June 10–12 Business Hours", "6月10日至12日工作时间"),
               value: [dayjs("2026-06-10 09:00:00"), dayjs("2026-06-12 17:30:00")],
             },
             {
-              text: "Late June (Disabled)",
+              text: text("Late June (Disabled)", "6月下旬（禁用）"),
               value: [dayjs("2026-06-25 00:00:00"), dayjs("2026-06-29 23:59:59")],
             },
           ]}
         />
       </Field>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        Range:{" "}
+        {text("Range", "范围")}:{" "}
         {range
           ? `${range[0].format("YYYY-MM-DD HH:mm:ss")} ~ ${range[1].format("YYYY-MM-DD HH:mm:ss")}`
-          : "None"}
+          : text("None", "无")}
       </p>
     </div>
   );
@@ -204,6 +231,7 @@ export const Range: Story = {
     const june10 = within(dialog!)
       .getAllByRole("button")
       .find((btn) => btn.getAttribute("data-day") === "2026-06-10");
+
     await expect(june10).toBeDefined();
     await userEvent.click(june10!);
 
@@ -212,6 +240,7 @@ export const Range: Story = {
         const june20 = within(dialog!)
           .getAllByRole("button")
           .find((btn) => btn.getAttribute("data-day") === "2026-06-20");
+
         await expect(june20).toBeDefined();
         await expect(june20!).toBeDisabled();
       },
@@ -256,30 +285,41 @@ export const Range: Story = {
 };
 
 export const SinglePanelAndUnlink: Story = {
-  render: () => (
-    <div className="flex flex-wrap items-start gap-6">
-      <Field className="w-auto">
-        <FieldLabel htmlFor="unlink-datetime-range">Unlinked dual panels</FieldLabel>
-        <DateTimeRangePicker
-          id="unlink-datetime-range"
-          unlinkPanels
-          defaultValue={["2026-06-08 08:00:00", "2026-08-14 18:00:00"]}
-        />
-      </Field>
-      <Field className="w-auto">
-        <FieldLabel htmlFor="single-panel-datetime-range">Single panel range</FieldLabel>
-        <DateTimeRangePicker
-          id="single-panel-datetime-range"
-          singlePanel
-          defaultValue={["2026-06-08 08:00:00", "2026-06-18 18:00:00"]}
-        />
-      </Field>
-    </div>
-  ),
+  render: function SinglePanelAndUnlinkStory() {
+    const { isZh } = useStoryLocale();
+
+    return (
+      <div className="flex flex-wrap items-start gap-6">
+        <Field className="w-auto">
+          <FieldLabel htmlFor="unlink-datetime-range">
+            <StoryText en="Unlinked dual panels" zh="非联动双面板" />
+          </FieldLabel>
+          <DateTimeRangePicker
+            id="unlink-datetime-range"
+            locale={isZh ? "zh-cn" : "en"}
+            unlinkPanels
+            defaultValue={["2026-06-08 08:00:00", "2026-08-14 18:00:00"]}
+          />
+        </Field>
+        <Field className="w-auto">
+          <FieldLabel htmlFor="single-panel-datetime-range">
+            <StoryText en="Single panel range" zh="单面板范围选择" />
+          </FieldLabel>
+          <DateTimeRangePicker
+            id="single-panel-datetime-range"
+            locale={isZh ? "zh-cn" : "en"}
+            singlePanel
+            defaultValue={["2026-06-08 08:00:00", "2026-06-18 18:00:00"]}
+          />
+        </Field>
+      </div>
+    );
+  },
 };
 
 function ValueFormatAndLocaleDemo() {
   const [value, setValue] = React.useState<string | null>("2026-06-15 14:30:00");
+  const { text } = useStoryLocale();
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -306,7 +346,7 @@ function ValueFormatAndLocaleDemo() {
         />
       </Field>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        Formatted string: {value ?? "null"}
+        {text("Formatted string", "格式化字符串")}: {value ?? text("null", "空")}
       </p>
     </div>
   );
@@ -317,68 +357,90 @@ export const ValueFormatAndLocale: Story = {
 };
 
 export const StatesAndSizes: Story = {
-  render: () => (
-    <div className="flex flex-col items-start gap-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-size-sm">Small</FieldLabel>
-          <DateTimePicker
-            id="dt-size-sm"
-            size="sm"
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-size-default">Default</FieldLabel>
-          <DateTimePicker
-            id="dt-size-default"
-            size="default"
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-size-lg">Large</FieldLabel>
-          <DateTimePicker
-            id="dt-size-lg"
-            size="lg"
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
+  render: function StatesAndSizesStory() {
+    const { isZh } = useStoryLocale();
+
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-size-sm">
+              <StoryText en="Small" zh="小号" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-size-sm"
+              locale={isZh ? "zh-cn" : "en"}
+              size="sm"
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-size-default">
+              <StoryText en="Default" zh="默认" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-size-default"
+              locale={isZh ? "zh-cn" : "en"}
+              size="default"
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-size-lg">
+              <StoryText en="Large" zh="大号" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-size-lg"
+              locale={isZh ? "zh-cn" : "en"}
+              size="lg"
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-non-clearable">
+              <StoryText en="Non-clearable" zh="不可清除" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-non-clearable"
+              locale={isZh ? "zh-cn" : "en"}
+              clearable={false}
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-readonly">
+              <StoryText en="Read-only" zh="只读" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-readonly"
+              locale={isZh ? "zh-cn" : "en"}
+              readOnly
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+          <Field className="w-auto">
+            <FieldLabel htmlFor="dt-disabled">
+              <StoryText en="Disabled" zh="禁用" />
+            </FieldLabel>
+            <DateTimePicker
+              id="dt-disabled"
+              locale={isZh ? "zh-cn" : "en"}
+              disabled
+              defaultValue="2026-06-10 09:00:00"
+              defaultPickerValue="2026-06-01"
+            />
+          </Field>
+        </div>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-non-clearable">Non-clearable</FieldLabel>
-          <DateTimePicker
-            id="dt-non-clearable"
-            clearable={false}
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-readonly">Read-only</FieldLabel>
-          <DateTimePicker
-            id="dt-readonly"
-            readOnly
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
-        <Field className="w-auto">
-          <FieldLabel htmlFor="dt-disabled">Disabled</FieldLabel>
-          <DateTimePicker
-            id="dt-disabled"
-            disabled
-            defaultValue="2026-06-10 09:00:00"
-            defaultPickerValue="2026-06-01"
-          />
-        </Field>
-      </div>
-    </div>
-  ),
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -406,12 +468,14 @@ export const StatesAndSizes: Story = {
 function InteractiveDateTimeDemo() {
   const [single, setSingle] = React.useState<string | null>(null);
   const [range, setRange] = React.useState<[string, string] | undefined>(undefined);
+  const { isZh, text } = useStoryLocale();
 
   return (
     <div className="flex flex-col items-start gap-4">
       <div className="flex flex-col gap-1">
         <DateTimePicker
-          placeholder="Select single date & time"
+          locale={isZh ? "zh-cn" : "en"}
+          placeholder={text("Select single date & time", "选择单个日期与时间")}
           value={single}
           valueOnClear={null}
           valueFormat="YYYY-MM-DD HH:mm:ss"
@@ -421,14 +485,15 @@ function InteractiveDateTimeDemo() {
           showOutsideDays={false}
         />
         <p data-testid="dt-single-output" className="text-xs text-muted-foreground">
-          {single ?? "empty"}
+          {single ?? text("empty", "空")}
         </p>
       </div>
 
       <div className="flex flex-col gap-1">
         <DateTimeRangePicker
-          startPlaceholder="Window start"
-          endPlaceholder="Window end"
+          locale={isZh ? "zh-cn" : "en"}
+          startPlaceholder={text("Window start", "窗口开始")}
+          endPlaceholder={text("Window end", "窗口结束")}
           value={range}
           valueFormat="YYYY-MM-DD HH:mm:ss"
           onChange={setRange}
@@ -437,7 +502,7 @@ function InteractiveDateTimeDemo() {
           showOutsideDays={false}
         />
         <p data-testid="dt-range-output" className="text-xs text-muted-foreground">
-          {range ? `${range[0]} ~ ${range[1]}` : "empty"}
+          {range ? `${range[0]} ~ ${range[1]}` : text("empty", "空")}
         </p>
       </div>
     </div>
@@ -467,6 +532,7 @@ export const Interactive: Story = {
     const day18Button = within(dialog!)
       .getAllByRole("button")
       .find((btn) => btn.getAttribute("data-day") === "2026-06-18");
+
     await expect(day18Button).toBeDefined();
     await userEvent.click(day18Button!);
 
@@ -554,6 +620,7 @@ export const Interactive: Story = {
     const june10Button = within(dialog!)
       .getAllByRole("button")
       .find((btn) => btn.getAttribute("data-day") === "2026-06-10");
+
     const june14Button = within(dialog!)
       .getAllByRole("button")
       .find((btn) => btn.getAttribute("data-day") === "2026-06-14");

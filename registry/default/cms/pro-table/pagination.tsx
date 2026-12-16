@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { cn, isNumber } from "@/lib/utils";
 import type { ProTableLabels, ProTablePaginationState } from "./types";
 
 export interface ProTablePaginationProps {
@@ -43,12 +43,15 @@ function buildPageTokens(currentPage: number, pageCount: number): PageToken[] {
   if (windowStart > 2) {
     tokens.push("ellipsis-left");
   }
+
   for (let p = windowStart; p <= windowEnd; p += 1) {
     tokens.push(p);
   }
+
   if (windowEnd < pageCount - 1) {
     tokens.push("ellipsis-right");
   }
+
   tokens.push(pageCount);
 
   return tokens;
@@ -103,6 +106,7 @@ export function ProTablePagination({
             onValueChange={(value) => {
               if (value !== null) {
                 const nextSize = Number(value);
+
                 if (Number.isFinite(nextSize) && nextSize > 0) {
                   onChange({
                     ...pagination,
@@ -113,7 +117,10 @@ export function ProTablePagination({
               }
             }}
           >
-            <SelectTrigger className="h-7 w-18 text-xs tabular-nums" aria-label={labels.rowsPerPage}>
+            <SelectTrigger
+              className="h-7 w-18 text-xs tabular-nums"
+              aria-label={labels.rowsPerPage}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent side="top">
@@ -143,6 +150,7 @@ export function ProTablePagination({
                 )}
                 onClick={(event) => {
                   event.preventDefault();
+
                   if (canPrevious) {
                     onChange({ ...pagination, page: Math.max(1, currentPage - 1) });
                   }
@@ -151,7 +159,7 @@ export function ProTablePagination({
             </PaginationItem>
 
             {pageTokens.map((token) =>
-              typeof token === "number" ? (
+              isNumber(token) ? (
                 <PaginationItem key={token}>
                   <PaginationLink
                     href={`#page-${token}`}
@@ -159,12 +167,10 @@ export function ProTablePagination({
                     isActive={token === currentPage}
                     aria-disabled={disabled || undefined}
                     tabIndex={disabled ? -1 : undefined}
-                    className={cn(
-                      "tabular-nums",
-                      disabled && "pointer-events-none opacity-50",
-                    )}
+                    className={cn("tabular-nums", disabled && "pointer-events-none opacity-50")}
                     onClick={(event) => {
                       event.preventDefault();
+
                       if (!disabled && token !== currentPage) {
                         onChange({ ...pagination, page: token });
                       }
@@ -193,6 +199,7 @@ export function ProTablePagination({
                 )}
                 onClick={(event) => {
                   event.preventDefault();
+
                   if (canNext) {
                     onChange({ ...pagination, page: Math.min(pageCount, currentPage + 1) });
                   }

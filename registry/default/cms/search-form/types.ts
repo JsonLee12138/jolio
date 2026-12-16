@@ -11,6 +11,7 @@ import type {
 } from "@/components/ui/date-time-picker";
 import type { Input } from "@/components/ui/input";
 import type { DateLike, DateShortcut } from "@/lib/date";
+import type { DataPrimitive } from "@/lib/utils";
 
 export type SearchFormBreakPoint = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -23,13 +24,19 @@ export type SearchFormColumns = number | Partial<Record<SearchFormBreakPoint, nu
 
 export type SearchFormLabelLayout = "top" | "inline";
 
-export type SearchFormValues = Record<string, unknown>;
+export type SearchFormAtom = DataPrimitive | DateLike;
+
+export type SearchFormFieldValue = SearchFormAtom | ReadonlyArray<SearchFormAtom>;
+
+export interface SearchFormValues {
+  [key: string]: SearchFormFieldValue;
+}
 
 export interface SearchFieldOption {
   label: string;
   value: string;
   disabled?: boolean;
-  [key: string]: unknown;
+  [key: string]: DataPrimitive;
 }
 
 export interface SearchFieldNames {
@@ -43,10 +50,10 @@ export type SearchFieldOptionsSource =
   | (() => Promise<ReadonlyArray<SearchFieldOption>>);
 
 export interface SearchFieldRenderScope<TValues extends SearchFormValues = SearchFormValues> {
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: SearchFormFieldValue;
+  onChange: (value: SearchFormFieldValue) => void;
   values: Partial<TValues>;
-  setFieldValue: <K extends keyof TValues & string>(name: K, value: unknown) => void;
+  setFieldValue: <K extends keyof TValues & string>(name: K, value: SearchFormFieldValue) => void;
   field: SearchFieldConfig<TValues>;
   id: string;
   placeholder: string;
@@ -66,7 +73,7 @@ interface SearchFieldBase<TValues extends SearchFormValues = SearchFormValues> {
   /** Sort priority (smaller numbers appear first). */
   order?: number;
   /** Initial / reset value for this field. */
-  defaultValue?: unknown;
+  defaultValue?: SearchFormFieldValue;
   /** Column span at default breakpoints. */
   span?: number;
   /** Leading empty column offset. */

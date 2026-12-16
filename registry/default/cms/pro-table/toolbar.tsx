@@ -2,12 +2,7 @@
 
 import * as React from "react";
 import type { ColumnOrderState, ColumnPinningState, Table } from "@tanstack/react-table";
-import {
-  AlignJustifyIcon,
-  RefreshCwIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react";
+import { AlignJustifyIcon, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, isFunction } from "@/lib/utils";
 import { ProTableColumnSetting } from "./column-setting";
 import type {
   ProTableDensity,
@@ -85,7 +80,7 @@ export function ProTableToolbar<TData>({
   selectionContext,
   selectionActions,
 }: ProTableToolbarProps<TData>): React.JSX.Element | null {
-  const customToolbar = typeof toolbar === "function" ? toolbar(table) : toolbar;
+  const customToolbar = isFunction(toolbar) ? toolbar(table) : toolbar;
   const resolvedTools = tools === false ? [] : (tools ?? DEFAULT_TOOLS);
 
   const builtInTools = React.useMemo(() => {
@@ -99,6 +94,7 @@ export function ProTableToolbar<TData>({
           case "refresh": {
             if (!onRefresh) return null;
             const customIcon = toolIcons?.refresh ?? providerToolIcons?.refresh;
+
             return (
               <Tooltip key="tool-refresh">
                 <TooltipTrigger
@@ -127,6 +123,7 @@ export function ProTableToolbar<TData>({
 
           case "density": {
             const customIcon = toolIcons?.density ?? providerToolIcons?.density;
+
             return (
               <DropdownMenu key="tool-density">
                 <Tooltip>
@@ -154,7 +151,11 @@ export function ProTableToolbar<TData>({
                     <DropdownMenuSeparator />
                     <DropdownMenuRadioGroup
                       value={density}
-                      onValueChange={(value) => onDensityChange(value as ProTableDensity)}
+                      onValueChange={(value) => {
+                        if (value === "compact" || value === "default" || value === "comfortable") {
+                          onDensityChange(value);
+                        }
+                      }}
                     >
                       <DropdownMenuRadioItem value="compact" closeOnClick>
                         {labels.densityCompact}
@@ -174,6 +175,7 @@ export function ProTableToolbar<TData>({
 
           case "column": {
             const customIcon = toolIcons?.column ?? providerToolIcons?.column;
+
             return (
               <ProTableColumnSetting
                 key="tool-column"
@@ -192,10 +194,13 @@ export function ProTableToolbar<TData>({
 
           case "searchToggle": {
             if (!hasSearch) return null;
+
             const customIcon =
               toolIcons?.searchToggle?.(searchVisible) ??
               providerToolIcons?.searchToggle?.(searchVisible);
+
             const label = searchVisible ? labels.hideSearch : labels.showSearch;
+
             return (
               <Tooltip key="tool-search-toggle">
                 <TooltipTrigger
@@ -221,6 +226,7 @@ export function ProTableToolbar<TData>({
       .filter(Boolean);
 
     if (nodes.length === 0) return null;
+
     return <div className="flex items-center gap-1.5">{nodes}</div>;
   }, [
     columnOrder,

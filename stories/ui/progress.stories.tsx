@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { StoryText } from "../story-i18n";
 
 const meta = {
   title: "UI/Progress",
@@ -17,6 +18,7 @@ const meta = {
 } satisfies Meta<typeof Progress>;
 
 export default meta;
+
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
@@ -25,7 +27,9 @@ export const Default: Story = {
   },
   render: (args) => (
     <Progress className="w-72" {...args}>
-      <ProgressLabel>Uploading assets</ProgressLabel>
+      <ProgressLabel>
+        <StoryText en="Uploading assets" zh="正在上传资源" />
+      </ProgressLabel>
       <ProgressValue />
     </Progress>
   ),
@@ -42,7 +46,9 @@ export const Complete: Story = {
   },
   render: (args) => (
     <Progress className="w-72" {...args}>
-      <ProgressLabel>Registry synced</ProgressLabel>
+      <ProgressLabel>
+        <StoryText en="Registry synced" zh="Registry 已同步" />
+      </ProgressLabel>
       <ProgressValue />
     </Progress>
   ),
@@ -54,7 +60,9 @@ export const Indeterminate: Story = {
   },
   render: (args) => (
     <Progress className="w-72" {...args}>
-      <ProgressLabel>Checking dependencies</ProgressLabel>
+      <ProgressLabel>
+        <StoryText en="Checking dependencies" zh="正在检查依赖" />
+      </ProgressLabel>
       <ProgressValue />
     </Progress>
   ),
