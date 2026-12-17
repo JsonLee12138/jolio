@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { AlignJustifyIcon, RefreshCwIcon, SearchIcon, XIcon } from "@animateicons/react/lucide";
 import type { ColumnOrderState, ColumnPinningState, Table } from "@tanstack/react-table";
-import { AlignJustifyIcon, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn, isFunction } from "@/lib/utils";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
+import { isFunction } from "@/lib/utils";
 import { ProTableColumnSetting } from "./column-setting";
 import type {
   ProTableDensity,
@@ -82,6 +83,10 @@ export function ProTableToolbar<TData>({
 }: ProTableToolbarProps<TData>): React.JSX.Element | null {
   const customToolbar = isFunction(toolbar) ? toolbar(table) : toolbar;
   const resolvedTools = tools === false ? [] : (tools ?? DEFAULT_TOOLS);
+  const refreshIcon = useAnimatedIcon({ initial: false, hover: false, enabled: !loading });
+  const densityIcon = useAnimatedIcon({ initial: true, hover: true });
+  const searchIcon = useAnimatedIcon({ initial: true, hover: true });
+  const clearIcon = useAnimatedIcon({ initial: true, hover: true });
 
   const builtInTools = React.useMemo(() => {
     if (customToolbar !== undefined) {
@@ -103,17 +108,25 @@ export function ProTableToolbar<TData>({
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      disabled={loading}
+                      loading={loading}
+                      loadingIcon={
+                        customIcon ?? (
+                          <RefreshCwIcon
+                            size={16}
+                            isAnimated={false}
+                            className="size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        )
+                      }
                       onClick={onRefresh}
                       aria-label={labels.refresh}
+                      {...refreshIcon.triggerProps}
                     />
                   }
                 >
                   {customIcon ?? (
-                    <RefreshCwIcon
-                      className={cn("size-4", loading && "animate-spin")}
-                      aria-hidden="true"
-                    />
+                    <RefreshCwIcon {...refreshIcon.iconProps} size={16} className="size-4" />
                   )}
                 </TooltipTrigger>
                 <TooltipContent>{labels.refresh}</TooltipContent>
@@ -136,12 +149,15 @@ export function ProTableToolbar<TData>({
                             variant="outline"
                             size="icon-sm"
                             aria-label={labels.density}
+                            {...densityIcon.triggerProps}
                           />
                         }
                       />
                     }
                   >
-                    {customIcon ?? <AlignJustifyIcon className="size-4" aria-hidden="true" />}
+                    {customIcon ?? (
+                      <AlignJustifyIcon {...densityIcon.iconProps} size={16} className="size-4" />
+                    )}
                   </TooltipTrigger>
                   <TooltipContent>{labels.density}</TooltipContent>
                 </Tooltip>
@@ -212,10 +228,13 @@ export function ProTableToolbar<TData>({
                       aria-pressed={searchVisible}
                       aria-label={label}
                       onClick={onToggleSearch}
+                      {...searchIcon.triggerProps}
                     />
                   }
                 >
-                  {customIcon ?? <SearchIcon className="size-4" aria-hidden="true" />}
+                  {customIcon ?? (
+                    <SearchIcon {...searchIcon.iconProps} size={16} className="size-4" />
+                  )}
                 </TooltipTrigger>
                 <TooltipContent>{label}</TooltipContent>
               </Tooltip>
@@ -234,6 +253,7 @@ export function ProTableToolbar<TData>({
     columnSettingReady,
     customToolbar,
     density,
+    densityIcon,
     hasSearch,
     labels,
     loading,
@@ -244,7 +264,9 @@ export function ProTableToolbar<TData>({
     onResetColumnSettings,
     onToggleSearch,
     providerToolIcons,
+    refreshIcon,
     resolvedTools,
+    searchIcon,
     searchVisible,
     table,
     toolIcons,
@@ -295,10 +317,10 @@ export function ProTableToolbar<TData>({
               type="button"
               variant="ghost"
               size="xs"
-              onClick={selectionContext.clearSelection}
               className="text-muted-foreground hover:text-foreground"
+              {...clearIcon.getTriggerProps({ onClick: selectionContext.clearSelection })}
             >
-              <XIcon className="size-3" aria-hidden="true" />
+              <XIcon {...clearIcon.iconProps} size={12} className="size-3" />
               <span>{labels.clearSelection}</span>
             </Button>
           </div>

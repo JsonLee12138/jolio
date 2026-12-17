@@ -1022,7 +1022,7 @@ const ColorSwatches = defineWidget<string, { presets?: string[] }>({
               <code>{'"onChange" | "onBlur" | "onSubmit" | Array'}</code>
             </td>
             <td>
-              <code>"onBlur"</code>
+              <code>"onSubmit"</code>
             </td>
             <td>
               {isZh

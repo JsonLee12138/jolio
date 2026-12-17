@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircleIcon, ChevronDownIcon, HelpCircleIcon } from "lucide-react";
+import { CircleQuestionMarkIcon } from "@animateicons/react/lucide";
+import { AlertCircleIcon, ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn } from "@/lib/utils";
 import { useSchemaFormConfig } from "./provider";
 import type { z } from "zod";
@@ -206,6 +207,8 @@ function SchemaFieldItem<TValues extends SchemaFormValues>({
     (field.widget ?? "input") === "array",
   );
 
+  const helpIcon = useAnimatedIcon({ initial: false, hover: true });
+
   // SAFETY: Widen `SchemaFormFieldConfig<TValues>` to its UI option surface for rendering controls.
   const cfg = field as FieldUIConfig<SchemaFormValues>;
 
@@ -317,10 +320,11 @@ function SchemaFieldItem<TValues extends SchemaFormValues>({
                   type="button"
                   aria-label={`Help for ${field.label}`}
                   className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  {...helpIcon.triggerProps}
                 />
               }
             >
-              <HelpCircleIcon aria-hidden="true" className="size-3.5" />
+              <CircleQuestionMarkIcon {...helpIcon.iconProps} size={14} className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent>{cfg.tooltip}</TooltipContent>
           </Tooltip>
@@ -569,8 +573,7 @@ function FormFooter<TValues extends SchemaFormValues>({
               {cancelText}
             </Button>
           )}
-          <Button type="submit" disabled={formDisabled}>
-            {isSubmitting && <Spinner className="size-3.5" />}
+          <Button type="submit" disabled={formDisabled} loading={isSubmitting}>
             {submitText}
           </Button>
         </>
@@ -803,7 +806,7 @@ export function SchemaForm<
     fieldsUI,
     sections,
     defaultValues: initialValues,
-    validatorTrigger: validatorTrigger ?? providerConfig.validatorTrigger ?? "onBlur",
+    validatorTrigger: validatorTrigger ?? providerConfig.validatorTrigger ?? "onSubmit",
     reValidateTrigger: reValidateTrigger ?? providerConfig.reValidateTrigger ?? "onChange",
     validateDebounce: validateDebounce ?? providerConfig.validateDebounce ?? 0,
     preserveHiddenValues: preserveHiddenValues ?? providerConfig.preserveHiddenValues ?? false,

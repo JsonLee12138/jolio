@@ -1685,5 +1685,13 @@ export const Interactive: Story = {
       { timeout: 3000 },
     );
     await expect(canvas.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
+    await waitFor(
+      async () => {
+        await expect(
+          canvasElement.ownerDocument.querySelector('[data-slot="tooltip-content"]'),
+        ).toBeNull();
+      },
+      { timeout: 3000 },
+    );
   },
 };

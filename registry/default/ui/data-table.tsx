@@ -16,6 +16,7 @@ import {
   type Table as TanStackTable,
   type VisibilityState,
 } from "@tanstack/react-table";
+import { SlidersHorizontalIcon } from "@animateicons/react/lucide";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -25,8 +26,8 @@ import {
   ChevronsRightIcon,
   ChevronsUpDownIcon,
   EyeOffIcon,
-  SlidersHorizontalIcon,
 } from "lucide-react";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn, isFunction, isString } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -136,12 +137,21 @@ export interface DataTableViewOptionsProps<TData> {
  * Column visibility dropdown menu for toggling table columns.
  */
 function DataTableViewOptions<TData>({ table }: DataTableViewOptionsProps<TData>) {
+  const viewIcon = useAnimatedIcon({ initial: true, hover: true });
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" className="ml-auto flex h-8" />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto flex h-8"
+            {...viewIcon.triggerProps}
+          />
+        }
       >
-        <SlidersHorizontalIcon data-icon="inline-start" />
+        <SlidersHorizontalIcon {...viewIcon.iconProps} data-icon="inline-start" size={14} />
         View
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">

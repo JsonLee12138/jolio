@@ -1377,15 +1377,13 @@ export const Interactive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // 1. Trigger blur validation on empty Title
+    // 1. Default validatorTrigger="onSubmit": blurring empty Title does not prematurely show error
     const titleInput = canvas.getByLabelText(/Title/);
     await userEvent.click(titleInput);
     await userEvent.tab();
-    await waitFor(() => {
-      expect(canvas.getByText("Title must be at least 3 characters")).toBeVisible();
-    });
+    await expect(canvas.queryByText("Title must be at least 3 characters")).not.toBeInTheDocument();
 
-    // 2. Typing title clears error and auto-derives URL Slug
+    // 2. Typing title auto-derives URL Slug
     await userEvent.type(titleInput, "  Jolio Design Notes  ");
     const slugEl = canvas.getByRole("textbox", { name: /^URL Slug/ });
 

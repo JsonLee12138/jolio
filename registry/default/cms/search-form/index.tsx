@@ -1,18 +1,13 @@
 "use client";
 
 import * as React from "react";
-import {
-  ChevronDownIcon,
-  ChevronUpIcon,
-  CircleHelpIcon,
-  RotateCcwIcon,
-  SearchIcon,
-} from "lucide-react";
+import { CircleQuestionMarkIcon, RotateCcwIcon, SearchIcon } from "@animateicons/react/lucide";
+import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn, isNumber, isString } from "@/lib/utils";
 import { SchemaFieldControl } from "./controls";
 import type {
@@ -98,6 +93,7 @@ const SearchFormItem = React.memo(function SearchFormItem({
   void _active;
   const ctx = useSearchFormContext();
   const itemIndex = React.useContext(SearchFormItemIndexContext);
+  const helpIcon = useAnimatedIcon({ initial: true, hover: true });
 
   const isHiddenByCollapse =
     ctx.collapsed && ctx.cutoffIndex !== -1 && itemIndex !== -1 && itemIndex >= ctx.cutoffIndex;
@@ -164,10 +160,11 @@ const SearchFormItem = React.memo(function SearchFormItem({
                     type="button"
                     aria-label={isString(label) ? `Info for ${label}` : "Field info"}
                     className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    {...helpIcon.triggerProps}
                   />
                 }
               >
-                <CircleHelpIcon className="size-3.5" aria-hidden="true" />
+                <CircleQuestionMarkIcon {...helpIcon.iconProps} size={14} className="size-3.5" />
               </TooltipTrigger>
               <TooltipContent>{tooltip}</TooltipContent>
             </Tooltip>
@@ -191,6 +188,20 @@ function SearchFormActions({
   ...props
 }: SearchFormActionsProps): React.JSX.Element {
   const ctx = useSearchFormContext();
+
+  const searchIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !(ctx.disabled || ctx.loading),
+  });
+
+  const resetIcon = useAnimatedIcon({
+    initial: true,
+    hover: false,
+    click: true,
+    enabled: !(ctx.disabled || ctx.loading),
+  });
+
   const resolvedSpan = Math.max(1, Math.min(ctx.cols, Math.floor(span ?? ctx.actionsSpan)));
   const gridColumnStart = Math.max(1, ctx.cols - resolvedSpan + 1);
 
@@ -220,12 +231,14 @@ function SearchFormActions({
     >
       {children ?? ctx.renderActions?.(actionContext) ?? (
         <>
-          <Button type="submit" disabled={ctx.disabled || ctx.loading} className="shrink-0">
-            {ctx.loading ? (
-              <Spinner aria-hidden="true" role={undefined} className="size-3.5" />
-            ) : (
-              <SearchIcon data-icon="inline-start" aria-hidden="true" />
-            )}
+          <Button
+            type="submit"
+            disabled={ctx.disabled}
+            loading={ctx.loading}
+            className="shrink-0"
+            {...searchIcon.triggerProps}
+          >
+            <SearchIcon {...searchIcon.iconProps} data-icon="inline-start" size={16} />
             <span>{ctx.searchLabel}</span>
           </Button>
           {ctx.showReset && (
@@ -233,10 +246,10 @@ function SearchFormActions({
               type="button"
               variant="outline"
               disabled={ctx.disabled || ctx.loading}
-              onClick={ctx.onResetForm}
               className="shrink-0"
+              {...resetIcon.getTriggerProps({ onClick: ctx.onResetForm })}
             >
-              <RotateCcwIcon data-icon="inline-start" aria-hidden="true" />
+              <RotateCcwIcon {...resetIcon.iconProps} data-icon="inline-start" size={16} />
               <span>{ctx.resetLabel}</span>
             </Button>
           )}

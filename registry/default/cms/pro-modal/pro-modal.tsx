@@ -18,7 +18,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import type { ProModalProps, ProModalSize } from "./types";
 
@@ -152,10 +151,9 @@ export function ProModal<TData = unknown>({
         <Button
           type="button"
           variant={confirmVariant}
-          disabled={isSubmitting}
+          loading={isSubmitting}
           onClick={() => void handleConfirm()}
         >
-          {isSubmitting && <Spinner className="size-3.5" />}
           {confirmText}
         </Button>
       </>

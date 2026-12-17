@@ -1,12 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  EllipsisIcon,
   FileTextIcon,
   FolderIcon,
-  HomeIcon,
-  MoreHorizontalIcon,
-  PlusIcon,
+  HouseIcon,
   SettingsIcon,
-} from "lucide-react";
+} from "@animateicons/react/lucide";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   Sidebar,
@@ -34,6 +33,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
+import { PlusIcon } from "@/lib/animated-icons";
 import { StoryText, useStoryLocale } from "../story-i18n";
 
 const meta = {
@@ -77,6 +78,12 @@ function SidebarDemoLayout({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { text } = useStoryLocale();
+  const addProjectIcon = useAnimatedIcon({ initial: true, hover: true });
+  const overviewIcon = useAnimatedIcon({ initial: true, hover: true });
+  const componentsIcon = useAnimatedIcon({ initial: true, hover: true });
+  const componentOptionsIcon = useAnimatedIcon({ initial: true, hover: true });
+  const docsIcon = useAnimatedIcon({ initial: true, hover: true });
+  const settingsIcon = useAnimatedIcon({ initial: true, hover: true });
 
   return (
     <TooltipProvider>
@@ -112,29 +119,40 @@ function SidebarDemoLayout({
               <SidebarGroupAction
                 aria-label={text("Add project", "新建项目")}
                 title={text("Add project", "新建项目")}
+                {...addProjectIcon.triggerProps}
               >
-                <PlusIcon />
+                <PlusIcon {...addProjectIcon.iconProps} size={16} />
               </SidebarGroupAction>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive tooltip={text("Overview", "概览")}>
-                      <HomeIcon />
+                    <SidebarMenuButton
+                      isActive
+                      tooltip={text("Overview", "概览")}
+                      {...overviewIcon.triggerProps}
+                    >
+                      <HouseIcon {...overviewIcon.iconProps} size={16} />
                       <span>
                         <StoryText en="Overview" zh="概览" />
                       </span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip={text("Components", "组件")}>
-                      <FolderIcon />
+                    <SidebarMenuButton
+                      tooltip={text("Components", "组件")}
+                      {...componentsIcon.triggerProps}
+                    >
+                      <FolderIcon {...componentsIcon.iconProps} size={16} />
                       <span>
                         <StoryText en="Components" zh="组件" />
                       </span>
                     </SidebarMenuButton>
                     <SidebarMenuBadge>63</SidebarMenuBadge>
-                    <SidebarMenuAction aria-label={text("Component options", "组件选项")}>
-                      <MoreHorizontalIcon />
+                    <SidebarMenuAction
+                      aria-label={text("Component options", "组件选项")}
+                      {...componentOptionsIcon.triggerProps}
+                    >
+                      <EllipsisIcon {...componentOptionsIcon.iconProps} size={16} />
                     </SidebarMenuAction>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
@@ -158,8 +176,11 @@ function SidebarDemoLayout({
                     </SidebarMenuSub>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton tooltip={text("Documentation", "文档")}>
-                      <FileTextIcon />
+                    <SidebarMenuButton
+                      tooltip={text("Documentation", "文档")}
+                      {...docsIcon.triggerProps}
+                    >
+                      <FileTextIcon {...docsIcon.iconProps} size={16} />
                       <span>
                         <StoryText en="Documentation" zh="文档" />
                       </span>
@@ -172,8 +193,11 @@ function SidebarDemoLayout({
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip={text("Settings", "设置")}>
-                  <SettingsIcon />
+                <SidebarMenuButton
+                  tooltip={text("Settings", "设置")}
+                  {...settingsIcon.triggerProps}
+                >
+                  <SettingsIcon {...settingsIcon.iconProps} size={16} />
                   <span>
                     <StoryText en="Settings" zh="设置" />
                   </span>

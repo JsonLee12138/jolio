@@ -32,7 +32,9 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
           type: "module",
           dependencies: {
             "@animate-ui/react": getInstalledVersion("@animate-ui/react"),
+            "@animateicons/react": getInstalledVersion("@animateicons/react"),
             "@base-ui/react": getInstalledVersion("@base-ui/react"),
+            "@shadcn/react": getInstalledVersion("@shadcn/react"),
             "@tanstack/react-table": getInstalledVersion("@tanstack/react-table"),
             "class-variance-authority": getInstalledVersion("class-variance-authority"),
             clsx: getInstalledVersion("clsx"),
@@ -130,7 +132,9 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         "@jolio/data-table",
         "@jolio/typography",
         "@jolio/bubble",
+        "@jolio/message-scroller",
         "@jolio/search-form",
+        "@jolio/trace",
         "--yes",
         "--overwrite",
         "--cwd",
@@ -143,55 +147,80 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
       },
     );
 
-    const buttonFile = path.join(consumerDir, "src", "components", "ui", "button.tsx");
-    const calendarFile = path.join(consumerDir, "src", "components", "ui", "calendar.tsx");
-    const dialogFile = path.join(consumerDir, "src", "components", "ui", "dialog.tsx");
-    const datePickerFile = path.join(consumerDir, "src", "components", "ui", "date-picker.tsx");
+    const resolveConsumerPath = (...segments: string[]) => path.join(consumerDir, ...segments);
 
-    const dateTimePickerFile = path.join(
-      consumerDir,
-      "src",
-      "components",
-      "ui",
-      "date-time-picker.tsx",
+    const expectedRelativePaths = [
+      "src/components/ui/button.tsx",
+      "src/components/ui/button.module.css",
+      "src/components/ui/button.module.css.d.ts",
+      "src/components/ui/calendar.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/date-picker.tsx",
+      "src/components/ui/date-time-picker.tsx",
+      "src/components/ui/data-table.tsx",
+      "src/components/ui/typography.tsx",
+      "src/components/ai/bubble.tsx",
+      "src/components/ai/message-scroller.tsx",
+      "src/components/ai/trace.tsx",
+      "src/components/ai/trace.module.css",
+      "src/components/ai/trace.module.css.d.ts",
+      "src/components/cms/search-form/index.tsx",
+      "src/components/cms/search-form/types.ts",
+      "src/components/cms/search-form/utils.ts",
+      "src/components/cms/search-form/controls.tsx",
+      "src/lib/date.ts",
+      "src/lib/scroll-fade.ts",
+      "src/lib/scroll-fade.module.css",
+      "src/lib/scroll-fade.module.css.d.ts",
+      "src/lib/utils.ts",
+    ];
+
+    for (const relPath of expectedRelativePaths) {
+      expect(fs.existsSync(resolveConsumerPath(relPath)), `Expected ${relPath}`).toBe(true);
+    }
+
+    const buttonSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/button.tsx"),
+      "utf8",
     );
 
-    const dataTableFile = path.join(consumerDir, "src", "components", "ui", "data-table.tsx");
-    const typographyFile = path.join(consumerDir, "src", "components", "ui", "typography.tsx");
-    const bubbleFile = path.join(consumerDir, "src", "components", "ai", "bubble.tsx");
-    const searchFormDir = path.join(consumerDir, "src", "components", "cms", "search-form");
-    const searchFormFile = path.join(searchFormDir, "index.tsx");
-    const searchFormTypesFile = path.join(searchFormDir, "types.ts");
-    const searchFormUtilsFile = path.join(searchFormDir, "utils.ts");
-    const searchFormControlsFile = path.join(searchFormDir, "controls.tsx");
-    const dateLibFile = path.join(consumerDir, "src", "lib", "date.ts");
-    const utilsFile = path.join(consumerDir, "src", "lib", "utils.ts");
+    const calendarSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/calendar.tsx"),
+      "utf8",
+    );
 
-    expect(fs.existsSync(buttonFile)).toBe(true);
-    expect(fs.existsSync(calendarFile)).toBe(true);
-    expect(fs.existsSync(dialogFile)).toBe(true);
-    expect(fs.existsSync(datePickerFile)).toBe(true);
-    expect(fs.existsSync(dateTimePickerFile)).toBe(true);
-    expect(fs.existsSync(dataTableFile)).toBe(true);
-    expect(fs.existsSync(typographyFile)).toBe(true);
-    expect(fs.existsSync(bubbleFile)).toBe(true);
-    expect(fs.existsSync(searchFormFile)).toBe(true);
-    expect(fs.existsSync(searchFormTypesFile)).toBe(true);
-    expect(fs.existsSync(searchFormUtilsFile)).toBe(true);
-    expect(fs.existsSync(searchFormControlsFile)).toBe(true);
-    expect(fs.existsSync(dateLibFile)).toBe(true);
-    expect(fs.existsSync(utilsFile)).toBe(true);
+    const dialogSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/dialog.tsx"),
+      "utf8",
+    );
 
-    const buttonSource = fs.readFileSync(buttonFile, "utf8");
-    const calendarSource = fs.readFileSync(calendarFile, "utf8");
-    const dialogSource = fs.readFileSync(dialogFile, "utf8");
-    const datePickerSource = fs.readFileSync(datePickerFile, "utf8");
-    const dateTimePickerSource = fs.readFileSync(dateTimePickerFile, "utf8");
-    const dataTableSource = fs.readFileSync(dataTableFile, "utf8");
-    const typographySource = fs.readFileSync(typographyFile, "utf8");
-    const searchFormSource = fs.readFileSync(searchFormFile, "utf8");
-    const dateLibSource = fs.readFileSync(dateLibFile, "utf8");
-    const utilsSource = fs.readFileSync(utilsFile, "utf8");
+    const datePickerSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/date-picker.tsx"),
+      "utf8",
+    );
+
+    const dateTimePickerSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/date-time-picker.tsx"),
+      "utf8",
+    );
+
+    const dataTableSource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/data-table.tsx"),
+      "utf8",
+    );
+
+    const typographySource = fs.readFileSync(
+      resolveConsumerPath("src/components/ui/typography.tsx"),
+      "utf8",
+    );
+
+    const searchFormSource = fs.readFileSync(
+      resolveConsumerPath("src/components/cms/search-form/index.tsx"),
+      "utf8",
+    );
+
+    const dateLibSource = fs.readFileSync(resolveConsumerPath("src/lib/date.ts"), "utf8");
+    const utilsSource = fs.readFileSync(resolveConsumerPath("src/lib/utils.ts"), "utf8");
 
     expect(buttonSource).toContain(
       'import { Button as ButtonPrimitive } from "@base-ui/react/button"',
@@ -229,6 +258,14 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
       [
         'import type { ColumnDef } from "@tanstack/react-table";',
         'import { Bubble, BubbleContent } from "@/components/ai/bubble";',
+        "import {",
+        "  MessageScroller,",
+        "  MessageScrollerButton,",
+        "  MessageScrollerContent,",
+        "  MessageScrollerProvider,",
+        "  MessageScrollerViewport,",
+        '} from "@/components/ai/message-scroller";',
+        'import { Trace, TraceLine, TraceTitle } from "@/components/ai/trace";',
         'import { SearchForm } from "@/components/cms/search-form";',
         'import { Button } from "@/components/ui/button";',
         'import { DataTable, DataTableColumnHeader } from "@/components/ui/data-table";',
@@ -267,6 +304,19 @@ test("installs @jolio components via shadcn CLI into an isolated consumer and ty
         '      <DateTimeRangePicker aria-label="Maintenance window" />',
         '      <DataTable columns={columns} data={rows} searchKey="email" enableRowSelection />',
         "      <Bubble><BubbleContent>AI group install verified</BubbleContent></Bubble>",
+        "      <Trace>",
+        '        <TraceLine status="running">',
+        "          <TraceTitle>Running</TraceTitle>",
+        "        </TraceLine>",
+        "      </Trace>",
+        "      <MessageScrollerProvider>",
+        "        <MessageScroller>",
+        "          <MessageScrollerViewport>",
+        "            <MessageScrollerContent />",
+        "          </MessageScrollerViewport>",
+        "          <MessageScrollerButton />",
+        "        </MessageScroller>",
+        "      </MessageScrollerProvider>",
         '      <SearchForm fields={[{ name: "email", label: "Email", type: "input" }]} />',
         "      <Dialog>",
         '        <DialogTrigger render={<Button variant="outline" size="sm" className={cn("px-4")} />}>',

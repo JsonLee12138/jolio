@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "@animateicons/react/lucide";
+import { XIcon } from "lucide-react";
 import { FileUpload, type UploadFileItem } from "@/components/cms/file-upload";
 import { TreeSelect } from "@/components/cms/tree-select";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useAnimatedIcon, type AnimatedIconProps } from "@/hooks/use-animated-icon";
+import { PlusIcon } from "@/lib/animated-icons";
 import { dayjs, type DateLike } from "@/lib/date";
 import { cn, isBoolean, isNumber, isString } from "@/lib/utils";
 import type {
@@ -1005,6 +1008,34 @@ function isGroupSubWidget(sub: SchemaFormFieldConfig<SchemaFormValues>): boolean
   return w === "checkbox" && (sub.options?.length ?? 0) > 0;
 }
 
+function ArrayRowActionButton({
+  disabled,
+  ariaLabel,
+  onClick,
+  renderIcon,
+}: {
+  disabled?: boolean;
+  ariaLabel: string;
+  onClick: () => void;
+  renderIcon: (iconProps: AnimatedIconProps) => React.ReactNode;
+}): React.JSX.Element {
+  const iconAnim = useAnimatedIcon({ initial: false, hover: true, enabled: !disabled });
+
+  return (
+    <Button
+      type="button"
+      size="icon-xs"
+      variant="ghost"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      {...iconAnim.triggerProps}
+    >
+      {renderIcon(iconAnim.iconProps)}
+    </Button>
+  );
+}
+
 function ArrayWidget({
   id,
   labelId,
@@ -1028,6 +1059,7 @@ function ArrayWidget({
   const minItems = ui.minItems ?? 0;
   const maxItems = ui.maxItems;
   const canAdd = !disabled && !readOnly && (maxItems === undefined || rows.length < maxItems);
+  const addIcon = useAnimatedIcon({ initial: false, hover: true, enabled: canAdd });
 
   const handleAdd = () => {
     if (!canAdd) {
@@ -1099,36 +1131,30 @@ function ArrayWidget({
                   Item #{rowIndex + 1}
                 </span>
                 <div className="flex items-center gap-1">
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
+                  <ArrayRowActionButton
                     disabled={disabled || readOnly || rowIndex === 0}
-                    aria-label={`Move item ${rowIndex + 1} up`}
+                    ariaLabel={`Move item ${rowIndex + 1} up`}
                     onClick={() => handleMove(rowIndex, -1)}
-                  >
-                    <ArrowUpIcon aria-hidden="true" className="size-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
+                    renderIcon={(iconProps) => (
+                      <ArrowUpIcon {...iconProps} size={14} className="size-3.5" />
+                    )}
+                  />
+                  <ArrayRowActionButton
                     disabled={disabled || readOnly || rowIndex === rows.length - 1}
-                    aria-label={`Move item ${rowIndex + 1} down`}
+                    ariaLabel={`Move item ${rowIndex + 1} down`}
                     onClick={() => handleMove(rowIndex, 1)}
-                  >
-                    <ArrowDownIcon aria-hidden="true" className="size-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
+                    renderIcon={(iconProps) => (
+                      <ArrowDownIcon {...iconProps} size={14} className="size-3.5" />
+                    )}
+                  />
+                  <ArrayRowActionButton
                     disabled={disabled || readOnly || rows.length <= minItems}
-                    aria-label={`Remove item ${rowIndex + 1}`}
+                    ariaLabel={`Remove item ${rowIndex + 1}`}
                     onClick={() => handleRemove(rowIndex)}
-                  >
-                    <Trash2Icon aria-hidden="true" className="size-3.5 text-destructive" />
-                  </Button>
+                    renderIcon={(iconProps) => (
+                      <Trash2Icon {...iconProps} size={14} className="size-3.5 text-destructive" />
+                    )}
+                  />
                 </div>
               </div>
 
@@ -1191,8 +1217,15 @@ function ArrayWidget({
         </div>
       )}
 
-      <Button type="button" variant="outline" size="sm" disabled={!canAdd} onClick={handleAdd}>
-        <PlusIcon aria-hidden="true" className="size-3.5" />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={!canAdd}
+        onClick={handleAdd}
+        {...addIcon.triggerProps}
+      >
+        <PlusIcon {...addIcon.iconProps} size={14} className="size-3.5" />
         {ui.addText ?? "Add item"}
       </Button>
     </div>

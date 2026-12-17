@@ -313,6 +313,7 @@ test.describe("Storybook static site and registry endpoints", () => {
 
     expect(buttonJson.name).toBe("button");
     expect(buttonJson.registryDependencies).toContain("@jolio/utils");
+    expect(buttonJson.registryDependencies).toContain("@jolio/spinner");
 
     const buttonFile = buttonJson.files.find((file) => file.path.endsWith("button.tsx"));
     expect(buttonFile).toBeDefined();
@@ -431,9 +432,9 @@ test.describe("Storybook static site and registry endpoints", () => {
         "@jolio/input",
         "@jolio/label",
         "@jolio/select",
-        "@jolio/spinner",
         "@jolio/switch",
         "@jolio/tooltip",
+        "@jolio/use-animated-icon",
         "@jolio/utils",
       ]),
     );

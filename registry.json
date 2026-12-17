@@ -20,9 +20,14 @@
       "name": "theme",
       "type": "registry:style",
       "title": "Jolio Theme",
-      "description": "Tailwind v4 theme tokens and base styles for Jolio.",
+      "description": "Optional Tailwind v4 theme tokens (theme.css) and base styles (globals.css) for Jolio.",
       "dependencies": ["tw-animate-css"],
       "files": [
+        {
+          "path": "registry/default/styles/theme.css",
+          "type": "registry:style",
+          "target": "styles/theme.css"
+        },
         {
           "path": "registry/default/styles/globals.css",
           "type": "registry:style",
@@ -73,6 +78,19 @@
       ]
     },
     {
+      "name": "animated-icons",
+      "type": "registry:lib",
+      "title": "Animated Icons",
+      "dependencies": ["@animateicons/react", "motion"],
+      "registryDependencies": ["@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/lib/animated-icons.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
@@ -91,7 +109,7 @@
       "title": "Attachment",
       "categories": ["ai"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "registryDependencies": ["@jolio/button", "@jolio/scroll-fade", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ai/attachment.tsx",
@@ -164,8 +182,16 @@
       "description": "Accessible button component built on @base-ui/react/button and class-variance-authority.",
       "categories": ["ui"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/spinner", "@jolio/utils"],
       "files": [
+        {
+          "path": "registry/default/ui/button.module.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.module.css.d.ts",
+          "type": "registry:ui"
+        },
         {
           "path": "registry/default/ui/button.tsx",
           "type": "registry:ui"
@@ -260,8 +286,18 @@
       "type": "registry:component",
       "title": "Code Block",
       "categories": ["ai"],
-      "dependencies": ["@animate-ui/react", "class-variance-authority", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": [
+        "@animate-ui/react",
+        "@animateicons/react",
+        "class-variance-authority",
+        "motion"
+      ],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/scroll-fade",
+        "@jolio/use-animated-icon",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ai/code-block.tsx",
@@ -330,7 +366,7 @@
       "type": "registry:ui",
       "title": "Data Table",
       "categories": ["ui"],
-      "dependencies": ["@tanstack/react-table", "lucide-react"],
+      "dependencies": ["@animateicons/react", "@tanstack/react-table", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/checkbox",
@@ -338,6 +374,7 @@
         "@jolio/input",
         "@jolio/select",
         "@jolio/table",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -365,12 +402,13 @@
       "type": "registry:ui",
       "title": "Date Picker",
       "categories": ["ui"],
-      "dependencies": ["lucide-react"],
+      "dependencies": ["@animateicons/react", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/calendar",
         "@jolio/date",
         "@jolio/popover",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -385,13 +423,14 @@
       "type": "registry:ui",
       "title": "Date Time Picker",
       "categories": ["ui"],
-      "dependencies": ["lucide-react"],
+      "dependencies": ["@animateicons/react", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/calendar",
         "@jolio/date",
         "@jolio/popover",
         "@jolio/scroll-area",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -406,8 +445,8 @@
       "type": "registry:ui",
       "title": "Dialog",
       "categories": ["ui"],
-      "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": ["@animate-ui/react", "@animateicons/react", "@base-ui/react", "motion"],
+      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/dialog.tsx",
@@ -489,12 +528,13 @@
       "type": "registry:component",
       "title": "File Upload",
       "categories": ["cms"],
-      "dependencies": ["lucide-react"],
+      "dependencies": ["@animateicons/react", "lucide-react"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/dialog",
         "@jolio/progress",
         "@jolio/spinner",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -551,8 +591,8 @@
       "type": "registry:ui",
       "title": "Input",
       "categories": ["ui"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": ["@animateicons/react", "@base-ui/react", "lucide-react"],
+      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/input.tsx",
@@ -676,8 +716,13 @@
       "type": "registry:component",
       "title": "Message Scroller",
       "categories": ["ai"],
-      "dependencies": ["@shadcn/react", "lucide-react"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": ["@animateicons/react", "@shadcn/react"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/scroll-fade",
+        "@jolio/use-animated-icon",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ai/message-scroller.tsx",
@@ -820,7 +865,7 @@
       "type": "registry:component",
       "title": "Pro Table",
       "categories": ["cms"],
-      "dependencies": ["@tanstack/react-table", "lucide-react"],
+      "dependencies": ["@animateicons/react", "@tanstack/react-table", "lucide-react"],
       "registryDependencies": [
         "@jolio/badge",
         "@jolio/button",
@@ -839,6 +884,7 @@
         "@jolio/spinner",
         "@jolio/table",
         "@jolio/tooltip",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -956,8 +1002,13 @@
       "type": "registry:component",
       "title": "Row Action Bar",
       "categories": ["cms"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["@jolio/button", "@jolio/dropdown-menu", "@jolio/utils"],
+      "dependencies": ["@animateicons/react", "lucide-react"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/dropdown-menu",
+        "@jolio/use-animated-icon",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/cms/row-action-bar/index.tsx",
@@ -986,8 +1037,9 @@
       "type": "registry:component",
       "title": "Schema Form",
       "categories": ["cms"],
-      "dependencies": ["@tanstack/react-form", "lucide-react", "zod"],
+      "dependencies": ["@animateicons/react", "@tanstack/react-form", "lucide-react", "zod"],
       "registryDependencies": [
+        "@jolio/animated-icons",
         "@jolio/button",
         "@jolio/card",
         "@jolio/checkbox",
@@ -1003,12 +1055,12 @@
         "@jolio/radio-group",
         "@jolio/select",
         "@jolio/slider",
-        "@jolio/spinner",
         "@jolio/switch",
         "@jolio/textarea",
         "@jolio/tooltip",
         "@jolio/tree",
         "@jolio/tree-select",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -1069,11 +1121,30 @@
       ]
     },
     {
+      "name": "scroll-fade",
+      "type": "registry:lib",
+      "title": "Scroll Fade",
+      "files": [
+        {
+          "path": "registry/default/lib/scroll-fade.module.css",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/default/lib/scroll-fade.module.css.d.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/default/lib/scroll-fade.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "search-form",
       "type": "registry:component",
       "title": "Search Form",
       "categories": ["cms"],
-      "dependencies": ["lucide-react"],
+      "dependencies": ["@animateicons/react", "lucide-react"],
       "registryDependencies": [
         "@jolio/badge",
         "@jolio/button",
@@ -1084,9 +1155,9 @@
         "@jolio/input",
         "@jolio/label",
         "@jolio/select",
-        "@jolio/spinner",
         "@jolio/switch",
         "@jolio/tooltip",
+        "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
       "files": [
@@ -1145,8 +1216,8 @@
       "type": "registry:ui",
       "title": "Sheet",
       "categories": ["ui"],
-      "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": ["@animate-ui/react", "@animateicons/react", "@base-ui/react", "motion"],
+      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/sheet.tsx",
@@ -1159,7 +1230,7 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "categories": ["ui"],
-      "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react"],
+      "dependencies": ["@animateicons/react", "@base-ui/react", "class-variance-authority"],
       "registryDependencies": [
         "@jolio/button",
         "@jolio/input",
@@ -1167,6 +1238,7 @@
         "@jolio/sheet",
         "@jolio/skeleton",
         "@jolio/tooltip",
+        "@jolio/use-animated-icon",
         "@jolio/use-mobile",
         "@jolio/utils"
       ],
@@ -1291,8 +1363,14 @@
       "type": "registry:ui",
       "title": "Toast",
       "categories": ["ui"],
-      "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "dependencies": [
+        "@animate-ui/react",
+        "@animateicons/react",
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/toast.tsx",
@@ -1350,6 +1428,16 @@
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@jolio/collapsible", "@jolio/utils"],
       "files": [
+        {
+          "path": "registry/default/ai/trace.module.css",
+          "type": "registry:component",
+          "target": "@components/ai/trace.module.css"
+        },
+        {
+          "path": "registry/default/ai/trace.module.css.d.ts",
+          "type": "registry:component",
+          "target": "@components/ai/trace.module.css.d.ts"
+        },
         {
           "path": "registry/default/ai/trace.tsx",
           "type": "registry:component",
@@ -1414,6 +1502,19 @@
         {
           "path": "registry/default/ui/typography.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "use-animated-icon",
+      "type": "registry:hook",
+      "title": "Use Animated Icon",
+      "dependencies": ["@animateicons/react"],
+      "registryDependencies": ["@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/hooks/use-animated-icon.ts",
+          "type": "registry:hook"
         }
       ]
     },

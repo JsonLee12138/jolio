@@ -8,5 +8,6 @@
     "registry/default/lib/*.{ts,tsx}",
     "scripts/*.{js,mjs,ts}",
     "x18n.config.ts"
-  ]
+  ],
+  "ignore": ["**/*.module.css.d.ts"]
 }

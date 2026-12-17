@@ -22,9 +22,15 @@ const THEME_ITEM = {
   name: "theme",
   type: "registry:style",
   title: "Jolio Theme",
-  description: "Tailwind v4 theme tokens and base styles for Jolio.",
+  description:
+    "Optional Tailwind v4 theme tokens (theme.css) and base styles (globals.css) for Jolio.",
   dependencies: ["tw-animate-css"],
   files: [
+    {
+      path: "registry/default/styles/theme.css",
+      type: "registry:style",
+      target: "styles/theme.css",
+    },
     {
       path: "registry/default/styles/globals.css",
       type: "registry:style",
@@ -226,8 +232,20 @@ function resolveExternalPackage(specifier) {
   return pkg;
 }
 
+function isRegistryCompanionCssFile(fileName) {
+  return fileName.endsWith(".module.css") || fileName.endsWith(".module.css.d.ts");
+}
+
+function isRegistryTsFile(fileName) {
+  return (
+    /\.(ts|tsx)$/.test(fileName) &&
+    !fileName.endsWith(".d.ts") &&
+    !/\.(test|spec|stories)\.(ts|tsx)$/.test(fileName)
+  );
+}
+
 /**
- * Recursively collect `.ts` and `.tsx` source files under a directory.
+ * Recursively collect `.ts`, `.tsx`, and companion `.module.css` / `.module.css.d.ts` files.
  * @param {string} dirPath
  * @returns {string[]}
  */
@@ -253,11 +271,7 @@ function collectSourceFiles(dirPath) {
       continue;
     }
 
-    if (!/\.(ts|tsx)$/.test(entry.name)) {
-      continue;
-    }
-
-    if (/\.(test|spec|stories)\.(ts|tsx)$/.test(entry.name)) {
+    if (!isRegistryTsFile(entry.name) && !isRegistryCompanionCssFile(entry.name)) {
       continue;
     }
 
@@ -479,16 +493,24 @@ function discoverEntries(baseDir) {
       continue;
     }
 
-    if (
-      entry.isFile() &&
-      /\.(ts|tsx)$/.test(entry.name) &&
-      !/\.(test|spec|stories)\.(ts|tsx)$/.test(entry.name)
-    ) {
+    if (entry.isFile() && isRegistryTsFile(entry.name)) {
+      const stem = entry.name.replace(/\.(ts|tsx)$/, "");
+
+      const companionCandidates = [
+        fullPath,
+        path.join(baseDir, `${stem}.module.css`),
+        path.join(baseDir, `${stem}.module.css.d.ts`),
+      ].filter((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+
+      const mappedFiles = companionCandidates
+        .map(toFileMeta)
+        .sort((a, b) => compareStrings(a.relWithinDir, b.relWithinDir));
+
       items.push({
-        name: entry.name.replace(/\.(ts|tsx)$/, ""),
+        name: stem,
         isDirectory: false,
         dirPath: null,
-        files: [toFileMeta(fullPath)],
+        files: mappedFiles,
       });
     }
   }
@@ -497,10 +519,12 @@ function discoverEntries(baseDir) {
 }
 
 function buildRegistry() {
-  const themeCssPath = path.join(packageRoot, THEME_ITEM.files[0].path);
+  for (const themeFile of THEME_ITEM.files) {
+    const themeFilePath = path.join(packageRoot, themeFile.path);
 
-  if (!fs.existsSync(themeCssPath)) {
-    throw new Error(`Missing required theme stylesheet: ${THEME_ITEM.files[0].path}`);
+    if (!fs.existsSync(themeFilePath)) {
+      throw new Error(`Missing required theme stylesheet: ${themeFile.path}`);
+    }
   }
 
   /** @type {Array<{ name: string; dir: string; type: string; category?: string; targetPrefix?: string; isDirectory: boolean; dirPath: string | null; files: Array<{ fullPath: string; relWithinDir: string; relPath: string }> }>} */
@@ -544,6 +568,10 @@ function buildRegistry() {
     const registryDependencies = new Set();
 
     for (const fileMeta of entry.files) {
+      if (!isRegistryTsFile(path.basename(fileMeta.relPath))) {
+        continue;
+      }
+
       const source = fs.readFileSync(fileMeta.fullPath, "utf8");
       const specifiers = extractSpecifiers(source);
 

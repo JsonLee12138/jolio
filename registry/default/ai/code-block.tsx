@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { scrollFadeStyles } from "@/lib/scroll-fade";
 import { cn, isString } from "@/lib/utils";
 
+import { CheckIcon, CopyIcon } from "@animateicons/react/lucide";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import * as CodeBlockPrimitive from "@animate-ui/react/primitives/code-block";
 import { CopyButton, CopyButtonIcon } from "@animate-ui/react/primitives/buttons/copy";
 
@@ -87,9 +89,13 @@ function CodeBlockCopyButton({
   variant = "ghost",
   size = "icon-xs",
   className,
+  onMouseEnter,
+  onMouseLeave,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
   const [copied, setCopied] = React.useState(false);
+  const copyIcon = useAnimatedIcon({ initial: true, hover: true });
+  const checkIcon = useAnimatedIcon({ initial: true, hover: false, animating: copied });
 
   return (
     <>
@@ -106,9 +112,13 @@ function CodeBlockCopyButton({
           size={size}
           aria-label={copied ? "Copied" : "Copy"}
           className={cn(className)}
+          {...copyIcon.getTriggerProps({ onMouseEnter, onMouseLeave })}
           {...props}
         >
-          <CopyButtonIcon icon={<CopyIcon />} copiedIcon={<CheckIcon />} />
+          <CopyButtonIcon
+            icon={<CopyIcon {...copyIcon.iconProps} size={12} />}
+            copiedIcon={<CheckIcon {...checkIcon.iconProps} size={12} />}
+          />
         </Button>
       </CopyButton>
       <span aria-live="polite" className="sr-only">
@@ -140,7 +150,8 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 scroll-fade-x scrollbar-thin overflow-auto px-3 py-3 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        wrap ? scrollFadeStyles.scrollFadeY : scrollFadeStyles.scrollFadeX,
+        "min-h-0 min-w-0 scrollbar-thin overflow-auto px-3 py-3 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
         className,
       )}
       {...props}

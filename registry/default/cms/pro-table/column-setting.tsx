@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import type { Column, ColumnOrderState, ColumnPinningState, Table } from "@tanstack/react-table";
 import {
   ArrowDownIcon,
   ArrowLeftToLineIcon,
@@ -9,13 +8,15 @@ import {
   ArrowUpIcon,
   Columns3Icon,
   RotateCcwIcon,
-} from "lucide-react";
+} from "@animateicons/react/lucide";
+import type { Column, ColumnOrderState, ColumnPinningState, Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAnimatedIcon, type AnimatedIconProps } from "@/hooks/use-animated-icon";
 import { cn, isString } from "@/lib/utils";
 import type { ProTableLabels } from "./types";
 
@@ -53,6 +54,40 @@ function isConfigurableColumn<TData>(column: Column<TData, unknown>): boolean {
   return column.getCanHide();
 }
 
+function ColumnRowActionButton({
+  disabled,
+  ariaLabel,
+  ariaPressed,
+  className,
+  onClick,
+  renderIcon,
+}: {
+  disabled?: boolean;
+  ariaLabel: string;
+  ariaPressed?: boolean;
+  className?: string;
+  onClick: () => void;
+  renderIcon: (iconProps: AnimatedIconProps) => React.ReactNode;
+}): React.JSX.Element {
+  const iconAnim = useAnimatedIcon({ initial: true, hover: true, enabled: !disabled });
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      disabled={disabled}
+      aria-pressed={ariaPressed}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className={className}
+      {...iconAnim.triggerProps}
+    >
+      {renderIcon(iconAnim.iconProps)}
+    </Button>
+  );
+}
+
 export function ProTableColumnSetting<TData>({
   table,
   labels,
@@ -64,6 +99,8 @@ export function ProTableColumnSetting<TData>({
   onPinningChange,
   onReset,
 }: ProTableColumnSettingProps<TData>): React.JSX.Element {
+  const triggerIcon = useAnimatedIcon({ initial: true, hover: true, enabled: !disabled });
+  const resetIcon = useAnimatedIcon({ initial: true, hover: false, click: true });
   const allLeafColumns = table.getAllLeafColumns();
 
   const orderedLeafIds = React.useMemo(() => {
@@ -177,12 +214,13 @@ export function ProTableColumnSetting<TData>({
                   size="icon-sm"
                   disabled={disabled}
                   aria-label={labels.columnSetting}
+                  {...triggerIcon.triggerProps}
                 />
               }
             />
           }
         >
-          {icon ?? <Columns3Icon className="size-4" aria-hidden="true" />}
+          {icon ?? <Columns3Icon {...triggerIcon.iconProps} size={16} className="size-4" />}
         </TooltipTrigger>
         <TooltipContent>{labels.columnSetting}</TooltipContent>
       </Tooltip>
@@ -208,10 +246,10 @@ export function ProTableColumnSetting<TData>({
             type="button"
             variant="ghost"
             size="xs"
-            onClick={onReset}
             className="text-muted-foreground hover:text-foreground"
+            {...resetIcon.getTriggerProps({ onClick: onReset })}
           >
-            <RotateCcwIcon className="size-3" aria-hidden="true" />
+            <RotateCcwIcon {...resetIcon.iconProps} size={12} className="size-3" />
             <span>{labels.resetColumns}</span>
           </Button>
         </div>
@@ -239,48 +277,40 @@ export function ProTableColumnSetting<TData>({
                     <span className="truncate">{title}</span>
                   </label>
                   <div className="flex shrink-0 items-center gap-0.5">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
+                    <ColumnRowActionButton
                       disabled={isFirst}
-                      aria-label={`${labels.moveUp}: ${title}`}
+                      ariaLabel={`${labels.moveUp}: ${title}`}
                       onClick={() => handleMove(index, -1)}
-                    >
-                      <ArrowUpIcon className="size-3" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
+                      renderIcon={(iconProps) => (
+                        <ArrowUpIcon {...iconProps} size={12} className="size-3" />
+                      )}
+                    />
+                    <ColumnRowActionButton
                       disabled={isLast}
-                      aria-label={`${labels.moveDown}: ${title}`}
+                      ariaLabel={`${labels.moveDown}: ${title}`}
                       onClick={() => handleMove(index, 1)}
-                    >
-                      <ArrowDownIcon className="size-3" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-pressed={pinned === "left"}
-                      aria-label={`${pinned === "left" ? labels.unpin : labels.pinLeft}: ${title}`}
+                      renderIcon={(iconProps) => (
+                        <ArrowDownIcon {...iconProps} size={12} className="size-3" />
+                      )}
+                    />
+                    <ColumnRowActionButton
+                      ariaPressed={pinned === "left"}
+                      ariaLabel={`${pinned === "left" ? labels.unpin : labels.pinLeft}: ${title}`}
                       onClick={() => handleTogglePin(column.id, "left")}
                       className={cn(pinned === "left" && "bg-accent text-accent-foreground")}
-                    >
-                      <ArrowLeftToLineIcon className="size-3" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-pressed={pinned === "right"}
-                      aria-label={`${pinned === "right" ? labels.unpin : labels.pinRight}: ${title}`}
+                      renderIcon={(iconProps) => (
+                        <ArrowLeftToLineIcon {...iconProps} size={12} className="size-3" />
+                      )}
+                    />
+                    <ColumnRowActionButton
+                      ariaPressed={pinned === "right"}
+                      ariaLabel={`${pinned === "right" ? labels.unpin : labels.pinRight}: ${title}`}
                       onClick={() => handleTogglePin(column.id, "right")}
                       className={cn(pinned === "right" && "bg-accent text-accent-foreground")}
-                    >
-                      <ArrowRightToLineIcon className="size-3" aria-hidden="true" />
-                    </Button>
+                      renderIcon={(iconProps) => (
+                        <ArrowRightToLineIcon {...iconProps} size={12} className="size-3" />
+                      )}
+                    />
                   </div>
                 </div>
               );

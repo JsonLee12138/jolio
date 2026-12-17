@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronRightIcon } from "lucide-react";
+import styles from "./trace.module.css";
 
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -29,7 +30,8 @@ function TraceLine({
       data-slot="trace-line"
       data-status={status}
       className={cn(
-        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        styles.traceLine,
+        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 dark:[--_trace-shimmer-highlight:oklch(from_currentColor_max(0.8,calc(l+0.4))_c_h/calc(alpha+0.4))]",
         className,
       )}
       {...props}
@@ -52,13 +54,7 @@ function TraceIcon({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="trace-title"
-      className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
-      {...props}
-    />
-  );
+  return <span data-slot="trace-title" className={cn("min-w-0 truncate", className)} {...props} />;
 }
 
 function TraceDescription({ className, ...props }: React.ComponentProps<"span">) {

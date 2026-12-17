@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EllipsisIcon } from "@animateicons/react/lucide";
 import { MoreHorizontalIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -10,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn } from "@/lib/utils";
 import type { RowActionAlign, RowActionBarProps, RowActionItem } from "./types";
 import { useRowActionBar } from "./use-row-action-bar";
@@ -42,6 +44,8 @@ export function RowActionBar<TContext = unknown>({
   renderOverflowItem,
   className,
 }: RowActionBarProps<TContext>): React.JSX.Element {
+  const moreIconAnim = useAnimatedIcon({ initial: true, hover: true });
+
   const { rootRef, measureRef, sortedItems, visibleItems, overflowItems, showOverflow } =
     useRowActionBar({
       items,
@@ -109,11 +113,15 @@ export function RowActionBar<TContext = unknown>({
                   variant="ghost"
                   size="icon-xs"
                   aria-label={moreLabel}
-                  onClick={(event) => event.stopPropagation()}
+                  {...moreIconAnim.getTriggerProps({
+                    onClick: (event) => event.stopPropagation(),
+                  })}
                 />
               }
             >
-              {moreIcon ?? <MoreHorizontalIcon className="size-3.5" aria-hidden="true" />}
+              {moreIcon ?? (
+                <EllipsisIcon {...moreIconAnim.iconProps} size={14} className="size-3.5" />
+              )}
             </DropdownMenuTrigger>
             <DropdownMenuContent align={align === "right" ? "end" : "start"} className="min-w-36">
               <DropdownMenuGroup>

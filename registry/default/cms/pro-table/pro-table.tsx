@@ -11,8 +11,10 @@ import {
   type Column,
   type ColumnDef,
   type ExpandedState,
+  type Row,
   type RowSelectionState,
   type SortingState,
+  type Table as TanStackTable,
 } from "@tanstack/react-table";
 import {
   AlertCircleIcon,
@@ -175,6 +177,32 @@ function SortableColumnHeader<TData>({
         />
       )}
     </button>
+  );
+}
+
+function ProTableSelectHeader<TData>({
+  table,
+}: {
+  table: TanStackTable<TData>;
+}): React.JSX.Element {
+  return (
+    <Checkbox
+      checked={table.getIsAllPageRowsSelected()}
+      indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
+      onCheckedChange={(value) => table.toggleAllPageRowsSelected(Boolean(value))}
+      aria-label="Select all rows"
+    />
+  );
+}
+
+function ProTableSelectCell<TData>({ row }: { row: Row<TData> }): React.JSX.Element {
+  return (
+    <Checkbox
+      checked={row.getIsSelected()}
+      disabled={!row.getCanSelect()}
+      onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
+      aria-label="Select row"
+    />
   );
 }
 
@@ -572,24 +600,8 @@ export function ProTable<TData, TParams extends SearchFormValues = SearchFormVal
         size: 40,
         enableSorting: false,
         enableHiding: false,
-        header: ({ table: tableInstance }) => (
-          <Checkbox
-            checked={tableInstance.getIsAllPageRowsSelected()}
-            indeterminate={
-              tableInstance.getIsSomePageRowsSelected() && !tableInstance.getIsAllPageRowsSelected()
-            }
-            onCheckedChange={(value) => tableInstance.toggleAllPageRowsSelected(Boolean(value))}
-            aria-label="Select all rows"
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            disabled={!row.getCanSelect()}
-            onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
-            aria-label="Select row"
-          />
-        ),
+        header: ProTableSelectHeader,
+        cell: ProTableSelectCell,
       });
     }
 

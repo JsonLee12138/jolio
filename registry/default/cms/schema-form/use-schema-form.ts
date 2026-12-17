@@ -69,7 +69,7 @@ export function useSchemaForm<
     fieldsUI,
     sections,
     defaultValues,
-    validatorTrigger = "onBlur",
+    validatorTrigger = "onSubmit",
     reValidateTrigger = "onChange",
     validateDebounce = 0,
     preserveHiddenValues = false,

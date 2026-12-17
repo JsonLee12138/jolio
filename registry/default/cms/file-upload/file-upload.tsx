@@ -2,16 +2,14 @@
 
 import * as React from "react";
 import {
-  AlertCircleIcon,
-  CheckCircle2Icon,
+  CloudUploadIcon,
   EyeIcon,
-  FileIcon,
   ImagePlusIcon,
   RefreshCwIcon,
   Trash2Icon,
-  UploadCloudIcon,
   UploadIcon,
-} from "lucide-react";
+} from "@animateicons/react/lucide";
+import { AlertCircleIcon, CheckCircle2Icon, FileIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { useAnimatedIcon, type AnimatedIconProps } from "@/hooks/use-animated-icon";
 import { cn } from "@/lib/utils";
 import type { FileUploadProps, UploadFileItem } from "./types";
 import { formatFileSize, isImageFile, validateCandidateFiles } from "./utils";
@@ -36,6 +35,39 @@ function createUid(): string {
   }
 
   return `file-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function FileItemActionButton({
+  disabled,
+  ariaLabel,
+  initial = false,
+  hover = true,
+  click = false,
+  onClick,
+  renderIcon,
+}: {
+  disabled?: boolean;
+  ariaLabel: string;
+  initial?: boolean;
+  hover?: boolean;
+  click?: boolean;
+  onClick: () => void;
+  renderIcon: (iconProps: AnimatedIconProps) => React.ReactNode;
+}): React.JSX.Element {
+  const iconAnim = useAnimatedIcon({ initial, hover, click, enabled: !disabled });
+
+  return (
+    <Button
+      type="button"
+      size="icon-xs"
+      variant="ghost"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      {...iconAnim.getTriggerProps({ onClick })}
+    >
+      {renderIcon(iconAnim.iconProps)}
+    </Button>
+  );
 }
 
 export function FileUpload({
@@ -319,6 +351,30 @@ export function FileUpload({
 
   const triggerLabel = buttonText ?? (variant === "image-card" ? "Upload image" : "Choose file");
 
+  const dropzoneIcon = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !disabled && !reachedMax,
+  });
+
+  const dropUploadIcon = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !(disabled || reachedMax),
+  });
+
+  const listUploadIcon = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !(disabled || reachedMax),
+  });
+
+  const imageAddIcon = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !disabled,
+  });
+
   return (
     <div
       data-slot="file-upload"
@@ -375,9 +431,10 @@ export function FileUpload({
             ariaInvalid && "border-destructive",
             disabled && "opacity-60",
           )}
+          {...dropzoneIcon.triggerProps}
         >
           <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <UploadCloudIcon aria-hidden="true" className="size-5" />
+            <CloudUploadIcon {...dropzoneIcon.iconProps} size={20} className="size-5" />
           </div>
           <div className="space-y-0.5">
             <div className="text-sm font-medium text-foreground">
@@ -392,8 +449,9 @@ export function FileUpload({
             disabled={disabled || reachedMax}
             aria-label={ariaLabel ?? triggerLabel}
             onClick={openPicker}
+            {...dropUploadIcon.triggerProps}
           >
-            <UploadIcon aria-hidden="true" className="size-3.5" />
+            <UploadIcon {...dropUploadIcon.iconProps} size={14} className="size-3.5" />
             {triggerLabel}
           </Button>
         </div>
@@ -408,8 +466,9 @@ export function FileUpload({
             disabled={disabled || reachedMax}
             aria-label={ariaLabel ?? triggerLabel}
             onClick={openPicker}
+            {...listUploadIcon.triggerProps}
           >
-            <UploadIcon aria-hidden="true" className="size-3.5" />
+            <UploadIcon {...listUploadIcon.iconProps} size={14} className="size-3.5" />
             {triggerLabel}
           </Button>
           {resolvedHint && <span className="text-xs text-muted-foreground">{resolvedHint}</span>}
@@ -451,37 +510,34 @@ export function FileUpload({
                   )}
                 >
                   {thumb && (
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={`Preview ${item.name}`}
+                    <FileItemActionButton
+                      ariaLabel={`Preview ${item.name}`}
                       onClick={() => setPreviewItem(item)}
-                    >
-                      <EyeIcon aria-hidden="true" className="size-3.5" />
-                    </Button>
+                      renderIcon={(iconProps) => (
+                        <EyeIcon {...iconProps} size={14} className="size-3.5" />
+                      )}
+                    />
                   )}
                   {item.status === "error" && item.file && onUpload && (
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={`Retry ${item.name}`}
+                    <FileItemActionButton
+                      ariaLabel={`Retry ${item.name}`}
+                      initial
+                      hover={false}
+                      click
                       onClick={() => void startUpload(item)}
-                    >
-                      <RefreshCwIcon aria-hidden="true" className="size-3.5" />
-                    </Button>
+                      renderIcon={(iconProps) => (
+                        <RefreshCwIcon {...iconProps} size={14} className="size-3.5" />
+                      )}
+                    />
                   )}
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
+                  <FileItemActionButton
                     disabled={disabled}
-                    aria-label={`Remove ${item.name}`}
+                    ariaLabel={`Remove ${item.name}`}
                     onClick={() => void handleRemove(item)}
-                  >
-                    <Trash2Icon aria-hidden="true" className="size-3.5 text-destructive" />
-                  </Button>
+                    renderIcon={(iconProps) => (
+                      <Trash2Icon {...iconProps} size={14} className="size-3.5 text-destructive" />
+                    )}
+                  />
                 </div>
               </div>
             );
@@ -495,8 +551,9 @@ export function FileUpload({
               aria-label={ariaLabel ?? triggerLabel}
               onClick={openPicker}
               className="flex size-24 flex-col items-center justify-center gap-1 rounded-xl border-dashed p-2 text-xs text-muted-foreground hover:text-foreground"
+              {...imageAddIcon.triggerProps}
             >
-              <ImagePlusIcon aria-hidden="true" className="size-5" />
+              <ImagePlusIcon {...imageAddIcon.iconProps} size={20} className="size-5" />
               <span className="line-clamp-1">{triggerLabel}</span>
             </Button>
           )}
@@ -574,40 +631,38 @@ export function FileUpload({
                     />
                   )}
                   {canPreview && (
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={`Preview ${item.name}`}
+                    <FileItemActionButton
+                      ariaLabel={`Preview ${item.name}`}
                       onClick={() => setPreviewItem(item)}
-                    >
-                      <EyeIcon aria-hidden="true" className="size-3.5" />
-                    </Button>
+                      renderIcon={(iconProps) => (
+                        <EyeIcon {...iconProps} size={14} className="size-3.5" />
+                      )}
+                    />
                   )}
                   {item.status === "error" && item.file && onUpload && (
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={`Retry ${item.name}`}
+                    <FileItemActionButton
+                      ariaLabel={`Retry ${item.name}`}
+                      initial
+                      hover={false}
+                      click
                       onClick={() => void startUpload(item)}
-                    >
-                      <RefreshCwIcon aria-hidden="true" className="size-3.5" />
-                    </Button>
-                  )}
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    disabled={disabled}
-                    aria-label={`Remove ${item.name}`}
-                    onClick={() => void handleRemove(item)}
-                  >
-                    <Trash2Icon
-                      aria-hidden="true"
-                      className="size-3.5 text-muted-foreground hover:text-destructive"
+                      renderIcon={(iconProps) => (
+                        <RefreshCwIcon {...iconProps} size={14} className="size-3.5" />
+                      )}
                     />
-                  </Button>
+                  )}
+                  <FileItemActionButton
+                    disabled={disabled}
+                    ariaLabel={`Remove ${item.name}`}
+                    onClick={() => void handleRemove(item)}
+                    renderIcon={(iconProps) => (
+                      <Trash2Icon
+                        {...iconProps}
+                        size={14}
+                        className="size-3.5 text-muted-foreground hover:text-destructive"
+                      />
+                    )}
+                  />
                 </div>
               </li>
             );

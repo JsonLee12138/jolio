@@ -4,8 +4,9 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "@animate-ui/react/primitives/base-ui/dialog";
 import { cn } from "@/lib/utils";
 
+import { XIcon } from "@animateicons/react/lucide";
 import { Button } from "@/components/ui/button";
-import { XIcon } from "lucide-react";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -44,6 +45,8 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
 }) {
+  const closeIcon = useAnimatedIcon();
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -59,9 +62,16 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            render={
+              <Button
+                variant="plain"
+                className="absolute top-2 right-2"
+                size="icon-sm"
+                {...closeIcon.triggerProps}
+              />
+            }
           >
-            <XIcon />
+            <XIcon {...closeIcon.iconProps} size={16} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

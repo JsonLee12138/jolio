@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { EyeIcon, EyeOffIcon } from "@animateicons/react/lucide";
 import { Input as InputPrimitive } from "@base-ui/react/input";
-import { EyeIcon, EyeOffIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn, isFunction } from "@/lib/utils";
 
 const NON_CLEARABLE_TYPES = new Set([
@@ -54,6 +56,13 @@ function Input({
   ...restProps
 }: InputProps) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const passwordIcon = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    click: true,
+    enabled: !disabled,
+  });
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState(() =>
     defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : "",
@@ -234,13 +243,13 @@ function Input({
               aria-label={isPasswordVisible ? "Hide password" : "Show password"}
               aria-pressed={isPasswordVisible}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={handleTogglePassword}
               className="size-5 rounded-sm focus-visible:ring-1 [&_svg:not([class*='size-'])]:size-3.5"
+              {...passwordIcon.getTriggerProps({ onClick: handleTogglePassword })}
             >
               {isPasswordVisible ? (
-                <EyeOffIcon className="size-3.5" aria-hidden="true" />
+                <EyeOffIcon {...passwordIcon.iconProps} size={14} className="size-3.5" />
               ) : (
-                <EyeIcon className="size-3.5" aria-hidden="true" />
+                <EyeIcon {...passwordIcon.iconProps} size={14} className="size-3.5" />
               )}
             </Button>
           )}

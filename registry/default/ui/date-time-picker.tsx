@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { CalendarClockIcon, XIcon } from "lucide-react";
+import { CalendarClockIcon } from "@animateicons/react/lucide";
+import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import {
   applyDefaultTime,
   dayjs,
@@ -347,6 +349,12 @@ function DateTimePicker<TClear = undefined>(
 ): React.JSX.Element;
 function DateTimePicker(props: DateTimePickerProps): React.JSX.Element;
 function DateTimePicker(props: DateTimePickerProps): React.JSX.Element {
+  const calendarIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !(props.disabled || props.readOnly),
+  });
+
   const {
     id,
     value,
@@ -650,10 +658,13 @@ function DateTimePicker(props: DateTimePickerProps): React.JSX.Element {
                 showClear && "pr-8",
                 readOnly && "cursor-default bg-muted/30",
               )}
+              {...calendarIcon.triggerProps}
             />
           }
         >
-          {prefixIcon ?? <CalendarClockIcon data-icon="inline-start" />}
+          {prefixIcon ?? (
+            <CalendarClockIcon {...calendarIcon.iconProps} data-icon="inline-start" size={16} />
+          )}
           <span className="min-w-0 flex-1 truncate">{formattedDisplayText ?? placeholder}</span>
         </PopoverTrigger>
         {showClear && (
@@ -803,6 +814,12 @@ function DateTimeRangePicker<TClear = undefined>(
 ): React.JSX.Element;
 function DateTimeRangePicker(props: DateTimeRangePickerProps): React.JSX.Element;
 function DateTimeRangePicker(props: DateTimeRangePickerProps): React.JSX.Element {
+  const calendarIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !(props.disabled || props.readOnly),
+  });
+
   const {
     id,
     value,
@@ -1191,10 +1208,13 @@ function DateTimeRangePicker(props: DateTimeRangePickerProps): React.JSX.Element
                 showClear && "pr-8",
                 readOnly && "cursor-default bg-muted/30",
               )}
+              {...calendarIcon.triggerProps}
             />
           }
         >
-          {prefixIcon ?? <CalendarClockIcon data-icon="inline-start" />}
+          {prefixIcon ?? (
+            <CalendarClockIcon {...calendarIcon.iconProps} data-icon="inline-start" size={16} />
+          )}
           <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
             <span className={cn("truncate", !startText && "text-muted-foreground")}>
               {startText ?? startPlaceholder}
