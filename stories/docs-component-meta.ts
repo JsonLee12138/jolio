@@ -8,7 +8,7 @@ export interface ComponentDocMeta {
 }
 
 const COMPONENT_DOCS_META = {
-  // UI (61)
+  // UI (62)
   "UI/Accordion": {
     registrySlug: "accordion",
     subtitleKey: "comp.accordion.subtitle",
@@ -96,7 +96,20 @@ const COMPONENT_DOCS_META = {
     registrySlug: "checkbox",
     subtitleKey: "comp.checkbox.subtitle",
     descKey: "comp.checkbox.desc",
-    related: [{ label: "UI/Field", path: "/docs/ui-field--docs" }],
+    related: [
+      { label: "UI/CheckboxGroup", path: "/docs/ui-checkboxgroup--docs" },
+      { label: "UI/Field", path: "/docs/ui-field--docs" },
+    ],
+  },
+  "UI/CheckboxGroup": {
+    registrySlug: "checkbox-group",
+    subtitleKey: "comp.checkbox-group.subtitle",
+    descKey: "comp.checkbox-group.desc",
+    related: [
+      { label: "UI/Checkbox", path: "/docs/ui-checkbox--docs" },
+      { label: "UI/RadioGroup", path: "/docs/ui-radiogroup--docs" },
+      { label: "CMS/SchemaForm", path: "/docs/cms-schemaform--docs" },
+    ],
   },
   "UI/Collapsible": {
     registrySlug: "collapsible",

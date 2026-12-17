@@ -28,7 +28,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     await page.goto("/?path=/docs/introduction--docs&globals=locale:en;theme:light");
     await expect(previewFrame.getByRole("heading", { name: "Jolio" })).toBeVisible();
     await expect(previewFrame.getByText("Mode A: Pure Registry Distribution")).toBeVisible();
-    await expect(previewFrame.getByText("61 base-nova base UI components")).toBeVisible();
+    await expect(previewFrame.getByText("62 base-nova base UI components")).toBeVisible();
     await expect(previewFrame.getByText("8 AI & code components")).toBeVisible();
 
     await page.goto("/?path=/docs/introduction--docs&globals=locale:zh;theme:dark");
@@ -256,8 +256,10 @@ test.describe("Storybook static site and registry endpoints", () => {
         "theme",
         "utils",
         "date",
+        "options",
         "button",
         "calendar",
+        "checkbox-group",
         "dialog",
         "accordion",
         "date-picker",
@@ -540,7 +542,7 @@ test.describe("Storybook static site and registry endpoints", () => {
     const aiSlugs = readSlugs("ai");
     const cmsSlugs = readSlugs("cms");
 
-    expect(uiSlugs).toHaveLength(61);
+    expect(uiSlugs).toHaveLength(62);
     expect(aiSlugs).toHaveLength(8);
     expect(cmsSlugs.length).toBeGreaterThanOrEqual(1);
     expect(cmsSlugs).toContain("search-form");

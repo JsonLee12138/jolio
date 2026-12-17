@@ -112,6 +112,9 @@ export const Interactive: Story = {
     const prevButton = canvas.getByRole("button", { name: "Previous slide" });
     const nextButton = canvas.getByRole("button", { name: "Next slide" });
 
+    await expect(window.getComputedStyle(prevButton).position).toBe("absolute");
+    await expect(window.getComputedStyle(nextButton).position).toBe("absolute");
+
     await waitFor(() => expect(nextButton).toBeEnabled(), { timeout: 3000 });
     await expect(prevButton).toBeDisabled();
 

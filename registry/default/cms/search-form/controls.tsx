@@ -1,33 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { XIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@/components/ui/combobox";
+import { Combobox } from "@/components/ui/combobox";
 import { DatePicker, DateRangePicker } from "@/components/ui/date-picker";
 import { DateTimePicker, DateTimeRangePicker } from "@/components/ui/date-time-picker";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { cn, isFunction, isNumber, isString } from "@/lib/utils";
+import { isFunction, isNumber, isString } from "@/lib/utils";
 import { dayjs, type DateLike } from "@/lib/date";
 import type {
   SearchFieldConfig,
@@ -132,68 +112,24 @@ function MultiComboboxControl({
   value: SearchFormFieldValue;
   onChange: (value: SearchFormFieldValue) => void;
 }): React.JSX.Element {
-  const anchor = useComboboxAnchor();
-
   const selectedIds = React.useMemo(
     () => (Array.isArray(value) ? value.map(toScalarString) : []),
     [value],
   );
 
-  const optionByValue = React.useMemo(() => {
-    const map = new Map<string, SearchFieldOption>();
-
-    for (const opt of options) {
-      map.set(opt.value, opt);
-    }
-
-    return map;
-  }, [options]);
-
-  const selectedOptions = React.useMemo(
-    () =>
-      selectedIds.map(
-        (val) => optionByValue.get(val) ?? { label: val, value: val, disabled: false },
-      ),
-    [selectedIds, optionByValue],
-  );
-
   return (
     <Combobox
-      items={options}
       multiple
+      id={fieldId}
+      options={options}
+      loading={loadingOptions}
       disabled={disabled}
-      value={selectedOptions}
-      isItemEqualToValue={(a, b) => a.value === b.value}
-      itemToStringLabel={(opt) => opt.label}
-      itemToStringValue={(opt) => opt.value}
-      onValueChange={(nextOptions) => onChange(nextOptions.map((opt) => opt.value))}
-    >
-      <ComboboxChips ref={anchor} className="w-full">
-        <ComboboxValue>
-          {(items: SearchFieldOption[]) => (
-            <>
-              {items.map((item) => (
-                <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
-              ))}
-              <ComboboxChipsInput
-                id={fieldId}
-                placeholder={items.length === 0 ? placeholder : ""}
-              />
-            </>
-          )}
-        </ComboboxValue>
-      </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>{loadingOptions ? "Loading..." : (emptyText ?? "No options")}</ComboboxEmpty>
-        <ComboboxList aria-label={`${label} options`}>
-          {(item: SearchFieldOption) => (
-            <ComboboxItem key={item.value} value={item} disabled={item.disabled}>
-              {item.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+      placeholder={placeholder}
+      emptyText={emptyText ?? "No options"}
+      listAriaLabel={`${label} options`}
+      value={selectedIds}
+      onValueChange={(nextValues) => onChange(nextValues)}
+    />
   );
 }
 
@@ -223,45 +159,20 @@ function SingleComboboxControl({
   const rawScalar = toScalarString(value);
   const stringValue = rawScalar.length > 0 ? rawScalar : null;
 
-  const selectedOption = React.useMemo(() => {
-    if (!stringValue) return null;
-
-    return (
-      options.find((opt) => opt.value === stringValue) ?? {
-        label: stringValue,
-        value: stringValue,
-      }
-    );
-  }, [options, stringValue]);
-
   return (
     <Combobox
-      items={options}
+      id={fieldId}
+      options={options}
+      loading={loadingOptions}
+      clearable={clearable}
       disabled={disabled}
-      value={selectedOption}
-      isItemEqualToValue={(a, b) => a.value === b.value}
-      itemToStringLabel={(opt) => opt.label}
-      itemToStringValue={(opt) => opt.value}
-      onValueChange={(nextOption) => onChange(nextOption ? nextOption.value : undefined)}
-    >
-      <ComboboxInput
-        id={fieldId}
-        className="w-full"
-        placeholder={placeholder}
-        clearable={clearable}
-        onClear={() => onChange(undefined)}
-      />
-      <ComboboxContent>
-        <ComboboxEmpty>{loadingOptions ? "Loading..." : (emptyText ?? "No options")}</ComboboxEmpty>
-        <ComboboxList aria-label={`${label} options`}>
-          {(item: SearchFieldOption) => (
-            <ComboboxItem key={item.value} value={item} disabled={item.disabled}>
-              {item.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+      placeholder={placeholder}
+      emptyText={emptyText ?? "No options"}
+      listAriaLabel={`${label} options`}
+      value={stringValue}
+      onValueChange={(nextVal) => onChange(nextVal ?? undefined)}
+      onClear={() => onChange(undefined)}
+    />
   );
 }
 
@@ -292,64 +203,35 @@ function SelectFieldControl({
 }): React.JSX.Element {
   const rawSelectScalar = toScalarString(value);
   const stringValue = rawSelectScalar.length > 0 ? rawSelectScalar : null;
-  const showSelectClear = Boolean(clearable && stringValue !== null && !disabled);
 
   const selectItems = React.useMemo(
     () => [
       ...(allLabel ? [{ value: "", label: allLabel }] : []),
-      ...options.map((opt) => ({ value: opt.value, label: opt.label })),
+      ...options.map((opt) => ({
+        value: opt.value,
+        label: opt.label,
+        disabled: opt.disabled,
+      })),
     ],
     [allLabel, options],
   );
 
   return (
-    <div className="group/clearable relative flex w-full items-center">
-      <Select
-        items={selectItems}
-        disabled={disabled}
-        value={stringValue}
-        onValueChange={(nextValue) => onChange(nextValue ? nextValue : undefined)}
-      >
-        <SelectTrigger
-          id={fieldId}
-          aria-labelledby={labelId}
-          className={cn(
-            "w-full",
-            showSelectClear &&
-              "[&>[data-slot=select-trigger-icon]]:transition-opacity group-hover/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 group-focus-within/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 [@media(hover:none)]:[&>[data-slot=select-trigger-icon]]:opacity-0",
-          )}
-        >
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {loadingOptions && options.length === 0 ? (
-            <div className="px-2 py-1.5 text-sm text-muted-foreground">Loading...</div>
-          ) : (
-            <>
-              {allLabel && <SelectItem value="">{allLabel}</SelectItem>}
-              {options.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value} disabled={opt.disabled}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </>
-          )}
-        </SelectContent>
-      </Select>
-      {showSelectClear && (
-        <Button
-          type="button"
-          variant="plain"
-          size="icon-xs"
-          data-slot="search-form-select-clear"
-          aria-label={`Clear ${label}`}
-          onClick={() => onChange(undefined)}
-          className="pointer-events-none absolute inset-y-0 right-2 z-10 my-auto size-5 rounded-sm opacity-0 focus-visible:ring-1 group-hover/clearable:pointer-events-auto group-hover/clearable:opacity-100 group-focus-within/clearable:pointer-events-auto group-focus-within/clearable:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [&_svg:not([class*='size-'])]:size-3.5"
-        >
-          <XIcon aria-hidden="true" />
-        </Button>
-      )}
-    </div>
+    <Select
+      data-slot="search-form-select"
+      id={fieldId}
+      options={selectItems}
+      loading={loadingOptions}
+      loadingText="Loading..."
+      placeholder={placeholder}
+      clearable={clearable}
+      clearLabel={`Clear ${label}`}
+      disabled={disabled}
+      aria-labelledby={labelId}
+      value={stringValue}
+      onValueChange={(nextVal) => onChange(nextVal ? nextVal : undefined)}
+      onClear={() => onChange(undefined)}
+    />
   );
 }
 

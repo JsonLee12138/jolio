@@ -105,3 +105,24 @@ export const Interactive: Story = {
     await expect(locked).toHaveAttribute("aria-disabled", "true");
   },
 };
+
+export const ShorthandLabel: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <Checkbox label={<StoryText en="Remember this device" zh="记住此设备" />} />
+      <Checkbox indeterminate label={<StoryText en="Partially selected" zh="部分选中" />} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const labelEl = canvas.getByText("Remember this device");
+    const cb = canvas.getByRole("checkbox", { name: "Remember this device" });
+
+    await expect(cb).toHaveAttribute("aria-checked", "false");
+    await userEvent.click(labelEl);
+    await expect(cb).toHaveAttribute("aria-checked", "true");
+
+    const partial = canvas.getByRole("checkbox", { name: "Partially selected" });
+    await expect(partial).toHaveAttribute("data-indeterminate");
+  },
+};

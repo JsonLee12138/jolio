@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CopyIcon, PencilIcon, RefreshCwIcon, Trash2Icon } from "@animateicons/react/lucide";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { RowActionBar, type RowActionItem } from "@/components/cms/row-action-bar";
@@ -208,6 +209,7 @@ export const Interactive: Story = {
     await expect(canvas.getByText("Edited row-101")).toBeVisible();
 
     const moreBtn = canvas.getByRole("button", { name: "More actions" });
+    await expect(moreBtn.className).toContain("bg-transparent");
     await userEvent.click(moreBtn);
 
     let menu: HTMLElement;
@@ -223,6 +225,173 @@ export const Interactive: Story = {
     await waitFor(
       async () => {
         await expect(body.queryByRole("menu")).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+
+    await expect(canvas.getByText("Deleted row-101")).toBeVisible();
+  },
+};
+
+function ButtonFeaturesDemoInner({ isZh }: { isZh: boolean }) {
+  const [syncing, setSyncing] = React.useState(false);
+
+  const [log, setLog] = React.useState<string>(
+    isZh
+      ? "悬停或点击按钮查看图标动画与状态"
+      : "Hover or click actions to inspect animations & states",
+  );
+
+  const t = (en: string, zh: string) => (isZh ? zh : en);
+
+  const items: RowActionItem<DemoRow>[] = [
+    {
+      key: "edit",
+      label: t("Edit", "编辑"),
+      icon: (iconProps) => <PencilIcon {...iconProps} size={14} className="size-3.5" />,
+      iconAnimation: { initial: false, hover: true, click: true },
+      buttonProps: {
+        variant: "secondary",
+        radius: "full",
+        "data-testid": "action-edit-animated",
+        title: t("Edit item", "编辑条目"),
+      },
+      onClick: (ctx) => setLog(`${t("Edited", "已编辑")} ${ctx?.id ?? "row"}`),
+    },
+    {
+      key: "sync",
+      label: t("Sync", "同步"),
+      loading: syncing,
+      icon: (iconProps) => <RefreshCwIcon {...iconProps} size={14} className="size-3.5" />,
+      buttonProps: {
+        variant: "outline",
+        loadingText: t("Syncing...", "同步中..."),
+        loadingPlacement: "end",
+        "data-testid": "action-sync",
+      },
+      onClick: () => {
+        setSyncing(true);
+        setLog(t("Sync started", "已触发同步"));
+      },
+    },
+    {
+      key: "duplicate",
+      label: t("Copy ID", "复制 ID"),
+      icon: (iconProps) => <CopyIcon {...iconProps} size={14} className="size-3.5" />,
+      buttonProps: {
+        variant: "ghost",
+        size: "icon-xs",
+        radius: "full",
+        "data-testid": "action-copy-icon-only",
+      },
+      onClick: (ctx) => setLog(`${t("Copied", "已复制")} ${ctx?.id ?? "row"}`),
+    },
+    {
+      key: "delete",
+      label: t("Delete", "删除"),
+      danger: true,
+      icon: (iconProps) => <Trash2Icon {...iconProps} size={14} className="size-3.5" />,
+      onClick: (ctx) => setLog(`${t("Deleted", "已删除")} ${ctx?.id ?? "row"}`),
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
+        <div className="text-sm font-medium text-foreground">
+          <StoryText en="Release Pipeline" zh="发布流水线" />
+        </div>
+        <div className="w-80">
+          <RowActionBar<DemoRow>
+            context={SAMPLE_ROW}
+            items={items}
+            overflowStrategy="count"
+            showCount={3}
+            align="right"
+            moreButtonProps={{
+              variant: "outline",
+              radius: "full",
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <span>
+          <StoryText en="Action log:" zh="操作日志：" />{" "}
+          <span className="font-medium text-foreground">{log}</span>
+        </span>
+        {syncing && (
+          <button
+            type="button"
+            className="text-xs font-medium text-primary underline"
+            onClick={() => setSyncing(false)}
+          >
+            <StoryText en="Reset sync" zh="重置同步" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ButtonFeaturesDemo() {
+  const { locale, isZh } = useStoryLocale();
+
+  return <ButtonFeaturesDemoInner key={locale} isZh={isZh} />;
+}
+
+export const ButtonFeaturesAndAnimatedIcons: Story = {
+  args: {
+    items: [],
+  },
+  render: () => <ButtonFeaturesDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const editBtn = canvas.getByTestId("action-edit-animated");
+    await expect(editBtn).toHaveAttribute("data-radius", "full");
+    await expect(editBtn).toHaveAttribute("title", "Edit item");
+    await expect(editBtn.querySelector('[data-slot="animated-icon"]')).not.toBeNull();
+
+    await userEvent.hover(editBtn);
+    await userEvent.click(editBtn);
+    await expect(canvas.getByText("Edited row-101")).toBeVisible();
+
+    const copyBtn = canvas.getByTestId("action-copy-icon-only");
+    await expect(copyBtn).toHaveAttribute("aria-label", "Copy ID");
+    await expect(copyBtn).toHaveTextContent("");
+
+    const syncBtn = canvas.getByTestId("action-sync");
+    await userEvent.click(syncBtn);
+    await expect(syncBtn).toHaveAttribute("aria-busy", "true");
+    await expect(syncBtn).toBeDisabled();
+    await expect(syncBtn).toHaveTextContent("Syncing...");
+
+    const moreBtn = canvas.getByRole("button", { name: "More actions" });
+    await expect(moreBtn).toHaveAttribute("data-radius", "full");
+    await userEvent.click(moreBtn);
+
+    let menu: HTMLElement;
+    await waitFor(
+      async () => {
+        menu = body.getByRole("menu");
+        await expect(menu).toBeVisible();
+      },
+      { timeout: 3000 },
+    );
+
+    const deleteItem = within(menu!).getByRole("menuitem", { name: "Delete" });
+    await expect(deleteItem.querySelector('[data-slot="animated-icon"]')).not.toBeNull();
+    await userEvent.click(deleteItem);
+
+    await waitFor(
+      async () => {
+        await expect(body.queryByRole("menu")).not.toBeInTheDocument();
+        await expect(
+          canvasElement.ownerDocument.body.querySelector("[data-base-ui-focus-guard]"),
+        ).toBeNull();
       },
       { timeout: 3000 },
     );

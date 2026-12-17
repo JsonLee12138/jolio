@@ -1,5 +1,7 @@
+import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { z } from "zod";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -189,6 +191,187 @@ export const Interactive: Story = {
       async () => {
         await expect(trigger).toHaveTextContent("Blueberry");
         await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+        await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
+        await expect(
+          canvasElement.ownerDocument.body.querySelector("[data-base-ui-focus-guard]"),
+        ).toBeNull();
+        await expect(canvasElement.querySelector("[data-animate-ui-value-ghost]")).toBeNull();
+      },
+      { timeout: 3000 },
+    );
+  },
+};
+
+const RoleEnum = z.enum(["admin", "editor", "viewer"]);
+
+export const ShorthandMode: Story = {
+  render: function ShorthandSelectStory() {
+    const { text } = useStoryLocale();
+    const [singleVal, setSingleVal] = React.useState<string | null>("editor");
+    const [multiVals, setMultiVals] = React.useState<string[]>(["react", "vite", "tailwind"]);
+    const [asyncUser, setAsyncUser] = React.useState<number | null>(null);
+
+    const loadUsers = React.useCallback(async (query: string) => {
+      await new Promise((resolve) => window.setTimeout(resolve, 180));
+
+      const all = [
+        { id: 101, name: "Alice Lin" },
+        { id: 102, name: "Bob Chen" },
+        { id: 103, name: "Claire Wu" },
+      ];
+
+      const keyword = query.trim().toLowerCase();
+
+      return keyword ? all.filter((u) => u.name.toLowerCase().includes(keyword)) : all;
+    }, []);
+
+    return (
+      <div className="grid w-full max-w-sm gap-5">
+        <div className="space-y-1.5" data-testid="select-shorthand-single">
+          <Label id="select-shorthand-role-label">
+            <StoryText en="Role (z.enum + clearable)" zh="角色（z.enum + 可清空）" />
+          </Label>
+          <Select
+            aria-labelledby="select-shorthand-role-label"
+            options={RoleEnum}
+            clearable
+            clearLabel="Clear Role"
+            value={singleVal}
+            onValueChange={setSingleVal}
+            placeholder={text("Select role", "选择角色")}
+            renderOption={(opt) => <span className="capitalize">{opt.label}</span>}
+          />
+        </div>
+
+        <div className="space-y-1.5" data-testid="select-shorthand-multi">
+          <Label id="select-shorthand-stack-label">
+            <StoryText en="Stack (multiple + maxTagCount)" zh="技术栈（多选 + 标签折叠）" />
+          </Label>
+          <Select
+            multiple
+            aria-labelledby="select-shorthand-stack-label"
+            options={[
+              { label: "React", value: "react" },
+              { label: "Vite", value: "vite" },
+              { label: "Tailwind", value: "tailwind" },
+              { label: "Base UI", value: "base-ui" },
+            ]}
+            maxTagCount={2}
+            clearable
+            clearLabel="Clear Stack"
+            value={multiVals}
+            onValueChange={setMultiVals}
+            placeholder={text("Pick technologies", "选择技术栈")}
+          />
+        </div>
+
+        <div className="space-y-1.5" data-testid="select-shorthand-async">
+          <Label id="select-shorthand-async-label">
+            <StoryText en="Owner (searchable + loadOptions)" zh="负责人（可搜索 + 异步加载）" />
+          </Label>
+          <Select
+            aria-labelledby="select-shorthand-async-label"
+            searchable
+            searchDebounceMs={20}
+            filterOption={false}
+            fieldNames={{ label: "name", value: "id" }}
+            loadOptions={loadUsers}
+            value={asyncUser}
+            onValueChange={setAsyncUser}
+            placeholder={text("Search owner...", "搜索负责人...")}
+            renderPopup={(menu) => (
+              <div>
+                {menu}
+                <div className="border-t px-2 py-1 text-xs text-muted-foreground">
+                  <StoryText en="Live directory" zh="实时成员目录" />
+                </div>
+              </div>
+            )}
+          />
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const singleClear = canvas.getByRole("button", { name: "Clear Role" });
+    const singleWrap = singleClear.closest('[data-slot="select-wrapper"]');
+
+    if (!(singleWrap instanceof HTMLElement)) {
+      throw new Error("Expected select-wrapper element");
+    }
+
+    await userEvent.hover(singleWrap);
+    await waitFor(async () => {
+      await expect(singleClear).toBeVisible();
+    });
+    await userEvent.click(singleClear);
+    await expect(
+      canvas.getByRole("combobox", { name: "Role (z.enum + clearable)" }),
+    ).toHaveTextContent("Select role");
+
+    const multiScope = within(canvas.getByTestId("select-shorthand-multi"));
+
+    const overflowTag = canvas
+      .getByTestId("select-shorthand-multi")
+      .querySelector('[data-slot="select-tag-overflow"]');
+
+    if (!(overflowTag instanceof HTMLElement)) {
+      throw new Error("Expected select overflow tag");
+    }
+
+    await expect(overflowTag).toHaveTextContent("+1");
+    await expect(overflowTag.querySelector("button")).toBeNull();
+
+    const reactRemove = canvas
+      .getByTestId("select-shorthand-multi")
+      .querySelector('button[aria-label="Remove React"]');
+
+    if (!(reactRemove instanceof HTMLElement)) {
+      throw new Error("Expected Remove React button");
+    }
+
+    const reactTag = reactRemove.closest('[data-slot="select-tag"]');
+
+    if (!(reactTag instanceof HTMLElement)) {
+      throw new Error("Expected React tag");
+    }
+
+    await userEvent.hover(reactTag);
+    await waitFor(async () => {
+      await expect(reactRemove).toBeVisible();
+    });
+    await userEvent.click(reactRemove);
+
+    await waitFor(async () => {
+      await expect(multiScope.getByText("Tailwind")).toBeVisible();
+      await expect(
+        canvas
+          .getByTestId("select-shorthand-multi")
+          .querySelector('[data-slot="select-tag-overflow"]'),
+      ).toBeNull();
+    });
+
+    const asyncTrigger = canvas.getByRole("combobox", {
+      name: "Owner (searchable + loadOptions)",
+    });
+
+    await userEvent.click(asyncTrigger);
+
+    const searchInput = await body.findByPlaceholderText("Search...");
+    await userEvent.type(searchInput, "Claire");
+    await waitFor(async () => {
+      await expect(
+        canvasElement.ownerDocument.body.querySelector('[data-slot="select-loading"]'),
+      ).not.toBeNull();
+    });
+    const claireOption = await body.findByRole("option", { name: "Claire Wu" });
+    await userEvent.click(claireOption);
+    await waitFor(
+      async () => {
+        await expect(asyncTrigger).toHaveTextContent("Claire Wu");
         await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
         await expect(
           canvasElement.ownerDocument.body.querySelector("[data-base-ui-focus-guard]"),

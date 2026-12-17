@@ -1523,3 +1523,141 @@ export const Interactive: Story = {
     });
   },
 };
+
+const passthroughSchema = z.object({
+  secret: z
+    .string()
+    .min(1)
+    .default("hidden-toggle")
+    .meta(
+      fieldMeta({
+        label: "Secret (no eye)",
+        widget: "password",
+        widgetProps: {
+          passwordToggle: false,
+          autoComplete: "new-password",
+        },
+      }),
+    ),
+  mergedInput: z
+    .string()
+    .default("hello")
+    .meta(
+      fieldMeta({
+        label: "Merged Input",
+        widget: "input",
+        widgetProps: {
+          maxLength: 12,
+        },
+      }),
+    ),
+  role: z.enum(["admin", "editor", "viewer"]).default("editor"),
+  tags: z.array(z.string()).default(["alpha", "beta", "gamma"]),
+  cadence: z.union([z.literal("monthly"), z.literal("yearly")]).default("monthly"),
+  channels: z.array(z.enum(["email", "sms", "push"])).default(["email"]),
+  items: z
+    .array(
+      z.object({
+        title: z.string().default("First"),
+      }),
+    )
+    .default([{ title: "First" }]),
+});
+
+export const WidgetPropsPassthrough: Story = {
+  args: {
+    schema: passthroughSchema,
+    onSubmit: () => undefined,
+  },
+  render: function WidgetPropsPassthroughStory() {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="max-w-2xl" data-testid="widget-props-passthrough">
+        <SchemaForm
+          schema={passthroughSchema}
+          fieldsUI={{
+            mergedInput: {
+              label: text("Merged Input", "合并透传输入框"),
+              widget: "input",
+              widgetProps: {
+                placeholder: text("Merged placeholder", "合并后的占位提示"),
+              },
+            },
+            role: {
+              label: text("Role (searchable select)", "角色（可搜索下拉）"),
+              widget: "select",
+              widgetProps: {
+                searchable: true,
+                renderOption: (opt) => <span className="font-medium">{opt.label}</span>,
+              },
+            },
+            tags: {
+              label: text("Tags (maxTagCount)", "标签（数量折叠）"),
+              widget: "combobox",
+              multiple: true,
+              options: [
+                { label: "Alpha", value: "alpha" },
+                { label: "Beta", value: "beta" },
+                { label: "Gamma", value: "gamma" },
+                { label: "Delta", value: "delta" },
+              ],
+              widgetProps: {
+                maxTagCount: 2,
+              },
+            },
+            cadence: {
+              label: text("Cadence (button radio)", "周期（按钮单选）"),
+              widget: "radio",
+              widgetProps: {
+                optionType: "button",
+                size: "sm",
+              },
+            },
+            channels: {
+              label: text("Channels (showCheckAll)", "渠道（全选复选组）"),
+              widget: "checkbox",
+              widgetProps: {
+                showCheckAll: true,
+                checkAllLabel: text("All channels", "全部渠道"),
+              },
+            },
+            items: {
+              label: text("Entries (custom array)", "条目（自定义数组）"),
+              widget: "array",
+              widgetProps: {
+                columns: 1,
+                sortable: false,
+                emptyText: text("No entries yet", "暂无条目"),
+                itemTitle: (idx) => `Entry #${idx + 1}`,
+              },
+            },
+          }}
+          onSubmit={() => {}}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scope = within(canvas.getByTestId("widget-props-passthrough"));
+
+    const secretInput = scope.getByLabelText(/Secret \(no eye\)/);
+    await expect(secretInput).toHaveAttribute("type", "password");
+    const secretWrapper = secretInput.closest('[data-slot="input-wrapper"]');
+    await expect(secretWrapper).toBeNull();
+    await expect(canvasElement.querySelector('[data-slot="input-password-toggle"]')).toBeNull();
+
+    const mergedInput = scope.getByLabelText(/Merged Input/);
+    await expect(mergedInput).toHaveAttribute("maxlength", "12");
+    await expect(mergedInput).toHaveAttribute("placeholder", "Merged placeholder");
+
+    await expect(scope.getByText("+1")).toBeVisible();
+    await expect(scope.getByRole("radio", { name: "Yearly" })).toBeVisible();
+    await expect(scope.getByRole("checkbox", { name: "All channels" })).toHaveAttribute(
+      "data-indeterminate",
+    );
+    await expect(scope.getByText("Entry #1")).toBeVisible();
+    await expect(scope.queryByRole("button", { name: /Move item/ })).not.toBeInTheDocument();
+  },
+};

@@ -282,6 +282,20 @@
       ]
     },
     {
+      "name": "checkbox-group",
+      "type": "registry:ui",
+      "title": "Checkbox Group",
+      "categories": ["ui"],
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@jolio/checkbox", "@jolio/options", "@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/ui/checkbox-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "code-block",
       "type": "registry:component",
       "title": "Code Block",
@@ -325,7 +339,14 @@
       "title": "Combobox",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/input-group", "@jolio/tag", "@jolio/utils"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/input-group",
+        "@jolio/options",
+        "@jolio/spinner",
+        "@jolio/tag",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ui/combobox.tsx",
@@ -766,6 +787,18 @@
       ]
     },
     {
+      "name": "options",
+      "type": "registry:lib",
+      "title": "Options",
+      "registryDependencies": ["@jolio/utils"],
+      "files": [
+        {
+          "path": "registry/default/lib/options.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
@@ -975,7 +1008,7 @@
       "title": "Radio Group",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/options", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/radio-group.tsx",
@@ -1006,6 +1039,7 @@
       "registryDependencies": [
         "@jolio/button",
         "@jolio/dropdown-menu",
+        "@jolio/spinner",
         "@jolio/use-animated-icon",
         "@jolio/utils"
       ],
@@ -1043,6 +1077,7 @@
         "@jolio/button",
         "@jolio/card",
         "@jolio/checkbox",
+        "@jolio/checkbox-group",
         "@jolio/collapsible",
         "@jolio/combobox",
         "@jolio/date",
@@ -1051,7 +1086,7 @@
         "@jolio/field",
         "@jolio/file-upload",
         "@jolio/input",
-        "@jolio/label",
+        "@jolio/options",
         "@jolio/radio-group",
         "@jolio/select",
         "@jolio/slider",
@@ -1189,7 +1224,14 @@
       "title": "Select",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "lucide-react", "motion"],
-      "registryDependencies": ["@jolio/button", "@jolio/utils"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/input",
+        "@jolio/options",
+        "@jolio/spinner",
+        "@jolio/tag",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ui/select.tsx",

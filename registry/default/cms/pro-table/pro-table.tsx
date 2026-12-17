@@ -483,8 +483,8 @@ export function ProTable<TData, TParams extends SearchFormValues = SearchFormVal
               overflowKeys={rowOverflowKeys}
               minContainerWidth={rowActionsMeta.minContainerWidth}
               align={cellAlign}
-              moreIcon={rowActionsMeta.moreIcon}
-              moreLabel={rowActionsMeta.moreLabel}
+              buttonProps={rowActionsMeta.buttonProps}
+              moreButtonProps={rowActionsMeta.moreButtonProps}
             />
           );
         };

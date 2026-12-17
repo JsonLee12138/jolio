@@ -4,10 +4,6 @@
   initial-value: 0deg;
 }
 
-:where(.outlineSweep) {
-  position: relative;
-}
-
 .outlineSweep::before {
   content: "";
   position: absolute;

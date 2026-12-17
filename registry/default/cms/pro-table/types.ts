@@ -10,7 +10,12 @@ import type {
   Table as TanStackTable,
   VisibilityState,
 } from "@tanstack/react-table";
-import type { RowActionItem, RowActionOverflowStrategy } from "@/components/cms/row-action-bar";
+import type {
+  RowActionButtonProps,
+  RowActionItem,
+  RowActionMoreButtonProps,
+  RowActionOverflowStrategy,
+} from "@/components/cms/row-action-bar";
 import type {
   SearchFieldConfig,
   SearchFieldNames,
@@ -81,8 +86,8 @@ export interface ProTableRowActionsMeta<TData = unknown> {
   pinnedKeys?: ReadonlyArray<string> | ((row: TData) => ReadonlyArray<string>);
   overflowKeys?: ReadonlyArray<string> | ((row: TData) => ReadonlyArray<string>);
   minContainerWidth?: number;
-  moreIcon?: React.ReactNode;
-  moreLabel?: string;
+  buttonProps?: RowActionButtonProps;
+  moreButtonProps?: RowActionMoreButtonProps;
 }
 
 export interface ProTableColumnMeta<

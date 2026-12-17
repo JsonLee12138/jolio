@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isFunction, isNumber, isString } from "@/lib/utils";
+import { isBoolean, isDataRecord, isFunction, isNumber, isString } from "@/lib/utils";
 import type {
   BuiltInWidgetType,
   EvaluatedFieldState,
@@ -8,11 +8,12 @@ import type {
   FieldOption,
   FieldsUI,
   FieldUIConfig,
+  FieldUIConfigForWidget,
   FieldValidator,
-  SchemaFieldMeta,
   SchemaFormFieldConfig,
   SchemaFormFieldValue,
   SchemaFormValues,
+  WidgetType,
 } from "./types";
 
 interface ZodV4CheckLike {
@@ -33,12 +34,14 @@ interface ZodInspectDef {
   element?: z.ZodType;
   defaultValue?: SchemaFormFieldValue | (() => SchemaFormFieldValue);
   entries?: Record<string, string | number>;
+  values?: ReadonlyArray<string | number | boolean>;
   checks?: ReadonlyArray<ZodV4CheckLike>;
 }
 
 interface ZodInspectNode extends z.ZodType {
   def: z.ZodType["def"] & ZodInspectDef;
-  options?: ReadonlyArray<string | number>;
+  options?: ReadonlyArray<string | number | z.ZodType>;
+  values?: ReadonlySet<string | number | boolean>;
   minValue?: number | null;
   maxValue?: number | null;
   format?: string | null;
@@ -68,9 +71,11 @@ function asInspectNode(node: z.ZodType): ZodInspectNode {
 }
 
 /** Typed helper for passing SchemaForm UI/behavior metadata into Zod `.meta(fieldMeta({ ... }))`. */
-export function fieldMeta<TValues = SchemaFormValues, TValue = SchemaFormFieldValue>(
-  meta: SchemaFieldMeta<TValues, TValue>,
-): z.GlobalMeta {
+export function fieldMeta<
+  TValues = SchemaFormValues,
+  TValue = SchemaFormFieldValue,
+  TWidget extends WidgetType | undefined = undefined,
+>(meta: FieldUIConfigForWidget<TValues, TValue, TWidget>): z.GlobalMeta {
   const globalMeta: z.GlobalMeta = {};
   Object.assign(globalMeta, meta);
 
@@ -229,7 +234,7 @@ export function inferRequiredFields(schema?: z.ZodType): Set<string> {
 
 function extractEnumOptions(node: ZodInspectNode): FieldOption[] {
   const rawValues = Array.isArray(node.options)
-    ? node.options
+    ? node.options.filter((val): val is string | number => isString(val) || isNumber(val))
     : node.def.entries
       ? Object.values(node.def.entries)
       : [];
@@ -238,6 +243,54 @@ function extractEnumOptions(node: ZodInspectNode): FieldOption[] {
     label: humanizeFieldName(String(val)),
     value: val,
   }));
+}
+
+function isZodSchemaObject(val: unknown): val is z.ZodType {
+  return isDataRecord(val) && "safeParse" in val && isFunction(val.safeParse);
+}
+
+function extractLiteralUnionOptions(node: ZodInspectNode): FieldOption[] | undefined {
+  if (node.def.type !== "union" || !Array.isArray(node.options)) {
+    return undefined;
+  }
+
+  const collected: FieldOption[] = [];
+
+  for (const member of node.options) {
+    if (!isZodSchemaObject(member)) {
+      return undefined;
+    }
+
+    const inspected = asInspectNode(member);
+
+    if (inspected.def.type !== "literal") {
+      return undefined;
+    }
+
+    const literalVals =
+      inspected.values instanceof Set
+        ? Array.from(inspected.values)
+        : Array.isArray(inspected.def.values)
+          ? inspected.def.values
+          : [];
+
+    if (literalVals.length === 0) {
+      return undefined;
+    }
+
+    for (const val of literalVals) {
+      if (!isString(val) && !isNumber(val) && !isBoolean(val)) {
+        return undefined;
+      }
+
+      collected.push({
+        label: humanizeFieldName(String(val)),
+        value: val,
+      });
+    }
+  }
+
+  return collected.length > 0 ? collected : undefined;
 }
 
 function extractArrayBounds(node: ZodInspectNode): ArrayBounds {
@@ -316,6 +369,13 @@ function introspectZodField(
   } else if (coreType === "enum") {
     inferredWidget = "select";
     inferredOptions = extractEnumOptions(core);
+  } else if (coreType === "union" && core) {
+    const unionOpts = extractLiteralUnionOptions(core);
+
+    if (unionOpts) {
+      inferredWidget = "select";
+      inferredOptions = unionOpts;
+    }
   } else if (coreType === "array") {
     const bounds = extractArrayBounds(core);
     inferredMinItems = bounds.minItems;
@@ -345,6 +405,17 @@ function introspectZodField(
         inferredWidget = "checkbox";
         inferredMultiple = true;
         inferredOptions = extractEnumOptions(elemCore);
+      } else if (elemCore?.def.type === "union" && elemCore) {
+        const elemUnionOpts = extractLiteralUnionOptions(elemCore);
+
+        if (elemUnionOpts) {
+          inferredWidget = "checkbox";
+          inferredMultiple = true;
+          inferredOptions = elemUnionOpts;
+        } else {
+          inferredWidget = "combobox";
+          inferredMultiple = true;
+        }
       } else {
         inferredWidget = "combobox";
         inferredMultiple = true;
@@ -403,10 +474,26 @@ export function resolveSchemaFields<TValues extends SchemaFormValues>(
         ? stripUndefinedKeys(rawOverride as FieldUIConfig<SchemaFormValues>)
         : undefined;
 
+      const widgetChanged = Boolean(cleanOverride?.widget && cleanOverride.widget !== base.widget);
+
+      let mergedWidgetProps = widgetChanged
+        ? cleanOverride?.widgetProps
+        : (cleanOverride?.widgetProps ?? base.widgetProps);
+
+      if (
+        !widgetChanged &&
+        cleanOverride &&
+        isDataRecord(base.widgetProps) &&
+        isDataRecord(cleanOverride.widgetProps)
+      ) {
+        mergedWidgetProps = { ...base.widgetProps, ...cleanOverride.widgetProps };
+      }
+
       const merged: SchemaFormFieldConfig<SchemaFormValues> = cleanOverride
         ? {
             ...base,
             ...cleanOverride,
+            widgetProps: mergedWidgetProps,
             name: key,
             label: cleanOverride.label ?? cleanOverride.title ?? base.label,
           }

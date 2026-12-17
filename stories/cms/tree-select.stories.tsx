@@ -190,6 +190,7 @@ export const Interactive: Story = {
 
     const singleScope = within(canvas.getByTestId("tree-select-single-demo"));
     const trigger = singleScope.getByRole("combobox", { name: "Interactive tree select" });
+    await expect(window.getComputedStyle(trigger, "::before").content).toBe("none");
     await userEvent.click(trigger);
 
     let dialog: HTMLElement;

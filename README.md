@@ -18,7 +18,7 @@ Instead of shipping opaque bundled packages, Jolio serves clean, unbundled TypeS
 
 ## Features
 
-- **Grouped `base-nova` Catalog** — 61 base UI primitives (`@/components/ui/*`), 8 AI & code components (`@/components/ai/*`), and 8 CMS business components (`@/components/cms/*`) built on `@base-ui/react`.
+- **Grouped `base-nova` Catalog** — 62 base UI primitives (`@/components/ui/*`), 8 AI & code components (`@/components/ai/*`), and 8 CMS business components (`@/components/cms/*`) built on `@base-ui/react`.
 - **Physics-Driven Motion** — Built-in `@animate-ui/react` and `motion` enter/exit transitions with global `AnimateUIProvider` and `ReducedMotionConfig` (`prefers-reduced-motion`).
 - **Tailwind CSS v4 Native** — `@theme inline` design tokens with `neutral` `#171717` primary palette and `.dark` support.
 - **Pure shadcn Registry Distribution** — Install individual items via `shadcn` CLI; all `@jolio/*` cross-component dependencies and npm packages resolve automatically.
@@ -88,15 +88,15 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
 ## Component Catalog
 
-### UI (Base Components — 61, installed to `@/components/ui/*`)
+### UI (Base Components — 62, installed to `@/components/ui/*`)
 
-| Category                | Count | Components                                                                                                                                                                                                   |
-| ----------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **General & Layout**    | 10    | `Accordion`, `AspectRatio`, `Button`, `ButtonGroup`, `Card`, `Collapsible`, `Direction`, `Resizable`, `ScrollArea`, `Separator`                                                                              |
-| **Forms & Inputs**      | 17    | `Checkbox`, `Combobox`, `DatePicker`, `DateTimePicker`, `Field`, `Input`, `InputGroup`, `InputOTP`, `Label`, `NativeSelect`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `ToggleGroup` |
-| **Feedback & Overlays** | 12    | `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `HoverCard`, `Popover`, `Progress`, `Sheet`, `Skeleton`, `Spinner`, `Toast`, `Tooltip`                                                                           |
-| **Navigation & Menus**  | 9     | `Breadcrumb`, `Command`, `ContextMenu`, `DropdownMenu`, `Menubar`, `NavigationMenu`, `Pagination`, `Sidebar`, `Tabs`                                                                                         |
-| **Data Display**        | 13    | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Chart`, `DataTable`, `Empty`, `Item`, `Kbd`, `Table`, `Tag`, `Tree`, `Typography`                                                                                |
+| Category                | Count | Components                                                                                                                                                                                                                    |
+| ----------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **General & Layout**    | 10    | `Accordion`, `AspectRatio`, `Button`, `ButtonGroup`, `Card`, `Collapsible`, `Direction`, `Resizable`, `ScrollArea`, `Separator`                                                                                               |
+| **Forms & Inputs**      | 18    | `Checkbox`, `CheckboxGroup`, `Combobox`, `DatePicker`, `DateTimePicker`, `Field`, `Input`, `InputGroup`, `InputOTP`, `Label`, `NativeSelect`, `RadioGroup`, `Select`, `Slider`, `Switch`, `Textarea`, `Toggle`, `ToggleGroup` |
+| **Feedback & Overlays** | 12    | `Alert`, `AlertDialog`, `Dialog`, `Drawer`, `HoverCard`, `Popover`, `Progress`, `Sheet`, `Skeleton`, `Spinner`, `Toast`, `Tooltip`                                                                                            |
+| **Navigation & Menus**  | 9     | `Breadcrumb`, `Command`, `ContextMenu`, `DropdownMenu`, `Menubar`, `NavigationMenu`, `Pagination`, `Sidebar`, `Tabs`                                                                                                          |
+| **Data Display**        | 13    | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Chart`, `DataTable`, `Empty`, `Item`, `Kbd`, `Table`, `Tag`, `Tree`, `Typography`                                                                                                 |
 
 ### AI Components (8, installed to `@/components/ai/*`)
 
@@ -117,7 +117,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 - **Tables**: `useProTableQuery`, `useColumnSettings` (`LocalStorageColumnSettingStore`)
 - **Action Bar & Utilities**: `useRowActionBar`, `useIsMobile`, `useHighlightedCode`, `useComboboxAnchor`
 
-Plus `theme` (`registry:style`), `utils` / `date` / `highlighter` (`registry:lib`), and `use-mobile` / `use-highlighted-code` (`registry:hook`).
+Plus `theme` (`registry:style`), `utils` / `date` / `highlighter` / `options` (`registry:lib`), and `use-mobile` / `use-highlighted-code` (`registry:hook`).
 
 ---
 

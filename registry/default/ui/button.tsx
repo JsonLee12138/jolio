@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        outline: `${styles.outlineSweep} [--_outline-base:var(--border)] dark:[--_outline-base:var(--input)] border-border/45 bg-background/60 text-foreground backdrop-blur-md hover:bg-background/75 hover:text-foreground aria-expanded:bg-background/75 aria-expanded:text-foreground dark:border-input/45 dark:bg-background/40 dark:hover:bg-background/55 dark:aria-expanded:bg-background/55`,
+        outline: `relative ${styles.outlineSweep} [--_outline-base:var(--border)] dark:[--_outline-base:var(--input)] border-border/45 bg-background/60 text-foreground backdrop-blur-md hover:bg-background/75 hover:text-foreground aria-expanded:bg-background/75 aria-expanded:text-foreground dark:border-input/45 dark:bg-background/40 dark:hover:bg-background/55 dark:aria-expanded:bg-background/55`,
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

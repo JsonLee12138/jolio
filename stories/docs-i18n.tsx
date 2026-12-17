@@ -140,6 +140,7 @@ const UI_GENERAL_ITEMS = [
 
 const UI_FORMS_ITEMS = [
   { label: "Checkbox", slug: "checkbox" },
+  { label: "CheckboxGroup", slug: "checkboxgroup" },
   { label: "Combobox", slug: "combobox" },
   { label: "DatePicker", slug: "datepicker" },
   { label: "DateTimePicker", slug: "datetimepicker" },
@@ -277,7 +278,7 @@ export function IntroductionDoc() {
             <td>
               <strong>{isZh ? "表单与输入" : "Forms & Inputs"}</strong>
             </td>
-            <td>17</td>
+            <td>18</td>
             <td>
               <ComponentLinkList prefix="ui" items={UI_FORMS_ITEMS} />
             </td>

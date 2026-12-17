@@ -132,7 +132,8 @@ export function useRowActionBar<TContext = unknown>(
     overflowKeys = [],
     measureTarget = "self",
     minContainerWidth = DEFAULT_MIN_CONTAINER_WIDTH,
-    moreIcon,
+    buttonProps,
+    moreButtonProps,
   } = options;
 
   const rootRef = React.useRef<HTMLDivElement | null>(null);
@@ -150,10 +151,30 @@ export function useRowActionBar<TContext = unknown>(
 
   const measureKey = React.useMemo(
     () =>
-      items
-        .map((item) => (isString(item.label) ? `${item.key}:${item.label}` : item.key))
-        .join("|"),
-    [items],
+      [
+        buttonProps?.variant ?? "",
+        buttonProps?.size ?? "",
+        buttonProps?.radius ?? "",
+        isString(buttonProps?.className) ? buttonProps.className : "",
+        moreButtonProps?.variant ?? "",
+        moreButtonProps?.size ?? "",
+        moreButtonProps?.radius ?? "",
+        isString(moreButtonProps?.className) ? moreButtonProps.className : "",
+        ...items.map((item) =>
+          [
+            item.key,
+            isString(item.label) ? item.label : "",
+            item.buttonProps?.variant ?? "",
+            item.buttonProps?.size ?? "",
+            item.buttonProps?.radius ?? "",
+            (item.loading ?? item.buttonProps?.loading) ? "1" : "0",
+            isString(item.buttonProps?.loadingText) ? item.buttonProps.loadingText : "",
+            item.iconPlacement ?? "start",
+            isString(item.buttonProps?.className) ? item.buttonProps.className : "",
+          ].join(":"),
+        ),
+      ].join("|"),
+    [buttonProps, items, moreButtonProps],
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -176,7 +197,7 @@ export function useRowActionBar<TContext = unknown>(
 
     setItemWidths((prev) => (areWidthsEqual(nextWidths, prev) ? prev : nextWidths));
     setTriggerWidth((prev) => (prev === nextTriggerWidth ? prev : nextTriggerWidth));
-  }, [measureKey, moreIcon, overflowStrategy]);
+  }, [measureKey, moreButtonProps?.children, overflowStrategy]);
 
   const sortedItems = React.useMemo<ActionItemInternal<TContext>[]>(() => {
     return items

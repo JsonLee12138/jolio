@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Field, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAnimatedIcon } from "@/hooks/use-animated-icon";
-import { cn } from "@/lib/utils";
+import { cn, isDataRecord } from "@/lib/utils";
 import { useSchemaFormConfig } from "./provider";
 import type { z } from "zod";
 import type {
@@ -58,7 +58,13 @@ function usesGroupLabel(widgetName: string, config: FieldUIConfig<SchemaFormValu
     return true;
   }
 
-  if (widgetName === "checkbox" && (config.options?.length ?? 0) > 0) {
+  if (
+    widgetName === "checkbox" &&
+    ((config.options?.length ?? 0) > 0 ||
+      Boolean(config.loadOptions) ||
+      (isDataRecord(config.widgetProps) &&
+        ("options" in config.widgetProps || "loadOptions" in config.widgetProps)))
+  ) {
     return true;
   }
 

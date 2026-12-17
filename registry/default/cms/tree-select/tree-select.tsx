@@ -151,9 +151,11 @@ export function TreeSelect({
           "group/clearable relative flex w-full items-center",
           multiple &&
             cn(
-              "min-h-8 gap-1.5 rounded-lg border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
+              "min-h-8 gap-1.5 rounded-lg border border-input bg-transparent py-1 pr-2 pl-2.5 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50",
+              displayItems.length > 0 && "pl-1",
               disabled && "pointer-events-none cursor-not-allowed opacity-50",
-              ariaInvalid && "border-destructive ring-3 ring-destructive/20",
+              ariaInvalid &&
+                "border-destructive ring-3 ring-destructive/20 dark:border-destructive/50 dark:ring-destructive/40",
             ),
           className,
         )}
@@ -173,7 +175,17 @@ export function TreeSelect({
                   <span className="truncate">{item.text}</span>
                 </Tag>
               ))}
-              {overflowCount > 0 && <Tag variant="outline">+{overflowCount}</Tag>}
+              {overflowCount > 0 && (
+                <Tag
+                  data-slot="tree-select-tag-overflow"
+                  size="sm"
+                  variant="default"
+                  removable={false}
+                  className="bg-muted/70 text-muted-foreground"
+                >
+                  +{overflowCount}
+                </Tag>
+              )}
               <PopoverTrigger
                 render={
                   <button
@@ -187,7 +199,7 @@ export function TreeSelect({
                     aria-describedby={ariaDescribedBy}
                     aria-invalid={ariaInvalid}
                     disabled={disabled}
-                    className="group/tree-select-trigger inline-flex min-h-5 min-w-4 flex-1 items-center justify-between gap-1 text-left font-normal outline-none"
+                    className="group/tree-select-trigger inline-flex min-h-5 min-w-6 flex-1 items-center justify-between gap-1 text-left font-normal outline-none"
                   />
                 }
               >
@@ -218,10 +230,9 @@ export function TreeSelect({
         ) : (
           <PopoverTrigger
             render={
-              <Button
+              <button
                 id={id}
                 type="button"
-                variant="outline"
                 role="combobox"
                 aria-expanded={open}
                 aria-haspopup="tree"
@@ -230,7 +241,7 @@ export function TreeSelect({
                 aria-describedby={ariaDescribedBy}
                 aria-invalid={ariaInvalid}
                 disabled={disabled}
-                className="group/tree-select-trigger h-auto min-h-8 w-full justify-between gap-2 px-2.5 py-1 text-left font-normal"
+                className="group/tree-select-trigger inline-flex min-h-8 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent py-1 pr-2 pl-2.5 text-left text-sm font-normal whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
               />
             }
           >

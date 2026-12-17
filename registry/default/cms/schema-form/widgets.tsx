@@ -2,45 +2,28 @@
 
 import * as React from "react";
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "@animateicons/react/lucide";
-import { XIcon } from "lucide-react";
 import { FileUpload, type UploadFileItem } from "@/components/cms/file-upload";
 import { TreeSelect } from "@/components/cms/tree-select";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@/components/ui/combobox";
+import { CheckboxGroup } from "@/components/ui/checkbox-group";
+import { Combobox } from "@/components/ui/combobox";
 import { DatePicker, DateRangePicker } from "@/components/ui/date-picker";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAnimatedIcon, type AnimatedIconProps } from "@/hooks/use-animated-icon";
 import { PlusIcon } from "@/lib/animated-icons";
 import { dayjs, type DateLike } from "@/lib/date";
-import { cn, isBoolean, isNumber, isString } from "@/lib/utils";
+import { isOptionPrimitive, type NormalizedOption, type OptionPrimitive } from "@/lib/options";
+import { cn, isBoolean, isDataRecord, isNumber, isString } from "@/lib/utils";
 import type {
+  BuiltInWidgetPropsMap,
   BuiltInWidgetType,
   FieldOption,
   SchemaFormAtom,
@@ -58,6 +41,12 @@ interface FieldOptionsResult {
   loading: boolean;
 }
 
+const ARRAY_GRID_COLUMNS_CLASS: Record<1 | 2 | 3, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 md:grid-cols-2",
+  3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+};
+
 function formatPrimitiveValue(val: SchemaFormFieldValue): string {
   if (isString(val)) {
     return val;
@@ -74,10 +63,6 @@ function formatPrimitiveValue(val: SchemaFormFieldValue): string {
   return "";
 }
 
-function toOptionValueString(val: SchemaFormFieldValue): string {
-  return formatPrimitiveValue(val);
-}
-
 function toDateLike(val: SchemaFormFieldValue): DateLike | null {
   if (isString(val) || isNumber(val) || val instanceof Date || dayjs.isDayjs(val)) {
     return val;
@@ -88,9 +73,7 @@ function toDateLike(val: SchemaFormFieldValue): DateLike | null {
 
 function isSchemaRow(val: SchemaFormFieldValue): val is SchemaFormRow {
   return (
-    typeof val === "object" &&
-    val !== null &&
-    !Array.isArray(val) &&
+    isDataRecord(val) &&
     !(val instanceof Date) &&
     !(val instanceof Blob) &&
     !("status" in val && "name" in val)
@@ -193,20 +176,28 @@ function InputWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["input"]` for `InputWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["input"] | undefined;
+
   return (
     <Input
-      id={id}
       type="text"
-      value={formatPrimitiveValue(value)}
       placeholder={ui.placeholder}
+      clearable={ui.clearable ?? false}
+      {...extraProps}
+      id={id}
+      value={formatPrimitiveValue(value)}
       disabled={disabled}
       readOnly={readOnly}
-      clearable={ui.clearable ?? false}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(event) => onChange(event.target.value)}
-      onClear={() => onChange("")}
+      onClear={() => {
+        onChange("");
+        extraProps?.onClear?.();
+      }}
       onBlur={onBlur}
     />
   );
@@ -222,21 +213,29 @@ function PasswordWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["password"]` for `PasswordWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["password"] | undefined;
+
   return (
     <Input
+      placeholder={ui.placeholder}
+      clearable={ui.clearable ?? false}
+      passwordToggle
+      {...extraProps}
       id={id}
       type="password"
       value={formatPrimitiveValue(value)}
-      placeholder={ui.placeholder}
       disabled={disabled}
       readOnly={readOnly}
-      clearable={ui.clearable ?? false}
-      passwordToggle
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(event) => onChange(event.target.value)}
-      onClear={() => onChange("")}
+      onClear={() => {
+        onChange("");
+        extraProps?.onClear?.();
+      }}
       onBlur={onBlur}
     />
   );
@@ -252,13 +251,18 @@ function TextareaWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["textarea"]` for `TextareaWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["textarea"] | undefined;
+
   return (
     <Textarea
-      id={id}
       rows={ui.rows ?? 3}
-      value={formatPrimitiveValue(value)}
       placeholder={ui.placeholder}
+      {...extraProps}
+      id={id}
+      value={formatPrimitiveValue(value)}
       disabled={disabled}
       readOnly={readOnly}
       aria-invalid={invalid || undefined}
@@ -279,16 +283,21 @@ function NumberWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["number"]` for `NumberWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["number"] | undefined;
+
   return (
     <Input
-      id={id}
-      type="number"
       min={ui.min}
       max={ui.max}
       step={ui.step}
-      value={formatPrimitiveValue(value)}
       placeholder={ui.placeholder}
+      {...extraProps}
+      id={id}
+      type="number"
+      value={formatPrimitiveValue(value)}
       disabled={disabled}
       readOnly={readOnly}
       aria-invalid={invalid || undefined}
@@ -305,6 +314,10 @@ function NumberWidget({
         const num = Number(raw);
         onChange(Number.isNaN(num) ? undefined : num);
       }}
+      onClear={() => {
+        onChange(undefined);
+        extraProps?.onClear?.();
+      }}
       onBlur={onBlur}
     />
   );
@@ -318,15 +331,15 @@ function SelectWidget({
   onChange,
   onBlur,
   disabled,
+  readOnly,
   invalid,
   describedBy,
   ui,
   size,
+  widgetProps,
   allValues,
   dependencyKeys,
 }: WidgetProps<SchemaFormFieldValue>) {
-  const [isHovered, setIsHovered] = React.useState(false);
-
   const { options, loading } = useFieldOptions(
     ui.options,
     ui.loadOptions,
@@ -334,116 +347,120 @@ function SelectWidget({
     dependencyKeys,
   );
 
-  const strVal = toOptionValueString(value);
-  const activeValue = strVal.length > 0 ? strVal : null;
-  const clearable = ui.clearable ?? false;
-  const showClear = clearable && activeValue !== null && !disabled;
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["select"]` for `SelectWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["select"] | undefined;
+
+  const {
+    multiple: extraMultiple,
+    maxTagCount,
+    renderLabel,
+    renderTag,
+    renderMaxTag,
+    options: extraOptions,
+    loadOptions: extraLoadOptions,
+    loading: extraLoading,
+    placeholder: extraPlaceholder,
+    clearable: extraClearable,
+    clearLabel: extraClearLabel,
+    size: extraSize,
+    onClear: extraOnClear,
+    triggerProps,
+    ...restExtraProps
+  } = extraProps ?? {};
+
   const fieldLabel = ui.label ?? name;
+  const resolvedOptions = extraOptions ?? options;
+  const resolvedMultiple = extraMultiple ?? ui.multiple ?? false;
+  const resolvedClearable = extraClearable ?? ui.clearable ?? false;
+  const resolvedSize = extraSize ?? (size === "sm" ? "sm" : "default");
+  const isInitialLoading = loading && !Array.isArray(extraOptions) && options.length === 0;
 
-  const items = React.useMemo(
-    () =>
-      options.map((opt) => ({
-        value: toOptionValueString(opt.value),
-        label: opt.label,
-      })),
-    [options],
-  );
+  const resolvedPlaceholder = isInitialLoading
+    ? "Loading..."
+    : (extraPlaceholder ?? ui.placeholder ?? `Select ${fieldLabel}`);
 
-  return (
-    <div
-      data-slot="schema-form-select"
-      data-hovered={showClear && isHovered ? "true" : undefined}
-      onPointerEnter={
-        showClear
-          ? (event) => {
-              if (event.pointerType !== "touch") {
-                setIsHovered(true);
-              }
-            }
-          : undefined
-      }
-      onPointerLeave={
-        showClear
-          ? () => {
-              setIsHovered(false);
-            }
-          : undefined
-      }
-      className="group/clearable relative flex w-full items-center"
-    >
+  const resolvedClearLabel = extraClearLabel ?? `Clear ${fieldLabel}`;
+  const resolvedTriggerProps = { ...triggerProps, "aria-labelledby": labelId };
+
+  if (resolvedMultiple) {
+    const selectedValues = Array.isArray(value) ? value.filter(isOptionPrimitive) : [];
+
+    // SAFETY: In `multiple` mode `renderLabel` accepts `NormalizedOption[]`.
+    const multiRenderLabel = renderLabel as
+      | ((opts: Array<NormalizedOption<OptionPrimitive>>) => React.ReactNode)
+      | undefined;
+
+    return (
       <Select
-        items={items}
+        {...restExtraProps}
+        multiple
+        options={resolvedOptions}
+        loadOptions={extraLoadOptions}
+        loading={extraLoading ?? loading}
+        size={resolvedSize}
+        placeholder={resolvedPlaceholder}
+        clearable={resolvedClearable}
+        clearLabel={resolvedClearLabel}
+        maxTagCount={maxTagCount}
+        renderTag={renderTag}
+        renderMaxTag={renderMaxTag}
+        renderLabel={multiRenderLabel}
+        triggerProps={resolvedTriggerProps}
+        data-slot="schema-form-select"
+        id={id}
         disabled={disabled}
-        value={activeValue}
-        onValueChange={(nextVal) => {
-          const matched = options.find((opt) => toOptionValueString(opt.value) === nextVal);
-          onChange(matched ? matched.value : nextVal ? nextVal : undefined);
+        readOnly={readOnly}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        value={selectedValues}
+        onValueChange={(nextValues) => {
+          onChange(nextValues);
           onBlur();
         }}
-      >
-        <SelectTrigger
-          id={id}
-          size={size === "sm" ? "sm" : "default"}
-          aria-labelledby={labelId}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={cn(
-            "w-full",
-            showClear &&
-              "[&>[data-slot=select-trigger-icon]]:transition-opacity [&>[data-slot=select-trigger-icon]]:duration-150 group-hover/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 group-focus-within/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 group-data-[hovered=true]/clearable:[&>[data-slot=select-trigger-icon]]:opacity-0 [@media(hover:none)]:[&>[data-slot=select-trigger-icon]]:opacity-0",
-          )}
-        >
-          <SelectValue
-            placeholder={
-              loading && options.length === 0
-                ? "Loading..."
-                : (ui.placeholder ?? `Select ${fieldLabel}`)
-            }
-          />
-        </SelectTrigger>
-        <SelectContent>
-          {loading && options.length === 0 ? (
-            <div className="px-2 py-1.5 text-sm text-muted-foreground">Loading...</div>
-          ) : options.length === 0 ? (
-            <div className="px-2 py-1.5 text-sm text-muted-foreground">No options</div>
-          ) : (
-            options.map((opt) => (
-              <SelectItem
-                key={toOptionValueString(opt.value)}
-                value={toOptionValueString(opt.value)}
-                disabled={opt.disabled}
-              >
-                {opt.label}
-              </SelectItem>
-            ))
-          )}
-        </SelectContent>
-      </Select>
-      {showClear && (
-        <Button
-          type="button"
-          variant="plain"
-          size="icon-xs"
-          data-slot="schema-form-select-clear"
-          aria-label={`Clear ${fieldLabel}`}
-          onClick={() => {
-            setIsHovered(false);
-            onChange(undefined);
-          }}
-          className="pointer-events-none absolute inset-y-0 right-2 z-10 my-auto size-5 rounded-sm opacity-0 focus-visible:ring-1 group-hover/clearable:pointer-events-auto group-hover/clearable:opacity-100 group-focus-within/clearable:pointer-events-auto group-focus-within/clearable:opacity-100 group-data-[hovered=true]/clearable:pointer-events-auto group-data-[hovered=true]/clearable:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [&_svg:not([class*='size-'])]:size-3.5"
-        >
-          <XIcon aria-hidden="true" />
-        </Button>
-      )}
-    </div>
-  );
-}
+        onClear={() => {
+          onChange([]);
+          extraOnClear?.();
+        }}
+      />
+    );
+  }
 
-interface ComboboxOptionItem {
-  value: string;
-  label: string;
-  rawValue: string | number | boolean;
-  disabled?: boolean;
+  const singleValue = isOptionPrimitive(value) ? value : null;
+
+  // SAFETY: In single mode `renderLabel` accepts a single `NormalizedOption`.
+  const singleRenderLabel = renderLabel as
+    | ((opt: NormalizedOption<OptionPrimitive>) => React.ReactNode)
+    | undefined;
+
+  return (
+    <Select
+      {...restExtraProps}
+      options={resolvedOptions}
+      loadOptions={extraLoadOptions}
+      loading={extraLoading ?? loading}
+      size={resolvedSize}
+      placeholder={resolvedPlaceholder}
+      clearable={resolvedClearable}
+      clearLabel={resolvedClearLabel}
+      renderLabel={singleRenderLabel}
+      triggerProps={resolvedTriggerProps}
+      data-slot="schema-form-select"
+      id={id}
+      disabled={disabled}
+      readOnly={readOnly}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      value={singleValue}
+      onValueChange={(nextVal) => {
+        onChange(nextVal ?? undefined);
+        onBlur();
+      }}
+      onClear={() => {
+        onChange(undefined);
+        extraOnClear?.();
+      }}
+    />
+  );
 }
 
 function ComboboxWidget({
@@ -452,14 +469,14 @@ function ComboboxWidget({
   onChange,
   onBlur,
   disabled,
+  readOnly,
   invalid,
   describedBy,
   ui,
+  widgetProps,
   allValues,
   dependencyKeys,
 }: WidgetProps<SchemaFormFieldValue>) {
-  const anchor = useComboboxAnchor();
-
   const { options, loading } = useFieldOptions(
     ui.options,
     ui.loadOptions,
@@ -467,117 +484,90 @@ function ComboboxWidget({
     dependencyKeys,
   );
 
-  const normalizedOptions = React.useMemo<ComboboxOptionItem[]>(
-    () =>
-      options.map((opt) => ({
-        value: toOptionValueString(opt.value),
-        label: opt.label,
-        rawValue: opt.value,
-        disabled: opt.disabled,
-      })),
-    [options],
-  );
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["combobox"]` for `ComboboxWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["combobox"] | undefined;
 
-  const optionByString = React.useMemo(() => {
-    const map = new Map<string, ComboboxOptionItem>();
+  const {
+    multiple: extraMultiple,
+    maxTagCount,
+    renderTag,
+    renderMaxTag,
+    options: extraOptions,
+    loadOptions: extraLoadOptions,
+    loading: extraLoading,
+    placeholder: extraPlaceholder,
+    clearable: extraClearable,
+    listAriaLabel,
+    onClear: extraOnClear,
+    ...restExtraProps
+  } = extraProps ?? {};
 
-    for (const item of normalizedOptions) {
-      map.set(item.value, item);
-    }
+  const resolvedOptions = extraOptions ?? options;
+  const resolvedMultiple = extraMultiple ?? ui.multiple ?? false;
+  const resolvedPlaceholder = extraPlaceholder ?? ui.placeholder ?? `Select ${ui.label}`;
+  const resolvedClearable = extraClearable ?? ui.clearable ?? true;
+  const resolvedListAriaLabel = listAriaLabel ?? `${ui.label} options`;
 
-    return map;
-  }, [normalizedOptions]);
-
-  if (ui.multiple) {
-    const selectedKeys = Array.isArray(value) ? value.map(toOptionValueString) : [];
-
-    const selectedItems = selectedKeys.map(
-      (key) => optionByString.get(key) ?? { value: key, label: key, rawValue: key },
-    );
+  if (resolvedMultiple) {
+    const selectedValues = Array.isArray(value) ? value.filter(isOptionPrimitive) : [];
 
     return (
       <Combobox
-        items={normalizedOptions}
+        {...restExtraProps}
         multiple
-        disabled={disabled}
-        value={selectedItems}
-        isItemEqualToValue={(a, b) => a.value === b.value}
-        itemToStringLabel={(item) => item.label}
-        itemToStringValue={(item) => item.value}
-        onValueChange={(nextItems) => {
-          onChange(nextItems.map((item) => item.rawValue));
-        }}
-      >
-        <ComboboxChips ref={anchor} className="w-full" aria-invalid={invalid || undefined}>
-          <ComboboxValue>
-            {(items: ComboboxOptionItem[]) => (
-              <>
-                {items.map((item) => (
-                  <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
-                ))}
-                <ComboboxChipsInput
-                  id={id}
-                  aria-describedby={describedBy}
-                  placeholder={items.length === 0 ? (ui.placeholder ?? `Select ${ui.label}`) : ""}
-                  onBlur={onBlur}
-                />
-              </>
-            )}
-          </ComboboxValue>
-        </ComboboxChips>
-        <ComboboxContent anchor={anchor}>
-          <ComboboxEmpty>{loading ? "Loading..." : "No matching options"}</ComboboxEmpty>
-          <ComboboxList aria-label={`${ui.label} options`}>
-            {(item: ComboboxOptionItem) => (
-              <ComboboxItem key={item.value} value={item} disabled={item.disabled}>
-                {item.label}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    );
-  }
-
-  const scalar = toOptionValueString(value);
-
-  const selectedItem = scalar
-    ? (optionByString.get(scalar) ?? { value: scalar, label: scalar, rawValue: scalar })
-    : null;
-
-  return (
-    <Combobox
-      items={normalizedOptions}
-      disabled={disabled}
-      value={selectedItem}
-      isItemEqualToValue={(a, b) => a.value === b.value}
-      itemToStringLabel={(item) => item.label}
-      itemToStringValue={(item) => item.value}
-      onValueChange={(next) => {
-        onChange(next ? next.rawValue : undefined);
-      }}
-    >
-      <ComboboxInput
+        options={resolvedOptions}
+        loadOptions={extraLoadOptions}
+        loading={extraLoading ?? loading}
+        placeholder={resolvedPlaceholder}
+        clearable={resolvedClearable}
+        listAriaLabel={resolvedListAriaLabel}
+        maxTagCount={maxTagCount}
+        renderTag={renderTag}
+        renderMaxTag={renderMaxTag}
         id={id}
-        className="w-full"
-        placeholder={ui.placeholder ?? `Select ${ui.label}`}
-        clearable={ui.clearable ?? true}
-        onClear={() => onChange(undefined)}
+        disabled={disabled}
+        readOnly={readOnly}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onBlur={onBlur}
+        value={selectedValues}
+        onValueChange={(nextValues) => {
+          onChange(nextValues);
+        }}
+        onClear={() => {
+          onChange([]);
+          extraOnClear?.();
+        }}
       />
-      <ComboboxContent>
-        <ComboboxEmpty>{loading ? "Loading..." : "No matching options"}</ComboboxEmpty>
-        <ComboboxList aria-label={`${ui.label} options`}>
-          {(item: ComboboxOptionItem) => (
-            <ComboboxItem key={item.value} value={item} disabled={item.disabled}>
-              {item.label}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+    );
+  }
+
+  const singleValue = isOptionPrimitive(value) ? value : null;
+
+  return (
+    <Combobox
+      {...restExtraProps}
+      options={resolvedOptions}
+      loadOptions={extraLoadOptions}
+      loading={extraLoading ?? loading}
+      placeholder={resolvedPlaceholder}
+      clearable={resolvedClearable}
+      listAriaLabel={resolvedListAriaLabel}
+      id={id}
+      disabled={disabled}
+      readOnly={readOnly}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      onBlur={onBlur}
+      value={singleValue}
+      onValueChange={(nextVal) => {
+        onChange(nextVal ?? undefined);
+      }}
+      onClear={() => {
+        onChange(undefined);
+        extraOnClear?.();
+      }}
+    />
   );
 }
 
@@ -591,41 +581,45 @@ function RadioWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
+  allValues,
+  dependencyKeys,
 }: WidgetProps<SchemaFormFieldValue>) {
-  const options = ui.options ?? [];
-  const activeValue = formatPrimitiveValue(value);
+  const { options, loading } = useFieldOptions(
+    ui.options,
+    ui.loadOptions,
+    allValues,
+    dependencyKeys,
+  );
+
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["radio"]` for `RadioWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["radio"] | undefined;
+
+  const {
+    options: extraOptions,
+    loading: extraLoading,
+    className,
+    ...restExtraProps
+  } = extraProps ?? {};
 
   return (
     <RadioGroup
+      orientation="horizontal"
+      {...restExtraProps}
+      options={extraOptions ?? options}
+      loading={extraLoading ?? loading}
+      className={cn(extraProps?.optionType === "button" ? undefined : "pt-1", className)}
       id={id}
       aria-labelledby={labelId}
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       disabled={disabled}
-      value={activeValue}
+      value={isOptionPrimitive(value) ? value : undefined}
       onValueChange={(nextVal) => {
-        const matched = options.find((opt) => toOptionValueString(opt.value) === nextVal);
-        onChange(matched ? matched.value : nextVal);
+        onChange(nextVal);
         onBlur();
       }}
-      className="flex flex-wrap gap-3 pt-1"
-    >
-      {options.map((opt) => {
-        const optVal = toOptionValueString(opt.value);
-        const itemId = `${id}-${optVal}`;
-
-        return (
-          <Label
-            key={optVal}
-            htmlFor={itemId}
-            className="flex cursor-pointer items-center gap-2 font-normal"
-          >
-            <RadioGroupItem id={itemId} value={optVal} disabled={disabled || opt.disabled} />
-            <span>{opt.label}</span>
-          </Label>
-        );
-      })}
-    </RadioGroup>
+    />
   );
 }
 
@@ -636,77 +630,98 @@ function CheckboxWidget({
   onChange,
   onBlur,
   disabled,
+  invalid,
   describedBy,
   ui,
+  widgetProps,
+  allValues,
+  dependencyKeys,
 }: WidgetProps<SchemaFormFieldValue>) {
-  const options = ui.options ?? [];
+  const { options, loading } = useFieldOptions(
+    ui.options,
+    ui.loadOptions,
+    allValues,
+    dependencyKeys,
+  );
 
-  if (options.length === 0) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["checkbox"]` for `CheckboxWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["checkbox"] | undefined;
+
+  const {
+    label,
+    labelClassName,
+    wrapperClassName,
+    options: extraOptions,
+    loadOptions: extraLoadOptions,
+    loading: extraLoading,
+    loadingText,
+    emptyText,
+    fieldNames,
+    filterOption,
+    orientation,
+    showCheckAll,
+    checkAllLabel,
+    renderOption,
+    itemClassName,
+    className,
+    ...singleCheckboxRest
+  } = extraProps ?? {};
+
+  const hasGroupOptions =
+    (ui.options?.length ?? 0) > 0 ||
+    extraOptions !== undefined ||
+    Boolean(ui.loadOptions) ||
+    Boolean(extraLoadOptions);
+
+  if (!hasGroupOptions) {
     return (
-      <div className="flex items-center gap-2 pt-1">
-        <Checkbox
-          id={id}
-          checked={Boolean(value)}
-          disabled={disabled}
-          aria-describedby={describedBy}
-          onCheckedChange={(checked) => {
-            onChange(Boolean(checked));
-            onBlur();
-          }}
-        />
-        {ui.placeholder && (
-          <Label htmlFor={id} className="cursor-pointer font-normal text-muted-foreground">
-            {ui.placeholder}
-          </Label>
-        )}
-      </div>
+      <Checkbox
+        label={label ?? ui.placeholder}
+        labelClassName={labelClassName}
+        wrapperClassName={cn("pt-1", wrapperClassName)}
+        className={className}
+        {...singleCheckboxRest}
+        id={id}
+        checked={Boolean(value)}
+        disabled={disabled}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        onCheckedChange={(checked) => {
+          onChange(Boolean(checked));
+          onBlur();
+        }}
+      />
     );
   }
 
-  const selectedValues = Array.isArray(value) ? value.map(toOptionValueString) : [];
+  const selectedValues = Array.isArray(value) ? value.filter(isOptionPrimitive) : [];
 
   return (
-    <div
+    <CheckboxGroup
+      orientation={orientation ?? "horizontal"}
+      options={extraOptions ?? options}
+      loadOptions={extraLoadOptions}
+      loading={extraLoading ?? loading}
+      loadingText={loadingText}
+      emptyText={emptyText}
+      fieldNames={fieldNames}
+      filterOption={filterOption}
+      showCheckAll={showCheckAll}
+      checkAllLabel={checkAllLabel}
+      renderOption={renderOption}
+      itemClassName={itemClassName}
+      className={cn("pt-1", className)}
       id={id}
-      role="group"
+      disabled={disabled}
       aria-labelledby={labelId}
+      aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
-      className="flex flex-wrap gap-3 pt-1"
-    >
-      {options.map((opt) => {
-        const optStr = toOptionValueString(opt.value);
-        const isChecked = selectedValues.includes(optStr);
-        const itemId = `${id}-${optStr}`;
-
-        return (
-          <Label
-            key={optStr}
-            htmlFor={itemId}
-            className="flex cursor-pointer items-center gap-2 font-normal"
-          >
-            <Checkbox
-              id={itemId}
-              checked={isChecked}
-              disabled={disabled || opt.disabled}
-              onCheckedChange={(nextChecked) => {
-                const currentArr = Array.isArray(value) ? [...value] : [];
-
-                if (nextChecked) {
-                  if (!selectedValues.includes(optStr)) {
-                    onChange([...currentArr, opt.value]);
-                  }
-                } else {
-                  onChange(currentArr.filter((v) => toOptionValueString(v) !== optStr));
-                }
-
-                onBlur();
-              }}
-            />
-            <span>{opt.label}</span>
-          </Label>
-        );
-      })}
-    </div>
+      value={selectedValues}
+      onValueChange={(nextValues) => {
+        onChange(nextValues);
+        onBlur();
+      }}
+    />
   );
 }
 
@@ -716,15 +731,22 @@ function SwitchWidget({
   onChange,
   onBlur,
   disabled,
+  invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["switch"]` for `SwitchWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["switch"] | undefined;
+
   return (
     <div className="flex min-h-8 items-center gap-2.5">
       <Switch
+        {...extraProps}
         id={id}
         checked={Boolean(value)}
         disabled={disabled}
+        aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onCheckedChange={(checked) => {
           onChange(Boolean(checked));
@@ -743,27 +765,38 @@ function DateWidget({
   onBlur,
   disabled,
   readOnly,
+  invalid,
   describedBy,
   ui,
   size,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["date"]` for `DateWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["date"] | undefined;
+  const resolvedValueFormat = extraProps?.valueFormat ?? "string";
+
   return (
     <DatePicker
-      id={id}
       size={size}
       format={ui.dateFormat}
-      value={toDateLike(value)}
-      valueFormat="string"
       placeholder={ui.placeholder ?? `Select ${ui.label}`}
       clearable={ui.clearable ?? true}
+      {...extraProps}
+      id={id}
+      value={toDateLike(value)}
+      valueFormat={resolvedValueFormat}
       disabled={disabled}
       readOnly={readOnly}
+      aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(nextVal) => {
         onChange(nextVal ?? undefined);
         onBlur();
       }}
-      onClear={() => onChange(undefined)}
+      onClear={() => {
+        onChange(undefined);
+        extraProps?.onClear?.();
+      }}
     />
   );
 }
@@ -775,27 +808,38 @@ function DateTimeWidget({
   onBlur,
   disabled,
   readOnly,
+  invalid,
   describedBy,
   ui,
   size,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["datetime"]` for `DateTimeWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["datetime"] | undefined;
+  const resolvedValueFormat = extraProps?.valueFormat ?? "string";
+
   return (
     <DateTimePicker
-      id={id}
       size={size}
       format={ui.dateFormat}
-      value={toDateLike(value)}
-      valueFormat="string"
       placeholder={ui.placeholder ?? `Select ${ui.label}`}
       clearable={ui.clearable ?? true}
+      {...extraProps}
+      id={id}
+      value={toDateLike(value)}
+      valueFormat={resolvedValueFormat}
       disabled={disabled}
       readOnly={readOnly}
+      aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(nextVal) => {
         onChange(nextVal ?? undefined);
         onBlur();
       }}
-      onClear={() => onChange(undefined)}
+      onClear={() => {
+        onChange(undefined);
+        extraProps?.onClear?.();
+      }}
     />
   );
 }
@@ -807,24 +851,32 @@ function DateRangeWidget({
   onBlur,
   disabled,
   readOnly,
+  invalid,
   describedBy,
   ui,
   size,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["dateRange"]` for `DateRangeWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["dateRange"] | undefined;
+  const resolvedValueFormat = extraProps?.valueFormat ?? "string";
+
   const tupleVal: [DateLike | null, DateLike | null] | null = Array.isArray(value)
     ? [toDateLike(value[0]), toDateLike(value[1])]
     : null;
 
   return (
     <DateRangePicker
-      id={id}
       size={size}
       format={ui.dateFormat}
-      value={tupleVal}
-      valueFormat="string"
       clearable={ui.clearable ?? true}
+      {...extraProps}
+      id={id}
+      value={tupleVal}
+      valueFormat={resolvedValueFormat}
       disabled={disabled}
       readOnly={readOnly}
+      aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       onChange={(nextVal) => {
         if (!nextVal || (!nextVal[0] && !nextVal[1])) {
@@ -835,7 +887,10 @@ function DateRangeWidget({
 
         onBlur();
       }}
-      onClear={() => onChange(undefined)}
+      onClear={() => {
+        onChange(undefined);
+        extraProps?.onClear?.();
+      }}
     />
   );
 }
@@ -849,15 +904,21 @@ function SliderWidget({
   disabled,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
-  const min = ui.min ?? 0;
-  const max = ui.max ?? 100;
-  const step = ui.step ?? 1;
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["slider"]` for `SliderWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["slider"] | undefined;
+  const { showValue = true, formatValue, ...sliderRest } = extraProps ?? {};
+
+  const min = sliderRest.min ?? ui.min ?? 0;
+  const max = sliderRest.max ?? ui.max ?? 100;
+  const step = sliderRest.step ?? ui.step ?? 1;
   const numericVal = isNumber(value) && !Number.isNaN(value) ? value : min;
 
   return (
     <div id={id} className="flex min-h-8 items-center gap-3">
       <Slider
+        {...sliderRest}
         aria-labelledby={labelId}
         aria-describedby={describedBy}
         disabled={disabled}
@@ -874,9 +935,11 @@ function SliderWidget({
         }}
         onValueCommitted={() => onBlur()}
       />
-      <span className="w-10 shrink-0 text-right text-xs font-medium text-muted-foreground tabular-nums">
-        {numericVal}
-      </span>
+      {showValue && (
+        <span className="w-10 shrink-0 text-right text-xs font-medium text-muted-foreground tabular-nums">
+          {formatValue ? formatValue(numericVal) : numericVal}
+        </span>
+      )}
     </div>
   );
 }
@@ -891,20 +954,24 @@ function FileWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
   // SAFETY: `FileWidget` receives `UploadFileItem[]` from `FileUpload` state.
   const files = Array.isArray(value) ? (value as UploadFileItem[]) : [];
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["file"]` for `FileWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["file"] | undefined;
 
   return (
     <FileUpload
-      id={id}
       variant="list"
       multiple={ui.multiple}
+      {...ui.uploadProps}
+      {...extraProps}
+      id={id}
       disabled={disabled}
       aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
-      {...ui.uploadProps}
       value={files}
       onChange={(nextFiles) => {
         onChange(nextFiles);
@@ -924,21 +991,25 @@ function ImageWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
   // SAFETY: `ImageWidget` receives `UploadFileItem[]` from `FileUpload` state.
   const files = Array.isArray(value) ? (value as UploadFileItem[]) : [];
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["image"]` for `ImageWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["image"] | undefined;
 
   return (
     <FileUpload
-      id={id}
       variant="image-card"
       accept="image/*"
       multiple={ui.multiple}
+      {...ui.uploadProps}
+      {...extraProps}
+      id={id}
       disabled={disabled}
       aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
-      {...ui.uploadProps}
       value={files}
       onChange={(nextFiles) => {
         onChange(nextFiles);
@@ -958,10 +1029,13 @@ function TreeSelectWidget({
   invalid,
   describedBy,
   ui,
+  widgetProps,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["treeSelect"]` for `TreeSelectWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["treeSelect"] | undefined;
+
   return (
     <TreeSelect
-      id={id}
       data={ui.treeData ?? []}
       multiple={ui.multiple}
       checkStrictly={ui.treeCheckStrictly}
@@ -969,6 +1043,8 @@ function TreeSelectWidget({
       searchable={ui.searchable ?? true}
       clearable={ui.clearable ?? true}
       placeholder={ui.placeholder ?? `Select ${ui.label}`}
+      {...extraProps}
+      id={id}
       disabled={disabled}
       aria-labelledby={labelId}
       aria-describedby={describedBy}
@@ -1005,7 +1081,13 @@ function isGroupSubWidget(sub: SchemaFormFieldConfig<SchemaFormValues>): boolean
     return true;
   }
 
-  return w === "checkbox" && (sub.options?.length ?? 0) > 0;
+  return (
+    w === "checkbox" &&
+    ((sub.options?.length ?? 0) > 0 ||
+      Boolean(sub.loadOptions) ||
+      (isDataRecord(sub.widgetProps) &&
+        ("options" in sub.widgetProps || "loadOptions" in sub.widgetProps)))
+  );
 }
 
 function ArrayRowActionButton({
@@ -1047,9 +1129,22 @@ function ArrayWidget({
   readOnly,
   size,
   ui,
+  widgetProps,
   widgets,
   nestedErrors,
 }: WidgetProps<SchemaFormFieldValue>) {
+  // SAFETY: Field `widgetProps` conforms to `BuiltInWidgetPropsMap["array"]` for `ArrayWidget`.
+  const extraProps = widgetProps as BuiltInWidgetPropsMap["array"] | undefined;
+
+  const {
+    columns = 2,
+    emptyText = "No items added yet",
+    itemTitle,
+    sortable = true,
+    addButtonProps,
+    className,
+  } = extraProps ?? {};
+
   const rows = React.useMemo(
     () => (Array.isArray(value) ? value.filter(isSchemaRow) : []),
     [value],
@@ -1114,10 +1209,10 @@ function ArrayWidget({
   };
 
   return (
-    <div id={id} role="group" aria-labelledby={labelId} className="space-y-2.5">
+    <div id={id} role="group" aria-labelledby={labelId} className={cn("space-y-2.5", className)}>
       {rows.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-4 text-center text-xs text-muted-foreground">
-          No items added yet
+          {emptyText}
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -1128,25 +1223,29 @@ function ArrayWidget({
             >
               <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/60 pb-2">
                 <span className="text-xs font-medium text-muted-foreground">
-                  Item #{rowIndex + 1}
+                  {itemTitle ? itemTitle(rowIndex) : `Item #${rowIndex + 1}`}
                 </span>
                 <div className="flex items-center gap-1">
-                  <ArrayRowActionButton
-                    disabled={disabled || readOnly || rowIndex === 0}
-                    ariaLabel={`Move item ${rowIndex + 1} up`}
-                    onClick={() => handleMove(rowIndex, -1)}
-                    renderIcon={(iconProps) => (
-                      <ArrowUpIcon {...iconProps} size={14} className="size-3.5" />
-                    )}
-                  />
-                  <ArrayRowActionButton
-                    disabled={disabled || readOnly || rowIndex === rows.length - 1}
-                    ariaLabel={`Move item ${rowIndex + 1} down`}
-                    onClick={() => handleMove(rowIndex, 1)}
-                    renderIcon={(iconProps) => (
-                      <ArrowDownIcon {...iconProps} size={14} className="size-3.5" />
-                    )}
-                  />
+                  {sortable && (
+                    <>
+                      <ArrayRowActionButton
+                        disabled={disabled || readOnly || rowIndex === 0}
+                        ariaLabel={`Move item ${rowIndex + 1} up`}
+                        onClick={() => handleMove(rowIndex, -1)}
+                        renderIcon={(iconProps) => (
+                          <ArrowUpIcon {...iconProps} size={14} className="size-3.5" />
+                        )}
+                      />
+                      <ArrayRowActionButton
+                        disabled={disabled || readOnly || rowIndex === rows.length - 1}
+                        ariaLabel={`Move item ${rowIndex + 1} down`}
+                        onClick={() => handleMove(rowIndex, 1)}
+                        renderIcon={(iconProps) => (
+                          <ArrowDownIcon {...iconProps} size={14} className="size-3.5" />
+                        )}
+                      />
+                    </>
+                  )}
                   <ArrayRowActionButton
                     disabled={disabled || readOnly || rows.length <= minItems}
                     ariaLabel={`Remove item ${rowIndex + 1}`}
@@ -1158,7 +1257,7 @@ function ArrayWidget({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className={cn("grid gap-3", ARRAY_GRID_COLUMNS_CLASS[columns])}>
                 {itemFields.map((sub) => {
                   const subId = `${id}-${rowIndex}-${sub.name}`;
                   const subLabelId = `${subId}-label`;
@@ -1173,7 +1272,12 @@ function ArrayWidget({
                     SubWidget.labelMode === "group" ||
                     (SubWidget.labelMode !== "control" && isGroupSubWidget(sub));
 
-                  const subSpanClass = sub.span && sub.span >= 2 ? "md:col-span-2" : "";
+                  const subSpanClass =
+                    columns >= 3 && sub.span && sub.span >= 3
+                      ? "md:col-span-2 lg:col-span-3"
+                      : columns >= 2 && sub.span && sub.span >= 2
+                        ? "md:col-span-2"
+                        : "";
 
                   return (
                     <Field
@@ -1218,9 +1322,10 @@ function ArrayWidget({
       )}
 
       <Button
-        type="button"
         variant="outline"
         size="sm"
+        {...addButtonProps}
+        type="button"
         disabled={!canAdd}
         onClick={handleAdd}
         {...addIcon.triggerProps}

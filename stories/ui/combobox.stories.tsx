@@ -1,6 +1,8 @@
+import * as React from "react";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
+import { z } from "zod";
 import {
   Combobox,
   ComboboxChip,
@@ -611,5 +613,144 @@ export const Interactive: Story = {
       },
       { timeout: 3000 },
     );
+  },
+};
+
+const EnvEnum = z.enum(["development", "staging", "production"]);
+
+export const ShorthandAndAsync: Story = {
+  render: function ShorthandComboboxStory() {
+    const { text } = useStoryLocale();
+    const [env, setEnv] = React.useState<z.infer<typeof EnvEnum> | null>("staging");
+    const [tags, setTags] = React.useState<number[]>([1, 2, 3]);
+    const [asyncOwner, setAsyncOwner] = React.useState<number | null>(null);
+
+    const loadOwners = React.useCallback(async (query: string) => {
+      await new Promise((resolve) => window.setTimeout(resolve, 180));
+
+      const all = [
+        { uid: 10, nickname: "Ada Lovelace" },
+        { uid: 11, nickname: "Grace Hopper" },
+        { uid: 12, nickname: "Alan Turing" },
+      ];
+
+      const keyword = query.trim().toLowerCase();
+
+      return keyword ? all.filter((item) => item.nickname.toLowerCase().includes(keyword)) : all;
+    }, []);
+
+    return (
+      <div className="grid w-full max-w-sm gap-5">
+        <div className="space-y-1.5" data-testid="combobox-shorthand-single">
+          <Label htmlFor="combobox-shorthand-env">
+            <StoryText en="Environment (z.enum)" zh="部署环境（z.enum）" />
+          </Label>
+          <Combobox
+            id="combobox-shorthand-env"
+            options={EnvEnum}
+            clearable
+            value={env}
+            onValueChange={setEnv}
+            placeholder={text("Select environment...", "选择环境...")}
+          />
+        </div>
+
+        <div className="space-y-1.5" data-testid="combobox-shorthand-multi">
+          <Label htmlFor="combobox-shorthand-tags">
+            <StoryText en="Tags (multiple + maxTagCount)" zh="标签（多选 + 数量折叠）" />
+          </Label>
+          <Combobox
+            id="combobox-shorthand-tags"
+            multiple
+            options={[
+              { label: "Design", value: 1 },
+              { label: "Engineering", value: 2 },
+              { label: "QA", value: 3 },
+              { label: "Release", value: 4 },
+            ]}
+            maxTagCount={2}
+            clearable
+            value={tags}
+            onValueChange={setTags}
+            placeholder={text("Add tags...", "添加标签...")}
+          />
+        </div>
+
+        <div className="space-y-1.5" data-testid="combobox-shorthand-async">
+          <Label htmlFor="combobox-shorthand-owner">
+            <StoryText en="Async Remote Owner" zh="异步远程搜索负责人" />
+          </Label>
+          <Combobox
+            id="combobox-shorthand-owner"
+            fieldNames={{ label: "nickname", value: "uid" }}
+            filterOption={false}
+            searchDebounceMs={20}
+            loadOptions={loadOwners}
+            clearable
+            value={asyncOwner}
+            onValueChange={setAsyncOwner}
+            placeholder={text("Search owner...", "搜索负责人...")}
+          />
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const multiEl = canvas.getByTestId("combobox-shorthand-multi");
+    const overflowTag = multiEl.querySelector('[data-slot="combobox-tag-overflow"]');
+
+    if (!(overflowTag instanceof HTMLElement)) {
+      throw new Error("Expected combobox overflow tag");
+    }
+
+    await expect(overflowTag).toHaveTextContent("+1");
+    await expect(overflowTag.querySelector("button")).toBeNull();
+
+    const designRemove = multiEl.querySelector('button[aria-label="Remove Design"]');
+
+    if (!(designRemove instanceof HTMLElement)) {
+      throw new Error("Expected Remove Design button");
+    }
+
+    const designChip = designRemove.closest('[data-slot="combobox-chip"]');
+
+    if (!(designChip instanceof HTMLElement)) {
+      throw new Error("Expected Design chip");
+    }
+
+    await userEvent.hover(designChip);
+    await waitFor(async () => {
+      await expect(designRemove).toBeVisible();
+    });
+    await userEvent.click(designRemove);
+
+    await waitFor(async () => {
+      await expect(within(multiEl).getByText("QA")).toBeVisible();
+      await expect(multiEl.querySelector('[data-slot="combobox-tag-overflow"]')).toBeNull();
+    });
+
+    const asyncInput = canvas.getByRole("combobox", { name: "Async Remote Owner" });
+    await userEvent.click(asyncInput);
+    await userEvent.type(asyncInput, "Grace");
+
+    await waitFor(async () => {
+      await expect(
+        canvasElement.ownerDocument.body.querySelector('[data-slot="combobox-loading"]'),
+      ).not.toBeNull();
+    });
+
+    const graceOption = await body.findByRole("option", { name: "Grace Hopper" });
+    await userEvent.click(graceOption);
+
+    await waitFor(async () => {
+      await expect(asyncInput).toHaveValue("Grace Hopper");
+      await expect(body.queryByRole("listbox")).not.toBeInTheDocument();
+      await expect(
+        canvasElement.ownerDocument.body.querySelector("[data-base-ui-focus-guard]"),
+      ).toBeNull();
+    });
   },
 };
