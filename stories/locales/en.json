@@ -18,6 +18,7 @@
 
   "docs.installTitle": "Installation",
   "docs.propsTitle": "Props & Controls",
+  "docs.subcomponentsTitle": "Subcomponent Props",
   "docs.storiesTitle": "Examples",
   "docs.relatedTitle": "Related",
 
@@ -156,7 +157,7 @@
   "comp.combobox.subtitle": "UI / Form Controls",
   "comp.combobox.desc": "Filterable single/multi-select combobox built on `@animate-ui/react`, `Tag` removable chips, and `Button` (`variant=\"plain\"`) trigger/clear slot swap.",
   "comp.command.subtitle": "UI / Navigation",
-  "comp.command.desc": "Fast composable command palette and searchable menu powered by `cmdk` with keyboard shortcuts, groups, and modal `CommandDialog` support.",
+  "comp.command.desc": "Fast composable command palette and searchable menu powered by `cmdk` with keyboard shortcuts, groups, modal `CommandDialog`, and hover/initial animated or custom icons on `CommandInput` and `CommandItem`.",
   "comp.context-menu.subtitle": "UI / Overlay",
   "comp.context-menu.desc": "Pointer-triggered right-click menu built on `@base-ui/react/context-menu` with submenus, checkboxes, radio items, and keyboard navigation.",
   "comp.data-table.subtitle": "UI / Data Display",
@@ -410,5 +411,6 @@
   "story.ShorthandMode": "Shorthand Mode",
   "story.ShorthandAndAsync": "Shorthand And Async",
   "story.WidgetPropsPassthrough": "Widget Props Passthrough",
-  "story.ButtonFeaturesAndAnimatedIcons": "Button Features And Animated Icons"
+  "story.ButtonFeaturesAndAnimatedIcons": "Button Features And Animated Icons",
+  "story.AnimatedAndCustomIcons": "Animated And Custom Icons"
 }

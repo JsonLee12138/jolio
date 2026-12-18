@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Anchor,
+  ArgTypes,
   Canvas,
   Controls,
   Description,
@@ -83,6 +84,8 @@ export function LocalizedDocsPage() {
   }
 
   const isSingleStory = Object.keys(resolvedOf.csfFile.stories).length === 1;
+  const subcomponents = resolvedOf.preparedMeta.subcomponents;
+  const hasSubcomponents = Boolean(subcomponents) && Object.keys(subcomponents ?? {}).length > 0;
 
   return (
     <>
@@ -101,6 +104,12 @@ export function LocalizedDocsPage() {
 
       <h2>{t("docs.propsTitle")}</h2>
       <Controls />
+      {hasSubcomponents && (
+        <>
+          <h3>{t("docs.subcomponentsTitle")}</h3>
+          <ArgTypes />
+        </>
+      )}
 
       {!isSingleStory && <LocalizedStories title={t("docs.storiesTitle")} />}
     </>

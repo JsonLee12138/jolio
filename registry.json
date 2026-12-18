@@ -359,8 +359,13 @@
       "type": "registry:ui",
       "title": "Command",
       "categories": ["ui"],
-      "dependencies": ["cmdk", "lucide-react"],
-      "registryDependencies": ["@jolio/dialog", "@jolio/input-group", "@jolio/utils"],
+      "dependencies": ["@animateicons/react", "cmdk", "lucide-react"],
+      "registryDependencies": [
+        "@jolio/dialog",
+        "@jolio/input-group",
+        "@jolio/use-animated-icon",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ui/command.tsx",

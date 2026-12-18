@@ -18,6 +18,7 @@
 
   "docs.installTitle": "安装",
   "docs.propsTitle": "属性与调试",
+  "docs.subcomponentsTitle": "子组件属性",
   "docs.storiesTitle": "示例",
   "docs.relatedTitle": "关联文档",
 
@@ -156,7 +157,7 @@
   "comp.combobox.subtitle": "组合搜索框",
   "comp.combobox.desc": "支持实时搜索过滤的单选/多选组合框，复用 `Tag` 可删除标签（hover 渐隐删除）与 `Button`（`variant=\"plain\"`）下拉/清除按钮切换。",
   "comp.command.subtitle": "命令面板",
-  "comp.command.desc": "基于 `cmdk` 构建的可组合命令菜单与快捷指令弹窗（`CommandDialog`），支持分组搜索、快捷键标注与键盘导航。",
+  "comp.command.desc": "基于 `cmdk` 构建的可组合命令菜单与快捷指令弹窗（`CommandDialog`），支持分组搜索、快捷键标注、键盘导航，以及 `CommandInput` / `CommandItem` 的悬停与初始化动态图标或自定义图标。",
   "comp.context-menu.subtitle": "右键菜单",
   "comp.context-menu.desc": "基于 `@base-ui/react/context-menu` 的鼠标右键上下文菜单，支持多级子菜单、复选/单选项及键盘操作。",
   "comp.data-table.subtitle": "基础数据表格",
@@ -410,5 +411,6 @@
   "story.ShorthandMode": "数据驱动简洁模式",
   "story.ShorthandAndAsync": "简洁模式与异步远程搜索",
   "story.WidgetPropsPassthrough": "WidgetProps 全量透传",
-  "story.ButtonFeaturesAndAnimatedIcons": "按钮全特性与图标动画"
+  "story.ButtonFeaturesAndAnimatedIcons": "按钮全特性与图标动画",
+  "story.AnimatedAndCustomIcons": "动态与自定义图标"
 }
