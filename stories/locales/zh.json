@@ -136,7 +136,7 @@
   "comp.breadcrumb.subtitle": "面包屑",
   "comp.breadcrumb.desc": "层级路径导航组件，自带当前页无障碍语义、自定义分隔符与折叠省略号。",
   "comp.button.subtitle": "按钮",
-  "comp.button.desc": "基于 `@base-ui/react/button` 构建的无障碍按钮原语，提供 7 种变体：`default`、`outline`、`secondary`、`ghost`、`destructive`、`link` 以及 `plain`（无背景、悬停高亮的极简变体，适用于嵌入式清除/关闭与行内工具栏图标按钮）。",
+  "comp.button.desc": "基于 `@base-ui/react/button` 构建的无障碍按钮原语，提供 8 种变体：`default`、`outline`、`control`（与 `Input` 视觉一致的表单控件触发器变体）、`secondary`、`ghost`、`destructive`、`link` 以及 `plain`（无背景、悬停高亮的极简变体，适用于嵌入式清除/关闭与行内工具栏图标按钮）。",
   "comp.button-group.subtitle": "按钮组",
   "comp.button-group.desc": "水平或垂直组合按钮与输入控件的容器，自动合并相邻边框、焦点环与分隔线。",
   "comp.calendar.subtitle": "日历",

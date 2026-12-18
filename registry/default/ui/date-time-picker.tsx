@@ -645,7 +645,7 @@ function DateTimePicker(props: DateTimePickerProps): React.JSX.Element {
             <Button
               id={id}
               type="button"
-              variant="outline"
+              variant="control"
               size={size}
               disabled={disabled}
               data-readonly={readOnly ? "true" : undefined}
@@ -654,7 +654,7 @@ function DateTimePicker(props: DateTimePickerProps): React.JSX.Element {
               aria-invalid={ariaInvalid}
               data-empty={!hasValue}
               className={cn(
-                "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+                "w-full justify-start text-left data-[empty=true]:text-muted-foreground",
                 showClear && "pr-8",
                 readOnly && "cursor-default bg-muted/30",
               )}
@@ -1195,7 +1195,7 @@ function DateTimeRangePicker(props: DateTimeRangePickerProps): React.JSX.Element
             <Button
               id={id}
               type="button"
-              variant="outline"
+              variant="control"
               size={size}
               disabled={disabled}
               data-readonly={readOnly ? "true" : undefined}
@@ -1204,7 +1204,7 @@ function DateTimeRangePicker(props: DateTimeRangePickerProps): React.JSX.Element
               aria-invalid={ariaInvalid}
               data-empty={!hasValue}
               className={cn(
-                "w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+                "w-full justify-start text-left data-[empty=true]:text-muted-foreground",
                 showClear && "pr-8",
                 readOnly && "cursor-default bg-muted/30",
               )}

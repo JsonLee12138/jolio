@@ -136,7 +136,7 @@
   "comp.breadcrumb.subtitle": "UI / Navigation",
   "comp.breadcrumb.desc": "Hierarchical navigation trail with accessible current-page semantics, custom separators, and ellipsis truncation.",
   "comp.button.subtitle": "UI / Actions",
-  "comp.button.desc": "Accessible button primitive built on `@base-ui/react/button` with 7 visual variants: `default`, `outline`, `secondary`, `ghost`, `destructive`, `link`, and `plain` (transparent background with muted-to-foreground highlight on hover/focus, ideal for embedded clear/close icons and inline toolbar actions).",
+  "comp.button.desc": "Accessible button primitive built on `@base-ui/react/button` with 8 visual variants: `default`, `outline`, `control` (quiet form-control trigger surface matching `Input`), `secondary`, `ghost`, `destructive`, `link`, and `plain` (transparent background with muted-to-foreground highlight on hover/focus, ideal for embedded clear/close icons and inline toolbar actions).",
   "comp.button-group.subtitle": "UI / Actions",
   "comp.button-group.desc": "Horizontal or vertical grouped toolbar container unifying adjacent borders, focus rings, separators, and inline addons.",
   "comp.calendar.subtitle": "UI / Date & Time",

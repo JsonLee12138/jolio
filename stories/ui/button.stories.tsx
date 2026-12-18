@@ -24,14 +24,23 @@ const meta = {
     docs: {
       description: {
         component:
-          'Accessible button primitive built on `@base-ui/react/button` with 7 visual variants: `default`, `outline` (translucent frosted glass with a smooth 0% to 100% perimeter border sweep on hover), `secondary`, `ghost`, `destructive`, `link` (left-to-right 0% to 100% underline animation on hover/focus), and `plain` (transparent background with muted-to-foreground highlight on hover/focus, or hover icon animation without hover color shift while preserving press color feedback when paired with `data-animated-hover="true"`, ideal for embedded clear/close icons and inline toolbar actions), plus `radius` (`default`, `full`, `none`) and built-in `loading` state support.',
+          'Accessible button primitive built on `@base-ui/react/button` with 8 visual variants: `default`, `outline` (translucent frosted glass with a smooth 0% to 100% perimeter border sweep on hover), `control` (quiet form-control trigger surface matching `Input`, used by `Select`, `TreeSelect`, `DatePicker`, and `DateTimePicker`), `secondary`, `ghost`, `destructive`, `link` (left-to-right 0% to 100% underline animation on hover/focus), and `plain` (transparent background with muted-to-foreground highlight on hover/focus, or hover icon animation without hover color shift while preserving press color feedback when paired with `data-animated-hover="true"`, ideal for embedded clear/close icons and inline toolbar actions), plus `radius` (`default`, `full`, `none`) and built-in `loading` state support.',
       },
     },
   },
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "secondary", "outline", "ghost", "destructive", "link", "plain"],
+      options: [
+        "default",
+        "secondary",
+        "outline",
+        "control",
+        "ghost",
+        "destructive",
+        "link",
+        "plain",
+      ],
     },
     size: {
       control: "select",
@@ -78,6 +87,9 @@ export const AllVariants: Story = {
         <Button variant="outline">
           <StoryText en="Outline" zh="描边" />
         </Button>
+        <Button variant="control">
+          <StoryText en="Control" zh="表单控件" />
+        </Button>
         <Button variant="ghost">
           <StoryText en="Ghost" zh="幽灵" />
         </Button>
@@ -103,6 +115,14 @@ export const AllVariants: Story = {
         </Button>
       </div>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outlineButton = canvas.getByRole("button", { name: /^(Outline|描边)$/ });
+    const controlButton = canvas.getByRole("button", { name: /^(Control|表单控件)$/ });
+
+    await expect(outlineButton).toHaveClass("backdrop-blur-md");
+    await expect(controlButton).toHaveClass("border-input", "font-normal");
   },
 };
 
@@ -205,74 +225,6 @@ export const Radius: Story = {
     for (const button of noneButtons) {
       await expect(button).toHaveClass("rounded-none");
     }
-  },
-};
-
-const OUTLINE_STROKE_OPTIONS = [
-  {
-    key: "original",
-    en: "1. Original border (reference)",
-    zh: "1. 原有边框色（参考）",
-    className: "[--outline-stroke:var(--_outline-base)]",
-  },
-  {
-    key: "deeper",
-    en: "2. Slightly deeper 20% (new default)",
-    zh: "2. 略微加深 20%（新默认）",
-    className: "",
-  },
-  {
-    key: "comet",
-    en: "3. Comet head (neutral)",
-    zh: "3. 彗星光头（中性）",
-    className:
-      "[--outline-head-size:56deg] [--outline-head:color-mix(in_oklch,var(--border)_50%,var(--foreground)_50%)] dark:[--outline-head:color-mix(in_oklch,var(--input)_40%,var(--foreground)_60%)]",
-  },
-  {
-    key: "comet-primary",
-    en: "4. Comet head (primary)",
-    zh: "4. 彗星光头（主题色）",
-    className:
-      "[--outline-head-size:56deg] [--outline-head:color-mix(in_oklch,var(--primary)_75%,transparent)]",
-  },
-] as const;
-
-export const OutlineHover: Story = {
-  render: function OutlineHoverStory() {
-    const { text } = useStoryLocale();
-
-    return (
-      <div className="flex flex-col gap-4">
-        {[
-          { surfaceKey: "plain", className: "border bg-background p-4 rounded-xl" },
-          {
-            surfaceKey: "tinted",
-            className: "rounded-xl bg-gradient-to-r from-muted/70 via-accent/70 to-muted/70 p-4",
-          },
-        ].map((surface) => (
-          <div key={surface.surfaceKey} className={surface.className}>
-            <div className="flex flex-wrap items-center gap-4">
-              {OUTLINE_STROKE_OPTIONS.map((option) => (
-                <div key={option.key} className="flex items-center gap-2">
-                  <Button variant="outline" className={option.className}>
-                    <StoryText en={option.en} zh={option.zh} />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    radius="full"
-                    className={option.className}
-                    aria-label={text(`Preview ${option.en} icon`, `预览 ${option.zh} 图标按钮`)}
-                  >
-                    <Plus aria-hidden="true" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
   },
 };
 
