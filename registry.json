@@ -1417,7 +1417,12 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/tooltip",
+        "@jolio/use-animated-icon",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ui/toast.tsx",

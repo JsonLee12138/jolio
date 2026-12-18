@@ -283,3 +283,215 @@ export const AboveDialog: Story = {
     await expect(body.getByRole("dialog", { name: "Profile settings" })).toBeVisible();
   },
 };
+
+const LONG_UNBROKEN_URL =
+  "https://accounts.google.com/AccountChooser?Email=lijunsong2@gmail.com&continue=https://myaccount.google.com/security-checkup?rfn%3D127%26rfnc%3D1%26eid%3D565622465731122334455667788990011223344";
+
+function LongDescriptionToastDemo() {
+  const { text } = useStoryLocale();
+  const [manager] = useState(() => createToastManager());
+
+  return (
+    <Toaster toastManager={manager}>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          onClick={() =>
+            manager.add({
+              title: text("Link copied to clipboard", "链接已复制到剪贴板"),
+              description: LONG_UNBROKEN_URL,
+              type: "success",
+              timeout: 0,
+            })
+          }
+        >
+          <StoryText en="Long URL (default 3 lines)" zh="超长链接（默认 3 行）" />
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            manager.add({
+              title: text("Saved", "已保存"),
+              description: text("Short notice.", "简短提示。"),
+              type: "info",
+              timeout: 0,
+            })
+          }
+        >
+          <StoryText en="Short description" zh="短文本描述" />
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            manager.add({
+              title: text("Full URL", "完整链接"),
+              description: LONG_UNBROKEN_URL,
+              type: "info",
+              timeout: 0,
+              data: { maxLines: null },
+            })
+          }
+        >
+          <StoryText en="Long URL (unlimited)" zh="超长链接（不限行数）" />
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            manager.add({
+              title: text("Compact URL", "两行链接"),
+              description: LONG_UNBROKEN_URL,
+              type: "warning",
+              timeout: 0,
+              data: { maxLines: 2 },
+            })
+          }
+        >
+          <StoryText en="Long URL (2 lines)" zh="超长链接（限制 2 行）" />
+        </Button>
+      </div>
+    </Toaster>
+  );
+}
+
+export const LongDescription: Story = {
+  render: () => <LongDescriptionToastDemo />,
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const canvas = within(canvasElement);
+    const body = within(doc.body);
+
+    // 1. Default 3-line clamp on long unbroken URL
+    await userEvent.click(canvas.getByRole("button", { name: "Long URL (default 3 lines)" }));
+
+    await waitFor(
+      async () => {
+        await expect(body.getByRole("dialog", { name: "Link copied to clipboard" })).toBeVisible();
+      },
+      { timeout: 3000 },
+    );
+
+    const viewport = doc.querySelector('[data-slot="toast-viewport"]');
+    const clampedDesc = doc.querySelector('[data-slot="toast-description"]');
+    const closeEl1 = doc.querySelector('[data-slot="toast-close"]');
+    await expect(viewport).not.toBeNull();
+    await expect(clampedDesc).not.toBeNull();
+    await expect(closeEl1).not.toBeNull();
+
+    await waitFor(
+      async () => {
+        await expect(clampedDesc!.scrollWidth).toBeLessThanOrEqual(clampedDesc!.clientWidth + 1);
+        await expect(clampedDesc!.scrollHeight).toBeGreaterThan(clampedDesc!.clientHeight + 1);
+        await expect(clampedDesc!.getBoundingClientRect().right).toBeLessThanOrEqual(
+          closeEl1!.getBoundingClientRect().left,
+        );
+      },
+      { timeout: 3000 },
+    );
+
+    await userEvent.hover(clampedDesc!);
+
+    await waitFor(
+      async () => {
+        const tooltipContent = doc.querySelector('[data-slot="tooltip-content"]');
+        await expect(tooltipContent).not.toBeNull();
+        await expect(tooltipContent!).toBeVisible();
+        await expect(tooltipContent!.textContent).toContain(LONG_UNBROKEN_URL);
+
+        const positioner = tooltipContent!.parentElement;
+        await expect(positioner).not.toBeNull();
+        await expect(Number(getComputedStyle(positioner!).zIndex)).toBeGreaterThan(
+          Number(getComputedStyle(viewport!).zIndex),
+        );
+      },
+      { timeout: 3000 },
+    );
+
+    await userEvent.unhover(clampedDesc!);
+
+    await waitFor(
+      async () => {
+        await expect(doc.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+      },
+      { timeout: 3000 },
+    );
+
+    await userEvent.hover(body.getByRole("dialog", { name: "Link copied to clipboard" }));
+    await userEvent.click(await body.findByRole("button", { name: "Close toast" }));
+    await waitFor(
+      async () => {
+        await expect(body.queryByText("Link copied to clipboard")).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+
+    // 2. Short description should not trigger tooltip
+    await userEvent.click(canvas.getByRole("button", { name: "Short description" }));
+
+    await waitFor(
+      async () => {
+        await expect(body.getByRole("dialog", { name: "Saved" })).toBeVisible();
+      },
+      { timeout: 3000 },
+    );
+
+    const shortDesc = doc.querySelector('[data-slot="toast-description"]');
+    await expect(shortDesc).not.toBeNull();
+    await expect(shortDesc!.scrollHeight).toBeLessThanOrEqual(shortDesc!.clientHeight + 1);
+
+    await userEvent.hover(shortDesc!);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await expect(doc.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+
+    await userEvent.hover(body.getByRole("dialog", { name: "Saved" }));
+    await userEvent.click(await body.findByRole("button", { name: "Close toast" }));
+    await waitFor(
+      async () => {
+        await expect(body.queryByText("Saved")).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+
+    // 3. Unlimited maxLines: null should wrap cleanly without clamping or tooltip
+    await userEvent.click(canvas.getByRole("button", { name: "Long URL (unlimited)" }));
+
+    await waitFor(
+      async () => {
+        await expect(body.getByRole("dialog", { name: "Full URL" })).toBeVisible();
+      },
+      { timeout: 3000 },
+    );
+
+    const unlimitedDesc = doc.querySelector('[data-slot="toast-description"]');
+    const closeEl3 = doc.querySelector('[data-slot="toast-close"]');
+    await expect(unlimitedDesc).not.toBeNull();
+    await expect(closeEl3).not.toBeNull();
+
+    await waitFor(
+      async () => {
+        await expect(unlimitedDesc!.scrollWidth).toBeLessThanOrEqual(
+          unlimitedDesc!.clientWidth + 1,
+        );
+        await expect(unlimitedDesc!.scrollHeight).toBeLessThanOrEqual(
+          unlimitedDesc!.clientHeight + 1,
+        );
+        await expect(unlimitedDesc!.getBoundingClientRect().right).toBeLessThanOrEqual(
+          closeEl3!.getBoundingClientRect().left,
+        );
+      },
+      { timeout: 3000 },
+    );
+
+    await userEvent.hover(unlimitedDesc!);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await expect(doc.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+
+    await userEvent.hover(body.getByRole("dialog", { name: "Full URL" }));
+    await userEvent.click(await body.findByRole("button", { name: "Close toast" }));
+    await waitFor(
+      async () => {
+        await expect(body.queryByText("Full URL")).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+  },
+};
