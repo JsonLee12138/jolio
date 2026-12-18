@@ -1,6 +1,6 @@
 {
   "name": "jolio",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Source-distributed React 19 UI component registry built on Base UI, Animate UI, Motion, and Tailwind CSS v4.",
   "keywords": [
