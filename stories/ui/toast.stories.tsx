@@ -2,15 +2,29 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Toaster, createToastManager } from "@/components/ui/toast";
 import { StoryText, useStoryLocale } from "../story-i18n";
 
-function IsolatedToastDemo({ variant = "default" }: { variant?: "default" | "variants" }) {
+function IsolatedToastDemo({
+  variant = "default",
+  viewportClassName,
+}: {
+  variant?: "default" | "variants";
+  viewportClassName?: string;
+}) {
   const { text } = useStoryLocale();
   const [manager] = useState(() => createToastManager());
 
   return (
-    <Toaster toastManager={manager}>
+    <Toaster toastManager={manager} viewportClassName={viewportClassName}>
       {variant === "default" ? (
         <Button
           variant="outline"
@@ -131,10 +145,11 @@ export const Variants: Story = {
 };
 
 export const Interactive: Story = {
-  render: () => <IsolatedToastDemo />,
+  render: () => <IsolatedToastDemo viewportClassName="z-[120]" />,
   play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
     const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
+    const body = within(doc.body);
 
     const trigger = canvas.getByRole("button", { name: "Show toast" });
     await expect(body.queryByText("Deployment queued")).not.toBeInTheDocument();
@@ -149,6 +164,10 @@ export const Interactive: Story = {
       { timeout: 3000 },
     );
 
+    const viewport = doc.querySelector('[data-slot="toast-viewport"]');
+    await expect(viewport).not.toBeNull();
+    await expect(getComputedStyle(viewport!).zIndex).toBe("120");
+
     const toastDialog = body.getByRole("dialog", { name: "Deployment queued" });
     await userEvent.hover(toastDialog);
 
@@ -161,5 +180,106 @@ export const Interactive: Story = {
       },
       { timeout: 3000 },
     );
+  },
+};
+
+function ToastAboveDialogDemo() {
+  const { text } = useStoryLocale();
+  const [manager] = useState(() => createToastManager());
+
+  return (
+    <Toaster toastManager={manager}>
+      <Dialog>
+        <DialogTrigger render={<Button variant="outline" />}>
+          <StoryText en="Open dialog" zh="打开弹窗" />
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              <StoryText en="Profile settings" zh="个人设置" />
+            </DialogTitle>
+            <DialogDescription>
+              <StoryText
+                en="Trigger a notification while this dialog is open."
+                zh="在弹窗打开时触发一条通知。"
+              />
+            </DialogDescription>
+          </DialogHeader>
+          <Button
+            type="button"
+            onClick={() =>
+              manager.add({
+                title: text("Changes saved", "更改已保存"),
+                description: text("Your profile was updated.", "您的个人资料已更新。"),
+                type: "success",
+                timeout: 0,
+              })
+            }
+          >
+            <StoryText en="Save changes" zh="保存更改" />
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </Toaster>
+  );
+}
+
+export const AboveDialog: Story = {
+  render: () => <ToastAboveDialogDemo />,
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const canvas = within(canvasElement);
+    const body = within(doc.body);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+
+    await waitFor(
+      async () => {
+        const dialog = body.getByRole("dialog", { name: "Profile settings" });
+        await expect(dialog).toBeVisible();
+      },
+      { timeout: 3000 },
+    );
+
+    const dialog = body.getByRole("dialog", { name: "Profile settings" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    await waitFor(
+      async () => {
+        const toastDialog = body.getByRole("dialog", { name: "Changes saved" });
+        await expect(toastDialog).toBeVisible();
+
+        const viewport = doc.querySelector('[data-slot="toast-viewport"]');
+        const overlay = doc.querySelector('[data-slot="dialog-overlay"]');
+        await expect(viewport).not.toBeNull();
+        await expect(overlay).not.toBeNull();
+
+        const viewportZ = Number(getComputedStyle(viewport!).zIndex);
+        const overlayZ = Number(getComputedStyle(overlay!).zIndex);
+        await expect(viewportZ).toBe(100);
+        await expect(viewportZ).toBeGreaterThan(overlayZ);
+
+        const rect = toastDialog.getBoundingClientRect();
+        const hitEl = doc.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        await expect(hitEl).not.toBeNull();
+        await expect(toastDialog.contains(hitEl)).toBe(true);
+      },
+      { timeout: 3000 },
+    );
+
+    const toastDialog = body.getByRole("dialog", { name: "Changes saved" });
+    await userEvent.hover(toastDialog);
+
+    const closeButton = await body.findByRole("button", { name: "Close toast" });
+    await userEvent.click(closeButton);
+
+    await waitFor(
+      async () => {
+        await expect(body.queryByText("Changes saved")).not.toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+
+    await expect(body.getByRole("dialog", { name: "Profile settings" })).toBeVisible();
   },
 };
