@@ -240,6 +240,10 @@ export function IntroductionDoc() {
         <DocsLink path="/docs/hooks-overview--docs">
           {isZh ? "Hooks 文档总览 →" : "Hooks Documentation →"}
         </DocsLink>
+        {" · "}
+        <a href="https://github.com/JsonLee12138/jolio" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
       </p>
 
       <h2>{t("intro.archTitle")}</h2>

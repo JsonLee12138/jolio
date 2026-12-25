@@ -7,12 +7,15 @@
 [![Base UI](https://img.shields.io/badge/Primitives-Base%20UI-171717?style=flat-square)](https://base-ui.com)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8?style=flat-square)](https://tailwindcss.com)
 
+English | [简体中文](./README.zh.md)
+
 **Jolio** (`@jolio`) is an open-source, source-distributed React 19 UI component registry built on **Base UI** (`@base-ui/react`), **Animate UI** (`@animate-ui/react` + `motion`), **Tailwind CSS v4**, and the **shadcn Registry** specification.
 
 Instead of shipping opaque bundled packages, Jolio serves clean, unbundled TypeScript/TSX source files directly from static JSON endpoints (`/r/*.json`) so you own every component in your codebase.
 
 - **Live Storybook & Registry:** [https://jolio.jsonlee12138.com](https://jolio.jsonlee12138.com)
 - **Registry Manifest:** [https://jolio.jsonlee12138.com/r/registry.json](https://jolio.jsonlee12138.com/r/registry.json)
+- **GitHub Repository:** [https://github.com/JsonLee12138/jolio](https://github.com/JsonLee12138/jolio)
 
 ---
 
@@ -83,6 +86,32 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 }
 ```
+
+---
+
+## Agent Skills
+
+Jolio ships three lean Agent Skills under `skills/` for AI coding agents (works with `npx`, `pnpm dlx`, or `bunx`):
+
+```bash
+# List available skills
+npx skills add JsonLee12138/jolio --list
+
+# Install the core usage skill (recommended)
+npx skills add JsonLee12138/jolio --skill jolio
+
+# Optional: migration helper & project rule injector
+npx skills add JsonLee12138/jolio --skill jolio-migrate
+npx skills add JsonLee12138/jolio --skill jolio-rules
+```
+
+| Skill                                              | Status      | Purpose                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`jolio`](./skills/jolio/SKILL.md)                 | Recommended | Installing & using `@jolio` UI/CMS/AI components, component selection guardrails, `useAnimatedIcon` rules (initial + button hover; no hover animation on refresh/reset/retry), Tailwind v4 / UnoCSS theming (with empty `tailwind.config.ts` CLI anchor), and safe source upgrades via `shadcn add --diff`. |
+| [`jolio-migrate`](./skills/jolio-migrate/SKILL.md) | Optional    | Progressive strangler-fig migration from shadcn/Radix, Sonner, Vaul, Ant Design, MUI, or custom wrappers to `@jolio` while preserving customizations.                                                                                                                                                       |
+| [`jolio-rules`](./skills/jolio-rules/SKILL.md)     | Optional    | Idempotently writes, updates, or removes a minimal `<!-- jolio:start -->` ... `<!-- jolio:end -->` routing block in `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, or `.agents/rules`.                                                                                                                          |
+
+Invoke `jolio` when building, theming, or upgrading UI, `jolio-migrate` when replacing legacy components, and `jolio-rules` once if you want persistent routing rules in your project.
 
 ---
 
