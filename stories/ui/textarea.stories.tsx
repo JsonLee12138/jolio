@@ -121,3 +121,43 @@ export const Interactive: Story = {
     await expect(args.onChange).toHaveBeenCalled();
   },
 };
+
+export const ImeComposition: Story = {
+  args: {
+    onPressEnter: fn(),
+  },
+  render: function ImeCompositionTextarea(args) {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="grid w-full max-w-sm gap-2">
+        <Label htmlFor="textarea-ime">
+          <StoryText en="IME composition guard" zh="输入法组合输入防护" />
+        </Label>
+        <Textarea
+          id="textarea-ime"
+          placeholder={text("Type with IME and press Enter...", "使用输入法输入并按回车...")}
+          {...args}
+        />
+      </div>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByLabelText("IME composition guard");
+
+    textarea.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "ni" }));
+    textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await expect(args.onPressEnter).not.toHaveBeenCalled();
+
+    textarea.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "你" }));
+
+    const webkitEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true });
+    Object.defineProperty(webkitEnter, "keyCode", { value: 229 });
+    textarea.dispatchEvent(webkitEnter);
+    await expect(args.onPressEnter).not.toHaveBeenCalled();
+
+    textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await expect(args.onPressEnter).toHaveBeenCalledTimes(1);
+  },
+};

@@ -6,6 +6,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAnimatedIcon } from "@/hooks/use-animated-icon";
+import { useComposition } from "@/hooks/use-composition";
 import { cn, isFunction } from "@/lib/utils";
 
 const NON_CLEARABLE_TYPES = new Set([
@@ -38,6 +39,8 @@ export interface InputProps extends React.ComponentProps<"input"> {
   clearIcon?: React.ReactNode;
   /** Shows a visibility toggle button when `type="password"` (defaults to `true` for password inputs). */
   passwordToggle?: boolean;
+  /** Callback fired when pressing Enter outside an active IME composition session. */
+  onPressEnter?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
 function Input({
@@ -49,6 +52,10 @@ function Input({
   disabled,
   readOnly,
   onChange,
+  onKeyDown,
+  onCompositionStart,
+  onCompositionEnd,
+  onPressEnter,
   clearable = false,
   onClear,
   clearIcon,
@@ -56,6 +63,13 @@ function Input({
   ...restProps
 }: InputProps) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const composition = useComposition<HTMLInputElement>({
+    onCompositionStart,
+    onCompositionEnd,
+    onKeyDown,
+    onPressEnter,
+  });
 
   const passwordIcon = useAnimatedIcon({
     initial: false,
@@ -145,6 +159,9 @@ function Input({
         disabled={disabled}
         readOnly={readOnly}
         onChange={onChange}
+        onCompositionStart={composition.onCompositionStart}
+        onCompositionEnd={composition.onCompositionEnd}
+        onKeyDown={composition.onKeyDown}
         {...restProps}
       />
     );
@@ -189,6 +206,7 @@ function Input({
       setUncontrolledValue("");
     }
 
+    composition.reset();
     onClear?.();
     el.focus();
   };
@@ -217,6 +235,9 @@ function Input({
         disabled={disabled}
         readOnly={readOnly}
         onChange={handleChange}
+        onCompositionStart={composition.onCompositionStart}
+        onCompositionEnd={composition.onCompositionEnd}
+        onKeyDown={composition.onKeyDown}
         {...restProps}
       />
       {(showClear || showPasswordToggle) && (
