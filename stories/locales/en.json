@@ -259,6 +259,8 @@
   "comp.message.desc": "Structured assistant message wrapper with reasoning/thought blocks, inline citations, action bar, and streaming status feedback.",
   "comp.message-scroller.subtitle": "AI / Conversation",
   "comp.message-scroller.desc": "Smart auto-scrolling chat transcript viewport (`MessageScroller`, `MessageScrollerButton`) that pins to bottom on streams unless the user scrolls up.",
+  "comp.prompt-input.subtitle": "AI / Composer",
+  "comp.prompt-input.desc": "Composable AI prompt composer built on `UI/InputGroup`, `UI/Tag`, and `AI/Attachment` with IME-safe Enter submit, removable/toggleable tags, and file input via click, drag-and-drop, or paste.",
   "comp.questionnaire.subtitle": "AI / Interactive Prompts",
   "comp.questionnaire.desc": "Interactive multi-step clarification questionnaire embedded inside AI workflows to collect structured user decisions.",
   "comp.trace.subtitle": "AI / Observability",

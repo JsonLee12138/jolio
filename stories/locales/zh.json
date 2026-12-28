@@ -259,6 +259,8 @@
   "comp.message.desc": "结构化 AI 消息外壳，整合思维链折叠区、引用来源、底部操作栏与流式生成状态反馈。",
   "comp.message-scroller.subtitle": "AI 消息滚动容器",
   "comp.message-scroller.desc": "智能跟随流式输出滚动底部的对话视口（`MessageScroller`、`MessageScrollerButton`），用户上滑阅读时自动暂停贴底。",
+  "comp.prompt-input.subtitle": "AI 对话输入框",
+  "comp.prompt-input.desc": "基于 `UI/InputGroup`、`UI/Tag` 与 `AI/Attachment` 组合的 AI 输入框，支持 IME 安全的回车发送、上下文/模式标签，以及点击选择、拖拽放入与剪贴板粘贴文件。",
   "comp.questionnaire.subtitle": "AI 引导问卷",
   "comp.questionnaire.desc": "嵌入 AI 对话流程中的多步骤澄清问卷组件，用于收集用户的结构化偏好与确认选项。",
   "comp.trace.subtitle": "AI 执行追踪",

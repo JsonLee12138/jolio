@@ -618,7 +618,12 @@
       "title": "Input",
       "categories": ["ui"],
       "dependencies": ["@animateicons/react", "@base-ui/react", "lucide-react"],
-      "registryDependencies": ["@jolio/button", "@jolio/use-animated-icon", "@jolio/utils"],
+      "registryDependencies": [
+        "@jolio/button",
+        "@jolio/use-animated-icon",
+        "@jolio/use-composition",
+        "@jolio/utils"
+      ],
       "files": [
         {
           "path": "registry/default/ui/input.tsx",
@@ -993,6 +998,27 @@
       ]
     },
     {
+      "name": "prompt-input",
+      "type": "registry:component",
+      "title": "Prompt Input",
+      "categories": ["ai"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@jolio/attachment",
+        "@jolio/input-group",
+        "@jolio/tag",
+        "@jolio/use-composition",
+        "@jolio/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ai/prompt-input.tsx",
+          "type": "registry:component",
+          "target": "@components/ai/prompt-input.tsx"
+        }
+      ]
+    },
+    {
       "name": "questionnaire",
       "type": "registry:component",
       "title": "Questionnaire",
@@ -1343,7 +1369,7 @@
       "title": "Switch",
       "categories": ["ui"],
       "dependencies": ["@animate-ui/react", "@base-ui/react", "motion"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/spinner", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/switch.tsx",
@@ -1397,7 +1423,7 @@
       "type": "registry:ui",
       "title": "Textarea",
       "categories": ["ui"],
-      "registryDependencies": ["@jolio/utils"],
+      "registryDependencies": ["@jolio/use-composition", "@jolio/utils"],
       "files": [
         {
           "path": "registry/default/ui/textarea.tsx",
@@ -1566,6 +1592,17 @@
       "files": [
         {
           "path": "registry/default/hooks/use-animated-icon.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-composition",
+      "type": "registry:hook",
+      "title": "Use Composition",
+      "files": [
+        {
+          "path": "registry/default/hooks/use-composition.ts",
           "type": "registry:hook"
         }
       ]
