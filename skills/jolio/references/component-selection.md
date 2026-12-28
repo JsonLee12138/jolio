@@ -60,6 +60,7 @@ Always use built-in `loading`, `loadingIcon`, `loadingText`, and `loadingPlaceme
 - Conversations: `MessageScroller` (owns streaming follow + jump-to-latest) → `Message` → `Bubble`.
 - Reasoning / tool steps: `Trace` + `TraceLine` / `TraceCollapsible`.
 - Attachments & system dividers: `Attachment`, `Marker`.
+- Prompt composer (tags, files, IME-safe submit): `PromptInput` (`PromptInputHeader`, `PromptInputBody`, `PromptInputTextarea`, `PromptInputFooter`, `PromptInputTools`, `PromptInputTags`, `PromptInputTag`, `PromptInputAttachments`, `PromptInputFileTrigger`, `PromptInputSubmit`, `PromptInputDropOverlay`).
 - Code blocks & structured prompts: `CodeBlock`, `Questionnaire`.
 
 ## 6. Registry Tiers (quick lookup)
@@ -68,5 +69,5 @@ Verify latest slugs and deps against `https://jolio.jsonlee12138.com/r/registry.
 
 - **UI (`@/components/ui/*`, 62 items)**: `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `chart`, `checkbox`, `checkbox-group`, `collapsible`, `combobox`, `command`, `context-menu`, `data-table`, `date-picker`, `date-time-picker`, `dialog`, `direction`, `drawer`, `dropdown-menu`, `empty`, `field`, `hover-card`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `menubar`, `native-select`, `navigation-menu`, `pagination`, `popover`, `progress`, `radio-group`, `resizable`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `spinner`, `switch`, `table`, `tabs`, `tag`, `textarea`, `toast`, `toggle`, `toggle-group`, `tooltip`, `tree`, `typography`.
 - **CMS (`@/components/cms/*`, 8 items)**: `file-upload`, `pro-descriptions`, `pro-modal`, `pro-table`, `row-action-bar`, `schema-form`, `search-form`, `tree-select`.
-- **AI (`@/components/ai/*`, 8 items)**: `attachment`, `bubble`, `code-block`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`.
-- **Support (`lib`/`hooks`/`style`)**: `use-animated-icon`, `use-highlighted-code`, `use-mobile`, `animated-icons`, `date`, `highlighter`, `options`, `scroll-fade`, `utils`, `theme`.
+- **AI (`@/components/ai/*`, 9 items)**: `attachment`, `bubble`, `code-block`, `marker`, `message`, `message-scroller`, `prompt-input`, `questionnaire`, `trace`.
+- **Support (`lib`/`hooks`/`style`)**: `use-animated-icon`, `use-composition`, `use-highlighted-code`, `use-mobile`, `animated-icons`, `date`, `highlighter`, `options`, `scroll-fade`, `utils`, `theme`.

@@ -624,3 +624,43 @@ export const Password: Story = {
     ).toHaveAttribute("aria-pressed", "false");
   },
 };
+
+export const ImeComposition: Story = {
+  args: {
+    onPressEnter: fn(),
+  },
+  render: function ImeCompositionInput(args) {
+    const { text } = useStoryLocale();
+
+    return (
+      <div className="w-full max-w-xs space-y-1.5">
+        <Label htmlFor="input-ime">
+          <StoryText en="IME composition guard" zh="输入法组合输入防护" />
+        </Label>
+        <Input
+          id="input-ime"
+          placeholder={text("Type with IME and press Enter...", "使用输入法输入并按回车...")}
+          {...args}
+        />
+      </div>
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("IME composition guard");
+
+    input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "ni" }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await expect(args.onPressEnter).not.toHaveBeenCalled();
+
+    input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "你" }));
+
+    const webkitEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true });
+    Object.defineProperty(webkitEnter, "keyCode", { value: 229 });
+    input.dispatchEvent(webkitEnter);
+    await expect(args.onPressEnter).not.toHaveBeenCalled();
+
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await expect(args.onPressEnter).toHaveBeenCalledTimes(1);
+  },
+};

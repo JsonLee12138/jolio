@@ -461,6 +461,16 @@ const COMPONENT_DOCS_META = {
     descKey: "comp.message-scroller.desc",
     related: [{ label: "AI/Bubble", path: "/docs/ai-bubble--docs" }],
   },
+  "AI/PromptInput": {
+    registrySlug: "prompt-input",
+    subtitleKey: "comp.prompt-input.subtitle",
+    descKey: "comp.prompt-input.desc",
+    related: [
+      { label: "AI/Attachment", path: "/docs/ai-attachment--docs" },
+      { label: "UI/InputGroup", path: "/docs/ui-inputgroup--docs" },
+      { label: "UI/Tag", path: "/docs/ui-tag--docs" },
+    ],
+  },
   "AI/Questionnaire": {
     registrySlug: "questionnaire",
     subtitleKey: "comp.questionnaire.subtitle",
